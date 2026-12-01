@@ -75,6 +75,15 @@ export async function PATCH(request: NextRequest) {
     if (updateData.classSemester) appUpdate.classSemester = updateData.classSemester
     if (updateData.nssEnrollmentYear) appUpdate.nssEnrollmentYear = updateData.nssEnrollmentYear
     if (updateData.myBharatPortalId) appUpdate.myBharatPortalId = updateData.myBharatPortalId
+    if (typeof updateData.aadharNumber === "string") {
+      const cleanAadhar = updateData.aadharNumber.replace(/\D/g, "")
+      if (cleanAadhar) {
+        if (!/^\d{12}$/.test(cleanAadhar)) {
+          return NextResponse.json({ success: false, message: "Aadhaar number must be exactly 12 digits" }, { status: 400 })
+        }
+        appUpdate.aadharNumber = cleanAadhar
+      }
+    }
 
     if (Object.keys(appUpdate).length > 0) {
       await NSSApplication.findOneAndUpdate({ userId: volunteerId }, appUpdate)
@@ -304,6 +313,7 @@ export async function GET(request: NextRequest) {
           motherName: { label: "Mother Name", getValue: (v) => v.motherName || "" },
           email: { label: "Email", getValue: (v) => v.userId?.email || v.emailId || "" },
           mobileNo: { label: "Mobile No", getValue: (v) => v.mobileNo || "" },
+          aadharNumber: { label: "Aadhaar Number", getValue: (v) => v.aadharNumber || "" },
           dob: { label: "DOB", getValue: (v) => v.dateOfBirth ? new Date(v.dateOfBirth).toLocaleDateString("en-IN") : "" },
           gender: { label: "Gender", getValue: (v) => v.gender || "" },
           category: { label: "Category", getValue: (v) => v.category || "" },
@@ -618,6 +628,7 @@ export async function GET(request: NextRequest) {
         motherName: { label: "Mother Name", getValue: (v) => v.motherName || "" },
         email: { label: "Email", getValue: (v) => v.user?.email || v.emailId || "" },
         mobileNo: { label: "Mobile No", getValue: (v) => v.mobileNo || "" },
+        aadharNumber: { label: "Aadhaar Number", getValue: (v) => v.aadharNumber || "" },
         dob: { label: "DOB", getValue: (v) => v.dateOfBirth ? new Date(v.dateOfBirth).toLocaleDateString("en-IN") : "" },
         gender: { label: "Gender", getValue: (v) => v.gender || "" },
         category: { label: "Category", getValue: (v) => v.category || "" },
@@ -759,6 +770,7 @@ export async function GET(request: NextRequest) {
         nameHindi: v.nameHindi,
         fatherName: v.fatherName,
         mobileNo: v.mobileNo || v.user?.phone || "",
+        aadharNumber: v.aadharNumber || "",
         institutionalIdCard: v.institutionalIdCard,
         enrollment: v.enrollment,
         departmentName: v.departmentName,

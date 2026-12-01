@@ -50,6 +50,7 @@ const initialFormData: FormData = {
   schoolName: "",
   courseName: "",
   bloodGroup: "",
+  aadharNumber: "",
   photo: null,
   signature: null,
   addressType: "",

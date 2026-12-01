@@ -25,6 +25,7 @@ export interface FormData {
   gender: string
   category: string
   bloodGroup: string
+  aadharNumber: string
   photo: string | null
   signature: string | null
   addressType: "hostler" | "dayscholar" | ""

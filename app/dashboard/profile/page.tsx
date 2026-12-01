@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Loader2, User, CheckCircle, AlertCircle, Save, Upload, Camera, FileText, Link2, Award, X } from "lucide-react"
+import AadhaarInput from "@/components/nss/AadhaarInput"
 
 interface ProfileData {
   photo?: string
@@ -430,6 +431,22 @@ export default function ProfileCompletionPage() {
                 onChange={(e) => setFormData((prev) => ({ ...prev, institutionalIdCard: e.target.value }))}
                 className="w-full px-4 py-2.5 border border-border rounded-lg bg-input text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                 placeholder="Enter your institution ID card number"
+              />
+            </div>
+
+            {/* Aadhaar Number */}
+            <div className="space-y-3 md:col-span-2">
+              <label className="block text-sm font-medium text-foreground">
+                Aadhaar Number / आधार संख्या
+              </label>
+              <AadhaarInput
+                value={formData.aadharNumber || ""}
+                onChange={(val) => {
+                  setFormData((prev) => ({ ...prev, aadharNumber: val }))
+                  if (errors.aadharNumber) setErrors((prev) => ({ ...prev, aadharNumber: "" }))
+                }}
+                error={errors.aadharNumber}
+                idPrefix="profile-aadhar"
               />
             </div>
 

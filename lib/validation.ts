@@ -1,5 +1,16 @@
 import type { FormData, ValidationErrors } from "./types"
 
+export const isValidAadharNumber = (value?: string | null): boolean => {
+  if (!value) return false
+  return /^\d{12}$/.test(value.replace(/\D/g, ""))
+}
+
+export const formatAadharNumber = (value?: string | null): string => {
+  if (!value) return ""
+  const digits = value.replace(/\D/g, "").slice(0, 12)
+  return digits.replace(/(\d{4})(?=\d)/g, "$1 ").trim()
+}
+
 export const validateStep1 = (data: FormData): ValidationErrors => {
   const errors: ValidationErrors = {}
 
@@ -52,6 +63,13 @@ export const validateStep2 = (data: FormData): ValidationErrors => {
     errors.emailId = "Email ID is required"
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.emailId)) {
     errors.emailId = "Please enter a valid email address"
+  }
+
+  const normalizedAadhar = (data.aadharNumber || "").replace(/\D/g, "")
+  if (!normalizedAadhar) {
+    errors.aadharNumber = "Aadhaar number is required"
+  } else if (!/^\d{12}$/.test(normalizedAadhar)) {
+    errors.aadharNumber = "Please enter a valid 12-digit Aadhaar number"
   }
 
   return errors

@@ -83,6 +83,7 @@ interface Volunteer {
     submittedAt: string
     reviewedAt?: string | Date
     photo?: string
+    aadharNumber?: string
     institutionalIdCard?: string
   }
   stats: {
@@ -229,6 +230,7 @@ export default function VolunteersPage() {
         { key: "motherName", label: "Mother Name" },
         { key: "email", label: "Email" },
         { key: "mobileNo", label: "Mobile No" },
+        { key: "aadharNumber", label: "Aadhaar Number" },
         { key: "dob", label: "Date of Birth" },
         { key: "gender", label: "Gender" },
         { key: "category", label: "Category" },
@@ -1584,6 +1586,14 @@ export default function VolunteersPage() {
                               <p className="text-foreground font-medium">{selectedVolunteer.application.institutionalIdCard}</p>
                             </div>
                           )}
+                          <div>
+                            <p className="text-sm text-muted-foreground mb-1">Aadhaar Number</p>
+                            <p className="text-foreground font-medium font-mono">
+                              {selectedVolunteer.application.aadharNumber
+                                ? String(selectedVolunteer.application.aadharNumber).replace(/(\d{4})(?=\d)/g, "$1 ").trim()
+                                : "Not provided"}
+                            </p>
+                          </div>
                           {selectedVolunteer.application.socialFacebook && (
                             <div>
                               <p className="text-sm text-muted-foreground mb-1">Facebook</p>
