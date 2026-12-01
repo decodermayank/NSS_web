@@ -286,7 +286,7 @@ export default function VolunteerDashboard() {
             </div>
 
             <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white flex items-center gap-2">
-              <span className="truncate">Namaste, Welcome {user?.name || "Volunteer"}!</span>
+              <span className="truncate">Welcome, {user?.name || "Volunteer"}!</span>
             </h1>
           </div>
 
@@ -594,13 +594,12 @@ export default function VolunteerDashboard() {
 
                 <div>
                   <span
-                    className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${
-                      application.status === "approved"
+                    className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${application.status === "approved"
                         ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                         : application.status === "rejected"
                           ? "bg-rose-50 text-rose-700 border-rose-200"
                           : "bg-amber-50 text-amber-700 border-amber-200"
-                    }`}
+                      }`}
                   >
                     {application.status === "approved" && (
                       <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-emerald-600" />
@@ -627,11 +626,10 @@ export default function VolunteerDashboard() {
                 ].map((step, idx) => (
                   <div key={idx} className="flex flex-col items-center text-center">
                     <div
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
-                        step.done
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${step.done
                           ? "bg-emerald-600 text-white shadow-xs"
                           : "bg-muted text-muted-foreground"
-                      }`}
+                        }`}
                     >
                       {step.done ? <CheckCircle className="w-4 h-4" /> : idx + 1}
                     </div>
@@ -760,9 +758,9 @@ export default function VolunteerDashboard() {
                           <span>
                             {event.startTime
                               ? new Date(event.startTime).toLocaleTimeString("en-IN", {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })
                               : "Time TBA"}
                           </span>
                         </div>
@@ -906,16 +904,16 @@ export default function VolunteerDashboard() {
                                           prev.map((p) =>
                                             p._id === post._id
                                               ? {
-                                                  ...p,
-                                                  clickedPlatforms: [
-                                                    ...(p.clickedPlatforms || []),
-                                                    platform,
-                                                  ],
-                                                  likedPlatforms: [
-                                                    ...(p.likedPlatforms || []),
-                                                    platform,
-                                                  ],
-                                                }
+                                                ...p,
+                                                clickedPlatforms: [
+                                                  ...(p.clickedPlatforms || []),
+                                                  platform,
+                                                ],
+                                                likedPlatforms: [
+                                                  ...(p.likedPlatforms || []),
+                                                  platform,
+                                                ],
+                                              }
                                               : p,
                                           ),
                                         )
@@ -930,9 +928,8 @@ export default function VolunteerDashboard() {
                                   }
                                 }
                               }}
-                              className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-white text-xs font-semibold shadow-xs transition-all active:scale-95 ${
-                                platformColors[platform]
-                              } ${isLiked ? "opacity-80" : "hover:shadow-md"}`}
+                              className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-white text-xs font-semibold shadow-xs transition-all active:scale-95 ${platformColors[platform]
+                                } ${isLiked ? "opacity-80" : "hover:shadow-md"}`}
                             >
                               {isProcessing ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1097,11 +1094,10 @@ export default function VolunteerDashboard() {
                 displayNotifications.map((n) => (
                   <div
                     key={n._id}
-                    className={`p-3 rounded-xl border text-xs transition-colors ${
-                      n.isRead
+                    className={`p-3 rounded-xl border text-xs transition-colors ${n.isRead
                         ? "bg-muted/30 border-border/40"
                         : "bg-primary/5 border-primary/20 font-medium"
-                    }`}
+                      }`}
                   >
                     <p className="font-bold text-foreground text-sm mb-1">{n.title}</p>
                     <p className="text-muted-foreground leading-relaxed">{n.content}</p>
@@ -1236,7 +1232,7 @@ function OfficialNssLinks() {
         const res = await fetch("/api/social-links")
         const data = await res.json()
         if (data.success) setLinks(data.links)
-      } catch {}
+      } catch { }
       setLoading(false)
     }
     load()
@@ -1299,11 +1295,10 @@ function OfficialNssLinks() {
           key={i.key}
           href={i.url || "#"}
           target={i.url ? "_blank" : undefined}
-          className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-xs border border-border ${i.bg} ${
-            i.url
+          className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-xs border border-border ${i.bg} ${i.url
               ? "opacity-100 hover:scale-105 active:scale-95 transition-transform"
               : "opacity-40 cursor-not-allowed"
-          }`}
+            }`}
           aria-label={i.label}
         >
           {i.svg}
