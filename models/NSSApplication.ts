@@ -21,6 +21,7 @@ export interface INSSApplication extends Document {
   gender: "male" | "female" | "other"
   category: "general" | "obc" | "st" | "sc" | "ews"
   bloodGroup?: string
+  aadharNumber?: string
   institutionalIdCard: string
   institutionalIdProof?: string
   photo: string
@@ -176,6 +177,12 @@ const NSSApplicationSchema = new Schema<INSSApplication>(
     bloodGroup: {
       type: String,
       trim: true,
+    },
+    aadharNumber: {
+      type: String,
+      required: false,
+      trim: true,
+      match: /^\d{12}$/,
     },
     institutionalIdCard: {
       type: String,
@@ -394,5 +401,12 @@ NSSApplicationSchema.index({ status: 1, createdAt: -1 })
 // NSSApplicationSchema.index({ emailId: 1 })
 // NSSApplicationSchema.index({ mobileNo: 1 })
 NSSApplicationSchema.index({ nameEnglish: 1 })
+NSSApplicationSchema.index(
+  { aadharNumber: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { aadharNumber: { $type: "string" } },
+  },
+)
 
 export default mongoose.models.NSSApplication || mongoose.model<INSSApplication>("NSSApplication", NSSApplicationSchema)

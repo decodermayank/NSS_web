@@ -98,23 +98,62 @@ export async function PATCH(request: NextRequest) {
     if (!app || Array.isArray(app)) {
       app = await NSSApplication.findOne({ emailId: session.user.email }).lean()
     }
+
+    // Safely validate and normalize aadharNumber if present in payload
+    const sanitizedBody: Record<string, any> = { ...body }
+    if (Object.prototype.hasOwnProperty.call(sanitizedBody, "aadharNumber")) {
+      const rawAadhar = sanitizedBody.aadharNumber
+      const cleanAadhar = typeof rawAadhar === "string" ? rawAadhar.replace(/\D/g, "") : ""
+      if (!cleanAadhar) {
+        // Never persist empty string or null for aadharNumber (protects partial unique index)
+        delete sanitizedBody.aadharNumber
+      } else {
+        if (!/^\d{12}$/.test(cleanAadhar)) {
+          return NextResponse.json(
+            { success: false, message: "Please enter a valid 12-digit Aadhaar number" },
+            { status: 400 },
+          )
+        }
+        const existingAadhar = await NSSApplication.findOne({
+          aadharNumber: cleanAadhar,
+          ...(app && !Array.isArray(app) ? { _id: { $ne: (app as any)._id } } : {}),
+        }).select("_id").lean()
+        if (existingAadhar) {
+          return NextResponse.json(
+            { success: false, message: "This Aadhaar number is already registered with another application" },
+            { status: 409 },
+          )
+        }
+        sanitizedBody.aadharNumber = cleanAadhar
+      }
+    }
     
     // If still not found, create a new application entry
-    if (!app || Array.isArray(app)) {
-      app = await NSSApplication.create({
-        userId: session.user.id,
-        emailId: session.user.email,
-        nameEnglish: session.user.name || "",
-        ...body
-      })
-      app = app.toObject()
-    } else {
-      // Update existing application
-      app = await NSSApplication.findOneAndUpdate(
-        { _id: app._id },
-        { $set: { ...body, userId: session.user.id } },
-        { new: true }
-      ).lean()
+    try {
+      if (!app || Array.isArray(app)) {
+        const createdApp = await NSSApplication.create({
+          userId: session.user.id,
+          emailId: session.user.email,
+          nameEnglish: session.user.name || "",
+          ...sanitizedBody
+        })
+        app = createdApp.toObject()
+      } else {
+        // Update existing application
+        app = await NSSApplication.findOneAndUpdate(
+          { _id: app._id },
+          { $set: { ...sanitizedBody, userId: session.user.id } },
+          { new: true }
+        ).lean()
+      }
+    } catch (dbErr: any) {
+      if (dbErr?.code === 11000) {
+        return NextResponse.json(
+          { success: false, message: "This Aadhaar number or unique detail is already registered" },
+          { status: 409 },
+        )
+      }
+      throw dbErr
     }
 
     if (!app || Array.isArray(app)) {

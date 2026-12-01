@@ -29,6 +29,7 @@ interface FormData {
   bloodGroup?: string
   gender?: string
   category?: string
+  aadharNumber?: string
   institutionalIdCard?: string
   signature?: string
 
@@ -217,6 +218,10 @@ export async function generateNSSApplicationPDF(formData: FormData) {
   y = drawField(page1, "Gender", formatGender(formData.gender), 55, y, 90, 300)
   y = drawField(page1, "Category", formData.category?.toUpperCase(), 55, y, 90, 300)
   y = drawField(page1, "Institution I-Card No.", formData.institutionalIdCard, 55, y, 90, 300)
+  if (formData.aadharNumber) {
+    const formattedAadhar = String(formData.aadharNumber).replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim()
+    y = drawField(page1, "Aadhaar Number", formattedAadhar, 55, y, 90, 300)
+  }
 
   // Ensure left column does not collide with photo/signature area.
   // If left column has reached into the reserved right-column vertical space, move Y below signature area.

@@ -5,6 +5,8 @@ import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import React from "react"
+import { createPortal } from "react-dom"
+import AadhaarInput from "@/components/nss/AadhaarInput"
 import {
   Loader2,
   FileText,
@@ -46,6 +48,7 @@ interface ApplicationData {
   institutionName: string
   formNo: string
   status: string
+  aadharNumber?: string
   submittedAt: string
   reviewedAt?: string
 }
@@ -88,6 +91,11 @@ export default function VolunteerDashboard() {
   const [viewingPost, setViewingPost] = useState<string | null>(null)
   const [viewAllNotifications, setViewAllNotifications] = useState(false)
   const [viewAllAnnouncements, setViewAllAnnouncements] = useState(false)
+  const [showAadharModal, setShowAadharModal] = useState(false)
+  const [aadharInput, setAadharInput] = useState("")
+  const [aadharError, setAadharError] = useState("")
+  const [savingAadhar, setSavingAadhar] = useState(false)
+  const [aadharSuccessMsg, setAadharSuccessMsg] = useState("")
 
   // Refresh function to refetch data
   const fetchDashboardData = async () => {
@@ -127,6 +135,7 @@ export default function VolunteerDashboard() {
           institutionName: app.institutionName,
           formNo: app.formNo,
           status: app.status,
+          aadharNumber: app.aadharNumber || "",
           submittedAt: app.submittedAt,
           reviewedAt: app.reviewedAt,
         })
@@ -277,35 +286,12 @@ export default function VolunteerDashboard() {
             </div>
 
             <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white flex items-center gap-2">
-              <span className="truncate">Namaste, {user?.name || "Volunteer"}!</span>
+              <span className="truncate">Namaste, Welcome {user?.name || "Volunteer"}!</span>
             </h1>
-
-            <p className="text-xs sm:text-sm text-primary-foreground/80 max-w-xl leading-relaxed">
-              Track your service hours, register for community events, and access your official NSS
-              credentials.
-            </p>
           </div>
 
-          {/* Quick Actions & Status Pill in Hero */}
+          {/* Status Pill in Hero */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-2 md:pt-0 shrink-0">
-            {application && application.status === "approved" && (
-              <Link
-                href="/dashboard/id-card"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-primary font-semibold text-xs sm:text-sm shadow-sm hover:bg-white/90 active:scale-95 transition-all"
-              >
-                <CreditCard className="w-4 h-4 text-primary" />
-                <span>Digital ID Card</span>
-              </Link>
-            )}
-
-            <Link
-              href="/dashboard/events"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/20 active:scale-95 text-white font-medium text-xs sm:text-sm backdrop-blur-xs transition-all border border-white/20"
-            >
-              <Calendar className="w-4 h-4" />
-              <span>Events</span>
-            </Link>
-
             {completion && completion.percent === 100 ? (
               <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 border border-emerald-400/30 text-xs font-medium">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
@@ -323,6 +309,54 @@ export default function VolunteerDashboard() {
           </div>
         </div>
       </div>
+
+      {/* ── 1b. Action Required: Missing Aadhaar Notification Banner ── */}
+      {application && !application.aadharNumber && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700/60 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="p-2 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 shrink-0">
+              <AlertCircle className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                Action Required: Update Your Aadhaar Number
+              </h3>
+              <p className="text-xs text-amber-800/90 dark:text-amber-300/90 mt-0.5">
+                Please submit your 12-digit Aadhaar number to keep your NSS volunteer record complete.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setAadharInput("")
+              setAadharError("")
+              setShowAadharModal(true)
+            }}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-xs transition-all shrink-0"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>Enter Aadhaar Now</span>
+          </button>
+        </div>
+      )}
+
+      {aadharSuccessMsg && (
+        <div className="rounded-2xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-700/60 p-3.5 shadow-xs flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm font-semibold">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <span>{aadharSuccessMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAadharSuccessMsg("")}
+            className="text-emerald-700 hover:text-emerald-900 p-1"
+            aria-label="Dismiss"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* ── 2. Live Announcement / Notification Ticker ── */}
       {(latestAnnouncement || latestNotification) && (() => {
@@ -1094,6 +1128,99 @@ export default function VolunteerDashboard() {
           </div>
         </div>
       )}
+
+      {/* ── Aadhaar Update Modal (portaled to body for true viewport centering) ── */}
+      {showAadharModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+            <div className="bg-card border border-border rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4">
+              <div className="flex items-start justify-between gap-3 pb-3 border-b border-border">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-xl bg-amber-500/15 text-amber-600 shrink-0">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-base text-foreground">Update Aadhaar Number</h3>
+                    <p className="text-xs text-muted-foreground">अपना 12 अंकों का आधार नंबर दर्ज करें</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAadharModal(false)}
+                  className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground"
+                  aria-label="Close modal"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-foreground">
+                  Aadhaar Number (12 Digits) <span className="text-destructive">*</span>
+                </label>
+                <AadhaarInput
+                  value={aadharInput}
+                  onChange={(val) => {
+                    setAadharInput(val)
+                    if (aadharError) setAadharError("")
+                  }}
+                  error={aadharError}
+                  disabled={savingAadhar}
+                  idPrefix="dash-aadhar"
+                />
+              </div>
+
+              <div className="pt-3 border-t border-border flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  disabled={savingAadhar}
+                  onClick={() => setShowAadharModal(false)}
+                  className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs sm:text-sm font-medium"
+                >
+                  Later
+                </button>
+                <button
+                  type="button"
+                  disabled={savingAadhar}
+                  onClick={async () => {
+                    const clean = aadharInput.replace(/\D/g, "")
+                    if (!/^\d{12}$/.test(clean)) {
+                      setAadharError("Please enter a valid 12-digit Aadhaar number")
+                      return
+                    }
+                    setSavingAadhar(true)
+                    setAadharError("")
+                    try {
+                      const res = await fetch("/api/volunteer/profile", {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ aadharNumber: clean }),
+                      })
+                      const data = await res.json()
+                      if (!res.ok || !data.success) {
+                        setAadharError(data.message || "Failed to save Aadhaar number")
+                        return
+                      }
+                      setApplication((prev) => (prev ? { ...prev, aadharNumber: clean } : prev))
+                      setShowAadharModal(false)
+                      setAadharSuccessMsg("Aadhaar number updated successfully!")
+                    } catch {
+                      setAadharError("Network error. Please try again.")
+                    } finally {
+                      setSavingAadhar(false)
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm font-semibold disabled:opacity-60"
+                >
+                  {savingAadhar && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{savingAadhar ? "Saving..." : "Save Aadhaar"}</span>
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }

@@ -32,6 +32,7 @@ interface Application {
   departmentName: string
   gender: "male" | "female" | "other"
   category: "general" | "obc" | "st" | "sc" | "ews"
+  aadharNumber?: string
   institutionalIdCard: string
   photo?: string // URL or base64
 
@@ -608,6 +609,14 @@ export default function ApplicationsTable({ statusFilter = "all", unitNo = "all"
                   <div>
                     <label className="text-sm font-medium text-muted-foreground">Institution I-Card No.</label>
                     <p className="text-foreground">{viewingApp.institutionalIdCard}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Aadhaar Number</label>
+                    <p className="text-foreground font-mono">
+                      {viewingApp.aadharNumber
+                        ? viewingApp.aadharNumber.replace(/(\d{4})(?=\d)/g, "$1 ").trim()
+                        : "Not provided"}
+                    </p>
                   </div>
                 </div>
                 <div className="flex gap-8 mt-6">

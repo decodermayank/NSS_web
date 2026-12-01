@@ -4,6 +4,7 @@ import type { StepProps } from "@/lib/types"
 import { useState, useEffect } from "react"
 import { schoolDepartmentData } from "@/lib/constants"
 import { CheckCircle2 } from "lucide-react"
+import AadhaarInput from "@/components/nss/AadhaarInput"
 
 export default function Step2PersonalDetails({
 	formData,
@@ -236,6 +237,12 @@ export default function Step2PersonalDetails({
 		}
 		if (!formData.courseName.trim()) {
 			stepErrors.courseName = "Course name is required"
+		}
+		const normalizedAadhar = (formData.aadharNumber || "").replace(/\D/g, "")
+		if (!normalizedAadhar) {
+			stepErrors.aadharNumber = "Aadhaar number is required"
+		} else if (!/^\d{12}$/.test(normalizedAadhar)) {
+			stepErrors.aadharNumber = "Please enter a valid 12-digit Aadhaar number"
 		}
 
 		if (Object.keys(stepErrors).length > 0) {
@@ -626,6 +633,20 @@ export default function Step2PersonalDetails({
 						placeholder="Enter Institutional I-Card Number"
 					/>
 					{errors.institutionalIdCard && <p className="text-sm text-destructive">{errors.institutionalIdCard}</p>}
+				</div>
+
+				{/* Aadhaar Number (12-digit 4-4-4 interactive input) */}
+				<div className="nss-form-group md:col-span-2">
+					<label className="nss-form-label">
+						Aadhaar Number / आधार संख्या{" "}
+						<span className="text-destructive">*</span>
+					</label>
+					<AadhaarInput
+						value={formData.aadharNumber || ""}
+						onChange={(val) => handleInputChange("aadharNumber", val)}
+						error={errors.aadharNumber}
+						idPrefix="reg-aadhar"
+					/>
 				</div>
 
 				{/* Gender */}

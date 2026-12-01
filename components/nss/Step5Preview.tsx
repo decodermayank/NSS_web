@@ -3,6 +3,7 @@
 import type { FormData } from "@/lib/types"
 import { useState } from "react"
 import { CheckCircle2, XCircle } from "lucide-react"
+import { formatAadharNumber } from "@/lib/validation"
 
 interface Step5PreviewProps {
   formData: FormData
@@ -258,6 +259,12 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
                   <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Institution I-Card:</span>
                   <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
                     {formData.institutionalIdCard}
+                  </div>
+                </div>
+                <div className="flex flex-col sm:flex-row">
+                  <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Aadhaar Number:</span>
+                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px] font-mono">
+                    {formatAadharNumber(formData.aadharNumber) || "Not provided"}
                   </div>
                 </div>
                

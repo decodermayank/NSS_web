@@ -149,6 +149,52 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Check for duplicate Aadhaar number
+    const normalizedAadhar = typeof formData.aadharNumber === "string"
+      ? formData.aadharNumber.replace(/\D/g, "")
+      : ""
+
+    if (normalizedAadhar) {
+      const existingAadharApp = await NSSApplication.findOne({
+        aadharNumber: normalizedAadhar,
+      })
+
+      if (existingAadharApp) {
+        if (existingAadharApp.status === "removed") {
+          return NextResponse.json(
+            {
+              success: false,
+              message: "Your account has been removed by the admin. You cannot register again. Please contact the NSS office.",
+              errors: { aadharNumber: "Account removed. Contact NSS office." },
+            },
+            { status: 400 },
+          )
+        }
+
+        if (["submitted", "under-review", "approved"].includes(existingAadharApp.status)) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: "An active application with this Aadhaar number already exists.",
+              errors: { aadharNumber: "Application already submitted with this Aadhaar." },
+            },
+            { status: 400 },
+          )
+        }
+
+        if (existingAadharApp.userId.toString() !== user._id.toString()) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: "An application with this Aadhaar number already exists.",
+              errors: { aadharNumber: "This Aadhaar number is already registered" },
+            },
+            { status: 400 },
+          )
+        }
+      }
+    }
+
     // Get next form number from DB
     let nextFormNo = "1001"
     const lastApp: any = await NSSApplication.findOne({}, { formNo: 1 })
@@ -180,6 +226,7 @@ export async function POST(request: NextRequest) {
       gender: formData.gender,
       category: formData.category,
       bloodGroup: formData.bloodGroup || '',
+      aadharNumber: normalizedAadhar || undefined,
       institutionalIdCard: formData.institutionalIdCard,
       institutionalIdProof: formData.institutionalIdProof || undefined,
       photo: formData.photo || '',
