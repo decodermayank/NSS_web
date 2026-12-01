@@ -286,35 +286,12 @@ export default function VolunteerDashboard() {
             </div>
 
             <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white flex items-center gap-2">
-              <span className="truncate">Namaste, {user?.name || "Volunteer"}!</span>
+              <span className="truncate">Namaste, Welcome {user?.name || "Volunteer"}!</span>
             </h1>
-
-            <p className="text-xs sm:text-sm text-primary-foreground/80 max-w-xl leading-relaxed">
-              Track your service hours, register for community events, and access your official NSS
-              credentials.
-            </p>
           </div>
 
-          {/* Quick Actions & Status Pill in Hero */}
+          {/* Status Pill in Hero */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-2 md:pt-0 shrink-0">
-            {application && application.status === "approved" && (
-              <Link
-                href="/dashboard/id-card"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-primary font-semibold text-xs sm:text-sm shadow-sm hover:bg-white/90 active:scale-95 transition-all"
-              >
-                <CreditCard className="w-4 h-4 text-primary" />
-                <span>Digital ID Card</span>
-              </Link>
-            )}
-
-            <Link
-              href="/dashboard/events"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/20 active:scale-95 text-white font-medium text-xs sm:text-sm backdrop-blur-xs transition-all border border-white/20"
-            >
-              <Calendar className="w-4 h-4" />
-              <span>Events</span>
-            </Link>
-
             {completion && completion.percent === 100 ? (
               <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 border border-emerald-400/30 text-xs font-medium">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
