@@ -120,10 +120,27 @@ export default function AdminSidebar({ mobileOpen = false, onClose }: AdminSideb
   // Desktop-only: collapsed/expanded toggle
   const [collapsed, setCollapsed] = useState(false)
   const [activeGroup, setActiveGroup] = useState<string>("group-overview")
+  const [isVolunteer, setIsVolunteer] = useState(false)
   const { data: session } = useSession()
   const user = session?.user as any
   const userRole = user?.role
   const userPermissions = user?.permissions || []
+
+  useEffect(() => {
+    if (!user?.id) return
+    let cancelled = false
+    fetch("/api/admin/profile")
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && data?.success) {
+          setIsVolunteer(Boolean(data.isVolunteer))
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
 
   // Auto-expand the group whose child is currently active
   useEffect(() => {
@@ -349,7 +366,7 @@ export default function AdminSidebar({ mobileOpen = false, onClose }: AdminSideb
 
       {/* User card & Role Switcher */}
       <div className="p-3 border-t border-slate-100 space-y-2">
-        {(userRole === "sub-admin" || userRole === "admin") && (
+        {isVolunteer && (
           <a
             href="/dashboard"
             onClick={() => onClose?.()}
