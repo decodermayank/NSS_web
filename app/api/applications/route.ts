@@ -221,8 +221,6 @@ export async function POST(request: NextRequest) {
       dateOfBirth: formData.dateOfBirth ? new Date(formData.dateOfBirth) : new Date(),
       mobileNo: formData.mobileNo,
       emailId: formData.emailId,
-      departmentName: formData.departmentName,
-      courseName: formData.courseName || '',
       gender: formData.gender,
       category: formData.category,
       bloodGroup: formData.bloodGroup || '',
@@ -329,7 +327,6 @@ export async function GET(request: NextRequest) {
     const unitNo = searchParams.get("unitNo")
     const enrollment = searchParams.get("enrollment") // first-year | second-year
     const schoolName = searchParams.get("schoolName")
-    const departmentName = searchParams.get("departmentName")
     const nameSearch = searchParams.get("nameSearch") // Search by applicant name
     // Remove default limit of 10, fetch all applications if limit not provided
     const page = Number.parseInt(searchParams.get("page") || "1")
@@ -382,9 +379,6 @@ export async function GET(request: NextRequest) {
     if (schoolName && schoolName.trim()) {
       // Exact match for dropdown selection
       query.schoolName = schoolName.trim()
-    }
-    if (departmentName && departmentName.trim()) {
-      query.departmentName = { $regex: new RegExp(`${departmentName.trim()}`, 'i') }
     }
     if (nameSearch && nameSearch.trim()) {
       query.nameEnglish = { $regex: new RegExp(`${nameSearch.trim()}`, 'i') }

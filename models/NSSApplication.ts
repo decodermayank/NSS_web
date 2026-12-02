@@ -16,7 +16,7 @@ export interface INSSApplication extends Document {
   dateOfBirth: Date
   mobileNo: string
   emailId: string
-  departmentName: string
+  departmentName?: string
   courseName?: string
   gender: "male" | "female" | "other"
   category: "general" | "obc" | "st" | "sc" | "ews"
@@ -33,6 +33,11 @@ export interface INSSApplication extends Document {
 
   // Additional Details (Step 4)
   nssEnrollmentYear: "first-year" | "second-year"
+  joinedAcademicYear?: string
+  initialNssYear?: "first-year" | "second-year"
+  currentNssYear?: "first-year" | "second-year" | "completed"
+  lastPromotedSession?: string
+  nssYearOverride?: boolean
   attendedSpecialCamp: boolean
   specialCampDetails?: {
     villageName: string
@@ -157,7 +162,7 @@ const NSSApplicationSchema = new Schema<INSSApplication>(
     },
     departmentName: {
       type: String,
-      required: true,
+      required: false,
       trim: true,
     },
     courseName: {
@@ -221,6 +226,26 @@ const NSSApplicationSchema = new Schema<INSSApplication>(
       type: String,
       enum: ["first-year", "second-year"],
       required: true,
+    },
+    joinedAcademicYear: {
+      type: String,
+      trim: true,
+    },
+    initialNssYear: {
+      type: String,
+      enum: ["first-year", "second-year"],
+    },
+    currentNssYear: {
+      type: String,
+      enum: ["first-year", "second-year", "completed"],
+    },
+    lastPromotedSession: {
+      type: String,
+      trim: true,
+    },
+    nssYearOverride: {
+      type: Boolean,
+      default: false,
     },
     attendedSpecialCamp: {
       type: Boolean,

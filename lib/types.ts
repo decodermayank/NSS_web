@@ -18,8 +18,6 @@ export interface FormData {
   mobileNo: string
   emailId: string
   schoolName: string
-  departmentName: string
-  courseName: string
   classSemester: string
   institutionalIdCard: string
   gender: string

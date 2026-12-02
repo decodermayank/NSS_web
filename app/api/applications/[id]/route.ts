@@ -9,6 +9,7 @@ import mongoose from "mongoose"
 import { hasPermission, PermissionKey } from "@/lib/permissions"
 import bcrypt from "bcryptjs"   
 import { getUnitNoQuery } from "@/lib/unit"
+import { getAcademicSessionStartYear, formatAcademicSession } from "@/lib/nss-year"
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } | Promise<{ id: string }> }) {
   try {
@@ -113,10 +114,26 @@ export async function PATCH(req: Request, { params }: { params: { id: string } |
       }
     }
 
+    const now = new Date()
     const updateData: any = {
       status,
-      reviewedAt: new Date(),
+      reviewedAt: now,
       ...(reviewerObjectId ? { reviewedBy: reviewerObjectId } : {}),
+    }
+
+    if (status === "approved") {
+      const currentSession = formatAcademicSession(getAcademicSessionStartYear(now))
+      const initialYear =
+        existingApplication.nssEnrollmentYear === "second-year" ||
+        existingApplication.enrollment === "second-year"
+          ? "second-year"
+          : "first-year"
+      updateData.joinedAcademicYear = existingApplication.joinedAcademicYear || currentSession
+      updateData.initialNssYear = existingApplication.initialNssYear || initialYear
+      updateData.currentNssYear = existingApplication.nssYearOverride
+        ? existingApplication.currentNssYear
+        : initialYear
+      updateData.lastPromotedSession = currentSession
     }
 
     if (status === "rejected" && rejectionReason) {
@@ -155,10 +172,9 @@ export async function PATCH(req: Request, { params }: { params: { id: string } |
         dateOfBirth: application.dateOfBirth?.toISOString().split('T')[0] || '',
         mobileNo: application.mobileNo,
         emailId: application.emailId,
-        departmentName: application.departmentName || '',
-        courseName: appData.courseName || '',
         gender: application.gender || '',
         category: application.category || '',
+        aadharNumber: appData.aadharNumber || application.aadharNumber || '',
         institutionalIdCard: application.institutionalIdCard || '',
         photo: application.photo || '',
         signature: application.signature || '',

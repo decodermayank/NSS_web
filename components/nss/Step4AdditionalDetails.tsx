@@ -154,9 +154,9 @@ export default function Step4AdditionalDetails({
 
   return (
     <div className="nss-form-section">
-      <div className="flex items-center mb-6">
-        <div className="flex-shrink-0 w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mr-4">
-          <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="flex items-center mb-4 sm:mb-6">
+        <div className="flex-shrink-0 w-12 h-12 sm:w-16 sm:h-16 bg-primary/10 rounded-full flex items-center justify-center mr-3 sm:mr-4">
+          <svg className="w-6 h-6 sm:w-8 sm:h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -165,18 +165,18 @@ export default function Step4AdditionalDetails({
             />
           </svg>
         </div>
-        <div>
-          <h2 className="text-2xl font-bold text-foreground">Additional Details</h2>
-          <p className="text-muted-foreground">अतिरिक्त विवरण</p>
+        <div className="min-w-0">
+          <h2 className="text-lg sm:text-2xl font-bold text-foreground">Additional Details</h2>
+          <p className="text-xs sm:text-base text-muted-foreground">अतिरिक्त विवरण</p>
         </div>
       </div>
 
-      <div className="space-y-8">
+      <div className="space-y-5 sm:space-y-8">
         {/* NSS Enrollment Details */}
-        <div className="bg-muted/30 rounded-lg p-6 border border-border">
-          <h3 className="text-lg font-semibold text-foreground mb-4">NSS Enrollment Details / एनएसएस नामांकन विवरण</h3>
+        <div className="bg-muted/30 rounded-lg p-3.5 sm:p-6 border border-border">
+          <h3 className="text-base sm:text-lg font-semibold text-foreground mb-3 sm:mb-4">NSS Enrollment Details / एनएसएस नामांकन विवरण</h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <div className="nss-form-group">
               <label className="nss-form-label">
                 NSS Enrollment Year / एनएसएस नामांकन वर्ष <span className="text-destructive">*</span>
@@ -411,11 +411,11 @@ export default function Step4AdditionalDetails({
         </div>
 
         {/* Additional Achievements */}
-        <div className="bg-muted/30 rounded-lg p-6 border border-border">
-          <h3 className="text-lg font-semibold text-foreground mb-4">Additional Achievements / अतिरिक्त उपलब्धियाँ</h3>
+        <div className="bg-muted/30 rounded-lg p-3.5 sm:p-6 border border-border">
+          <h3 className="text-base sm:text-lg font-semibold text-foreground mb-3 sm:mb-4">Additional Achievements / अतिरिक्त उपलब्धियाँ</h3>
 
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               <div className="nss-form-group">
                 <label className="nss-form-label">Special NSS Achievements / विशेष एनएसएस उपलब्धियाँ</label>
                 <textarea
@@ -514,13 +514,13 @@ export default function Step4AdditionalDetails({
         </div>
       </div>
 
-      <div className="flex flex-row gap-3 justify-between mt-8">
+      <div className="flex flex-row gap-2 sm:gap-3 justify-between mt-6 sm:mt-8">
 				<button
 					onClick={onPrevious}
-					className="nss-button-outline flex items-center text-xs md:text-base px-1 py-2 md:px-4 md:py-2.5"
+					className="nss-button-outline flex-1 sm:flex-initial text-xs sm:text-base px-3 py-2.5 sm:px-6"
 				>
 					<svg
-						className="w-4 h-4 mr-1"
+						className="w-4 h-4 mr-1 flex-shrink-0"
 						fill="none"
 						stroke="currentColor"
 						viewBox="0 0 24 24"
@@ -531,11 +531,11 @@ export default function Step4AdditionalDetails({
 				</button>
 				<button
 					onClick={handleNext}
-					className="nss-button-primary flex items-center text-xs md:text-base px-1 py-2 md:px-4 md:py-2.5"
+					className="nss-button-primary flex-1 sm:flex-initial text-xs sm:text-base px-3 py-2.5 sm:px-6"
 				>
 					<span className="truncate">Submit / जमा करें</span>
 					<svg
-						className="w-4 h-4 ml-1"
+						className="w-4 h-4 ml-1 flex-shrink-0"
 						fill="none"
 						stroke="currentColor"
 						viewBox="0 0 24 24"

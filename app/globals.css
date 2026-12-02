@@ -260,11 +260,11 @@ textarea {
 
 /* Custom styles for NSS forms */
 .nss-form-container {
-  @apply max-w-4xl mx-auto p-6 bg-card rounded-lg shadow-lg;
+  @apply max-w-4xl mx-auto p-3 sm:p-6 bg-card rounded-lg shadow-lg;
 }
 
 .nss-step-indicator {
-  @apply flex items-center justify-center space-x-4 mb-8;
+  @apply flex items-center justify-center mb-6 sm:mb-8;
 }
 
 .nss-step {
@@ -284,35 +284,35 @@ textarea {
 }
 
 .nss-form-section {
-  @apply space-y-6 p-6 bg-background rounded-lg border border-border;
+  @apply space-y-4 sm:space-y-6 p-3.5 sm:p-6 bg-background rounded-lg border border-border;
 }
 
 .nss-form-group {
-  @apply space-y-2;
+  @apply space-y-2 min-w-0;
 }
 
 .nss-form-label {
-  @apply text-sm font-medium text-foreground;
+  @apply text-sm font-medium text-foreground block;
 }
 
 .nss-form-input {
-  @apply w-full px-3 py-2 border border-border rounded-md bg-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200;
+  @apply w-full min-w-0 px-3 py-2 text-sm sm:text-base border border-border rounded-md bg-input text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200;
 }
 
 .nss-form-select {
-  @apply w-full px-3 py-2 border border-border rounded-md bg-input text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200;
+  @apply w-full min-w-0 px-3 py-2 text-sm sm:text-base border border-border rounded-md bg-input text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200;
 }
 
 .nss-button-primary {
-  @apply px-6 py-2 bg-primary flex items-center text-primary-foreground rounded-md hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 font-medium;
+  @apply px-4 py-2 sm:px-6 bg-primary inline-flex items-center justify-center text-primary-foreground rounded-md hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 font-medium;
 }
 
 .nss-button-secondary {
-  @apply px-6 py-2 flex items-center bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 font-medium;
+  @apply px-4 py-2 sm:px-6 inline-flex items-center justify-center bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 font-medium;
 }
 
 .nss-button-outline {
-  @apply px-6 py-2  border border-border text-foreground rounded-md hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 font-medium;
+  @apply px-4 py-2 sm:px-6 inline-flex items-center justify-center border border-border text-foreground rounded-md hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 font-medium;
 }
 
 /* Marquee animation for ticker - seamless infinite loop */

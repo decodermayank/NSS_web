@@ -5,6 +5,7 @@ import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import AdminHeader from "@/components/admin/AdminHeader"
 import { schoolDepartmentData } from "@/lib/constants"
 import { useToast } from "@/hooks/use-toast"
+import { formatNssYearLabel } from "@/lib/nss-year"
 import {
   TrendingUp,
   Users,
@@ -76,8 +77,9 @@ interface Volunteer {
     emailId?: string
     mobileNo: string
     enrollment: string
-    departmentName: string
-    courseName: string
+    currentNssYear?: string
+    initialNssYear?: string
+    joinedAcademicYear?: string
     schoolName: string
     unitNo: string
     submittedAt: string
@@ -244,9 +246,8 @@ export default function VolunteersPage() {
       label: "Education",
       fields: [
         { key: "schoolName", label: "School" },
-        { key: "departmentName", label: "Department" },
-        { key: "courseName", label: "Course" },
-        { key: "year", label: "Year (1st/2nd)" },
+        { key: "year", label: "Current NSS Year (1st/2nd)" },
+        { key: "joinedAcademicYear", label: "Joined Session" },
         { key: "rollNumber", label: "Form/Roll Number" },
         { key: "highSchoolRollNo", label: "High School Roll No" },
         { key: "classSemester", label: "Class/Semester" },
@@ -292,7 +293,7 @@ export default function VolunteersPage() {
     if (exportFields.length === 0) {
       setExportFields([
         "name", "fatherName", "email", "mobileNo", "gender", "category",
-        "schoolName", "departmentName", "courseName", "year", "rollNumber",
+        "schoolName", "year", "rollNumber",
         "unitNo", "totalHours", "totalEvents", "attendanceRate",
       ])
     }
@@ -350,7 +351,6 @@ export default function VolunteersPage() {
       const rollNo = (volunteer.application?.institutionalIdCard || volunteer.application?.formNo || "").toLowerCase()
       const unit = (volunteer.application?.unitNo || "").toLowerCase()
       const school = (volunteer.application?.schoolName || "").toLowerCase()
-      const dept = (volunteer.application?.departmentName || "").toLowerCase()
 
       return (
         name.includes(query) ||
@@ -360,8 +360,7 @@ export default function VolunteersPage() {
         (digitsOnly.length >= 3 && mobileDigits.includes(digitsOnly)) ||
         rollNo.includes(query) ||
         unit.includes(query) ||
-        school.includes(query) ||
-        dept.includes(query)
+        school.includes(query)
       )
     })
   }, [volunteers, searchQuery])
@@ -433,7 +432,7 @@ export default function VolunteersPage() {
 
       const params = new URLSearchParams()
       if (unitNo !== 'all') params.set('unitNo', unitNo)
-      if (enrollment === 'first-year' || enrollment === 'second-year') params.set('enrollment', enrollment)
+      if (enrollment === 'first-year' || enrollment === 'second-year' || enrollment === 'completed') params.set('enrollment', enrollment)
       if (schoolName) params.set('schoolName', schoolName)
       params.set('page', '1')
       params.set('limit', '2000')
@@ -688,9 +687,9 @@ export default function VolunteersPage() {
       />
       
       <div className="p-3 sm:p-4 md:p-5 space-y-3 sm:space-y-3.5 md:space-y-4">
-        {/* Analytics Cards (2x2 on mobile, 4-column on desktop) */}
+        {/* Analytics Cards (2-col mobile, 3-col tablet, 6-col desktop) */}
         {analytics && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5 md:gap-4">
             <div className="bg-card rounded-xl border border-border p-3 sm:p-4 shadow-xs">
               <div className="flex items-center justify-between gap-1.5">
                 <div className="min-w-0">
@@ -699,6 +698,30 @@ export default function VolunteersPage() {
                 </div>
                 <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-100 dark:bg-blue-950/50 rounded-xl flex items-center justify-center shrink-0">
                   <Users className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400" />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-card rounded-xl border border-border p-3 sm:p-4 shadow-xs">
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs text-muted-foreground truncate font-medium">1st Year</p>
+                  <p className="text-lg sm:text-2xl md:text-3xl font-bold text-sky-600 dark:text-sky-400 mt-0.5 sm:mt-1 truncate">{analytics.firstYearVolunteers ?? 0}</p>
+                </div>
+                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-sky-100 dark:bg-sky-950/50 rounded-xl flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-sky-600 dark:text-sky-400" />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-card rounded-xl border border-border p-3 sm:p-4 shadow-xs">
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs text-muted-foreground truncate font-medium">2nd Year</p>
+                  <p className="text-lg sm:text-2xl md:text-3xl font-bold text-amber-600 dark:text-amber-400 mt-0.5 sm:mt-1 truncate">{analytics.secondYearVolunteers ?? 0}</p>
+                </div>
+                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-amber-100 dark:bg-amber-950/50 rounded-xl flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 dark:text-amber-400" />
                 </div>
               </div>
             </div>
@@ -855,6 +878,7 @@ export default function VolunteersPage() {
                 <option value="all">All Years</option>
                 <option value="first-year">1st Year</option>
                 <option value="second-year">2nd Year</option>
+                <option value="completed">Completed (2 Yrs)</option>
               </select>
             </div>
             <div>
@@ -902,7 +926,7 @@ export default function VolunteersPage() {
               )}
               {enrollment !== "all" && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-medium border border-primary/20">
-                  {enrollment === "first-year" ? "1st Year" : "2nd Year"}
+                  {formatNssYearLabel(enrollment)}
                   <button type="button" onClick={() => setEnrollment("all")} className="hover:opacity-75">
                     <X className="w-3 h-3" />
                   </button>
@@ -995,19 +1019,44 @@ export default function VolunteersPage() {
                       )}
                     </div>
                   </div>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20 shrink-0">
-                    {volunteer.application?.unitNo ? `Unit ${volunteer.application.unitNo}` : "No Unit"}
-                  </span>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20 whitespace-nowrap">
+                      {volunteer.application?.unitNo ? `Unit ${volunteer.application.unitNo}` : "No Unit"}
+                    </span>
+                    {(() => {
+                      const y = volunteer.application?.currentNssYear || volunteer.application?.enrollment
+                      const shortLabel = y === "second-year" ? "2nd" : y === "completed" ? "Done" : "1st"
+                      return (
+                        <span
+                          title={formatNssYearLabel(y)}
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap ${
+                            y === "second-year"
+                              ? "bg-amber-50 text-amber-700 border-amber-200"
+                              : y === "completed"
+                                ? "bg-slate-100 text-slate-700 border-slate-300"
+                                : "bg-sky-50 text-sky-700 border-sky-200"
+                          }`}
+                        >
+                          {shortLabel}
+                        </span>
+                      )
+                    })()}
+                  </div>
                 </div>
 
-                {/* School & Department */}
-                {(volunteer.application?.schoolName || volunteer.application?.departmentName) && (
-                  <div className="text-[11px] bg-muted/40 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-muted-foreground">
-                    <span className="font-medium text-foreground truncate max-w-[55%]">
-                      {volunteer.application?.schoolName || "—"}
-                    </span>
-                    <span className="truncate max-w-[42%] text-right text-muted-foreground">
-                      {volunteer.application?.departmentName || "—"}
+                {/* School */}
+                {volunteer.application?.schoolName && (
+                  <div className="text-[11px] bg-muted/40 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-muted-foreground">
+                    <span className="text-[10px] uppercase tracking-wide text-muted-foreground shrink-0">School</span>
+                    <span
+                      title={volunteer.application.schoolName}
+                      className="font-semibold text-foreground truncate"
+                    >
+                      {(() => {
+                        const s = volunteer.application.schoolName.trim()
+                        const m = /\(([^)]+)\)\s*$/.exec(s)
+                        return m ? m[1] : s
+                      })()}
                     </span>
                   </div>
                 )}
@@ -1096,20 +1145,21 @@ export default function VolunteersPage() {
             <table className={`w-full transition-opacity duration-150 ${isTableLoading ? "opacity-75" : "opacity-100"}`}>
               <thead className="bg-muted/50">
                 <tr>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Volunteer</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">School & Department</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Unit</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Projects</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Events</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Hours</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Attendance</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Actions</th>
+                  <th className="px-3 lg:px-4 py-3.5 text-left text-xs lg:text-sm font-semibold text-foreground">Volunteer</th>
+                  <th className="px-3 lg:px-4 py-3.5 text-left text-xs lg:text-sm font-semibold text-foreground">School</th>
+                  <th className="px-3 py-3.5 text-left text-xs lg:text-sm font-semibold text-foreground">Unit</th>
+                  <th className="px-3 py-3.5 text-left text-xs lg:text-sm font-semibold text-foreground">Year</th>
+                  <th className="px-3 py-3.5 text-left text-xs lg:text-sm font-semibold text-foreground">Projects</th>
+                  <th className="px-3 py-3.5 text-left text-xs lg:text-sm font-semibold text-foreground">Events</th>
+                  <th className="px-3 py-3.5 text-left text-xs lg:text-sm font-semibold text-foreground">Hours</th>
+                  <th className="px-3 py-3.5 text-left text-xs lg:text-sm font-semibold text-foreground">Attendance</th>
+                  <th className="px-3 lg:px-4 py-3.5 text-left text-xs lg:text-sm font-semibold text-foreground">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {loading && volunteers.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-6 py-12 text-center">
+                    <td colSpan={9} className="px-6 py-12 text-center">
                       <div className="flex items-center justify-center">
                         <Loader2 className="animate-spin w-8 h-8 text-primary" />
                       </div>
@@ -1117,7 +1167,7 @@ export default function VolunteersPage() {
                   </tr>
                 ) : displayVolunteers.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-6 py-12 text-center">
+                    <td colSpan={9} className="px-6 py-12 text-center">
                       <Users className="mx-auto h-12 w-12 text-muted-foreground" />
                       <h3 className="mt-2 text-sm font-medium text-foreground">
                         {searchQuery ? "No volunteers match your search" : "No volunteers found"}
@@ -1141,9 +1191,9 @@ export default function VolunteersPage() {
                 ) : (
                   displayVolunteers.map((volunteer) => (
                     <tr key={volunteer._id} className="hover:bg-muted/30 transition-colors">
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-muted flex-shrink-0 border border-border/80 shadow-xs">
+                      <td className="px-3 lg:px-4 py-3.5 max-w-[230px]">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="relative w-9 h-9 rounded-xl overflow-hidden bg-muted flex-shrink-0 border border-border/80 shadow-xs">
                             {volunteer.application?.photo ? (
                               <img
                                 src={volunteer.application.photo}
@@ -1160,45 +1210,73 @@ export default function VolunteersPage() {
                             </div>
                           </div>
                           <div className="min-w-0">
-                            <p className="font-medium text-foreground truncate">{volunteer.application?.nameEnglish || volunteer.name}</p>
-                            <p className="text-sm text-muted-foreground truncate">{volunteer.email}</p>
+                            <p className="font-medium text-sm text-foreground truncate">{volunteer.application?.nameEnglish || volunteer.name}</p>
+                            <p className="text-xs text-muted-foreground truncate">{volunteer.email}</p>
                             {volunteer.application?.mobileNo && (
-                              <p className="text-xs text-muted-foreground mt-0.5">{volunteer.application.mobileNo}</p>
+                              <p className="text-[11px] text-muted-foreground mt-0.5">{volunteer.application.mobileNo}</p>
                             )}
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm">
-                        <div>
-                          <p className="text-foreground font-medium">{volunteer.application?.schoolName || "—"}</p>
-                          <p className="text-xs text-muted-foreground">{volunteer.application?.departmentName || "—"}</p>
-                        </div>
+                      <td className="px-3 lg:px-4 py-3.5 text-sm whitespace-nowrap">
+                        <span
+                          title={volunteer.application?.schoolName || undefined}
+                          className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-muted text-foreground border border-border/60"
+                        >
+                          {(() => {
+                            const s = volunteer.application?.schoolName?.trim()
+                            if (!s) return "—"
+                            const m = /\(([^)]+)\)\s*$/.exec(s)
+                            return m ? m[1] : s
+                          })()}
+                        </span>
                       </td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
+                      <td className="px-3 py-3.5 whitespace-nowrap">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
                           {volunteer.application?.unitNo || "—"}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
-                        <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                      <td className="px-3 py-3.5 whitespace-nowrap">
+                        {(() => {
+                          const y = volunteer.application?.currentNssYear || volunteer.application?.enrollment
+                          const shortLabel =
+                            y === "second-year" ? "2nd" : y === "completed" ? "Done" : "1st"
+                          return (
+                            <span
+                              title={formatNssYearLabel(y)}
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap ${
+                                y === "second-year"
+                                  ? "bg-amber-50 text-amber-700 border-amber-200"
+                                  : y === "completed"
+                                    ? "bg-slate-100 text-slate-700 border-slate-300"
+                                    : "bg-sky-50 text-sky-700 border-sky-200"
+                              }`}
+                            >
+                              {shortLabel}
+                            </span>
+                          )
+                        })()}
+                      </td>
+                      <td className="px-3 py-3.5 whitespace-nowrap">
+                        <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
                           {volunteer.stats.projects}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
-                        <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-medium">
+                      <td className="px-3 py-3.5 whitespace-nowrap">
+                        <span className="px-2 py-0.5 bg-purple-100 text-purple-800 rounded-full text-xs font-medium">
                           {volunteer.stats.events}
                         </span>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center text-sm text-foreground">
-                          <Clock className="w-4 h-4 mr-1" />
+                      <td className="px-3 py-3.5 whitespace-nowrap">
+                        <div className="flex items-center text-xs lg:text-sm text-foreground">
+                          <Clock className="w-3.5 h-3.5 mr-1 shrink-0" />
                           {volunteer.stats.totalHours}h
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-3 py-3.5 whitespace-nowrap">
                         <div className="flex items-center">
                           <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                               volunteer.stats.attendanceRate >= 80
                                 ? "bg-green-100 text-green-800"
                                 : volunteer.stats.attendanceRate >= 50
@@ -1210,11 +1288,11 @@ export default function VolunteersPage() {
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
+                      <td className="px-3 lg:px-4 py-3.5 whitespace-nowrap">
+                        <div className="flex items-center gap-1">
                           <button
                             onClick={() => fetchVolunteerDetail(volunteer._id)}
-                            className="p-2 text-primary hover:bg-primary/10 rounded-lg transition-colors"
+                            className="p-1.5 text-primary hover:bg-primary/10 rounded-lg transition-colors"
                             title="View Details"
                           >
                             <Eye className="w-4 h-4" />
@@ -1223,7 +1301,7 @@ export default function VolunteersPage() {
                             <a
                               href={`/api/generate-pdf?id=${volunteer.application._id}`}
                               target="_blank"
-                              className="p-2 text-primary hover:bg-primary/10 rounded-lg transition-colors"
+                              className="p-1.5 text-primary hover:bg-primary/10 rounded-lg transition-colors"
                               title="Download Application PDF"
                             >
                               <Download className="w-4 h-4" />
@@ -1236,7 +1314,7 @@ export default function VolunteersPage() {
                               setRemoveReason("")
                               setShowRemoveModal(true)
                             }}
-                            className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors"
+                            className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors"
                             title="Remove Volunteer"
                           >
                             <Ban className="w-4 h-4" />
@@ -1559,25 +1637,13 @@ export default function VolunteersPage() {
                               <p className="text-foreground font-medium">{selectedVolunteer.application.schoolName}</p>
                             </div>
                           )}
-                          {selectedVolunteer.application.departmentName && (
+                          {(selectedVolunteer.application.currentNssYear || selectedVolunteer.application.enrollment) && (
                             <div>
-                              <p className="text-sm text-muted-foreground mb-1 flex items-center gap-1">
-                                <GraduationCap className="w-3 h-3" />
-                                Department
+                              <p className="text-sm text-muted-foreground mb-1">Current NSS Year</p>
+                              <p className="text-foreground font-medium">
+                                {formatNssYearLabel(selectedVolunteer.application.currentNssYear || selectedVolunteer.application.enrollment)}
+                                {selectedVolunteer.application.joinedAcademicYear ? ` (Joined ${selectedVolunteer.application.joinedAcademicYear})` : ""}
                               </p>
-                              <p className="text-foreground font-medium">{selectedVolunteer.application.departmentName}</p>
-                            </div>
-                          )}
-                          {selectedVolunteer.application.courseName && (
-                            <div>
-                              <p className="text-sm text-muted-foreground mb-1">Course</p>
-                              <p className="text-foreground font-medium">{selectedVolunteer.application.courseName}</p>
-                            </div>
-                          )}
-                          {selectedVolunteer.application.enrollment && (
-                            <div>
-                              <p className="text-sm text-muted-foreground mb-1">Enrollment</p>
-                              <p className="text-foreground font-medium">{selectedVolunteer.application.enrollment}</p>
                             </div>
                           )}
                           {selectedVolunteer.application.institutionalIdCard && (

@@ -4,6 +4,7 @@ import dbConnect from '@/lib/mongodb'
 import NSSApplication from '@/models/NSSApplication'
 import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
+import { computeEffectiveNssYear, getCurrentAcademicSession, resolveJoinedAcademicYear } from '@/lib/nss-year'
 
 export async function POST(request: NextRequest) {
   try {
@@ -55,10 +56,16 @@ export async function GET(request: NextRequest) {
 
     // Convert application to formData format
     const appData = application as any
+    const currentNssYear = computeEffectiveNssYear(appData)
+    const joinedAcademicYear = resolveJoinedAcademicYear(appData)
+    const currentAcademicSession = getCurrentAcademicSession()
     const formData = {
       institutionName: application.institutionName,
       formNo: application.formNo,
       enrollment: application.enrollment,
+      currentNssYear,
+      joinedAcademicYear,
+      currentAcademicSession,
       programOfficerName: application.programOfficerName,
       unitNo: application.unitNo,
       schoolName: appData.schoolName || '',
@@ -69,10 +76,9 @@ export async function GET(request: NextRequest) {
       dateOfBirth: application.dateOfBirth?.toISOString().split('T')[0] || '',
       mobileNo: application.mobileNo,
       emailId: application.emailId,
-      departmentName: application.departmentName || '',
-      courseName: appData.courseName || '',
       gender: application.gender || '',
       category: application.category || '',
+      aadharNumber: appData.aadharNumber || application.aadharNumber || '',
       institutionalIdCard: application.institutionalIdCard || '',
       photo: application.photo || '',
       signature: application.signature || '',

@@ -74,54 +74,54 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
   return (
     <div className="nss-form-section">
       {/* Header with action buttons */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 sm:mb-6 gap-4 no-print">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 sm:mb-6 gap-3 sm:gap-4 no-print">
         <div className="flex items-center">
           <div className="flex-shrink-0 w-12 h-12 sm:w-16 sm:h-16 bg-primary/10 rounded-full flex items-center justify-center mr-3 sm:mr-4">
             <svg className="w-6 h-6 sm:w-8 sm:h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-foreground">Application Preview</h2>
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-2xl font-bold text-foreground">Application Preview</h2>
             <p className="text-xs sm:text-sm text-muted-foreground">आवेदन पूर्वावलोकन</p>
           </div>
         </div>
 
-        <div className="flex flex-row gap-2 w-full sm:w-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-row gap-2 w-full sm:w-auto">
           <button
             onClick={handlePrint}
-            className="nss-button-secondary text-sm sm:text-base w-full sm:w-auto flex-1 flex items-center justify-center"
+            className="nss-button-secondary text-xs sm:text-sm px-3 sm:px-5 py-2 w-full sm:w-auto flex items-center justify-center"
           >
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
             Print
           </button>
           <button
             onClick={handleDownloadPDF}
-            className="nss-button-secondary text-sm sm:text-base w-full sm:w-auto flex-1 flex items-center justify-center"
+            className="nss-button-secondary text-xs sm:text-sm px-3 sm:px-5 py-2 w-full sm:w-auto flex items-center justify-center"
           >
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             Download&nbsp;PDF
           </button>
         </div>
-            </div>
+      </div>
 
       {/* PDF Preview Container */}
-      <div className="pdf-preview-container rounded-lg overflow-x-auto">
+      <div className="pdf-preview-container rounded-lg">
         {/* Page 1 */}
-        <div className="pdf-page bg-white shadow-lg mx-auto mb-4 sm:mb-8" style={{ width: '210mm', minHeight: '297mm', padding: '20mm', maxWidth: '100%', transform: 'scale(1)' }}>
+        <div className="pdf-page bg-white shadow-md sm:shadow-lg mx-auto mb-4 sm:mb-8 w-full md:max-w-[210mm] md:min-h-[297mm] p-3.5 sm:p-6 md:p-12 rounded-md sm:rounded-none border border-gray-200 sm:border-0">
           {/* Header with logos */}
-          <div className="flex justify-between items-center mb-4 sm:mb-6 gap-8 -ml-5 sm:-ml-0">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded flex items-center justify-center flex-shrink-0">
+          <div className="flex justify-between items-center mb-4 sm:mb-6 gap-2 sm:gap-6">
+            <div className="w-11 h-11 sm:w-16 sm:h-16 rounded flex items-center justify-center flex-shrink-0">
               <img src="/1.png" alt="Logo 1" className="w-full h-full object-contain" />
             </div>
-            <div className="w-24 h-24 sm:w-32 sm:h-32 rounded flex items-center justify-center flex-shrink-0">
+            <div className="w-24 h-12 sm:w-32 sm:h-20 rounded flex items-center justify-center flex-shrink-0">
               <img src="/myBharatLogo.png" alt="My Bharat Logo" className="w-full h-full object-contain" />
             </div>
-            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded flex items-center justify-center flex-shrink-0">
+            <div className="w-11 h-11 sm:w-16 sm:h-16 rounded flex items-center justify-center flex-shrink-0">
               <img src="/nssLogo.png" alt="NSS Logo" className="w-full h-full object-contain" />
             </div>
           </div>
@@ -146,25 +146,25 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
             <div className="grid grid-cols-1 gap-2 sm:gap-3">
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-32 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Institution Name:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.institutionName || "Gautam Buddha University"}
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-32 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Programme Officer:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.programOfficerName}
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-32 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Unit Number:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   Unit {formData.unitNo}
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-32 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Enrollment:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.enrollment === "first-year" ? "First Year" : 
                    formData.enrollment === "second-year" ? "Second Year" :
                    formData.enrollment === "third-year" ? "Third Year" :
@@ -185,105 +185,93 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
               <div className="flex-1 space-y-2 sm:space-y-3">
                 <div className="flex flex-col sm:flex-row">
                   <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Name:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                  <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                     {formData.nameEnglish}
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row">
                   <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Father's Name:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                  <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                     {formData.fatherName}
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row">
                   <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Mother's Name:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                  <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                     {formData.motherName}
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row">
                   <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Date of Birth:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                  <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                     {formatDate(formData.dateOfBirth)}
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row">
                   <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Gender:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                  <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                     {formData.gender === "male" ? "Male" : formData.gender === "female" ? "Female" : "Other"}
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row">
                   <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Category:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                  <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                     {formData.category?.toUpperCase()}
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row">
                   <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Mobile Number:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                  <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                     {formData.mobileNo}
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row">
-                  <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Email ID:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                  <span className="w-full sm:w-32 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0 flex-shrink-0">Email ID:</span>
+                  <div className="flex-1 min-w-0 break-all border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                     {formData.emailId}
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row">
                   <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">School:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                  <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                     {formData.schoolName}
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row">
-                  <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Department:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
-                    {formData.departmentName}
-                  </div>
-                </div>
-                 <div className="flex flex-col sm:flex-row">
-                  <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Course Name:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
-                    {formData.courseName}
-                  </div>
-                </div>
-                <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Class/Semester:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.classSemester}
                 </div>
               </div>
                 <div className="flex flex-col sm:flex-row">
                   <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Institution I-Card:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                  <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                     {formData.institutionalIdCard}
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row">
                   <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Aadhaar Number:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px] font-mono">
+                  <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px] font-mono">
                     {formatAadharNumber(formData.aadharNumber) || "Not provided"}
                   </div>
                 </div>
                
                 <div className="flex flex-col sm:flex-row">
                   <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Blood Group:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                  <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                     {formData.bloodGroup}
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row">
                   <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Hostler/Day Scholar:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                  <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                     {formData.addressType === "hostler" ? "Hostler" : formData.addressType === "dayscholar" ? "Day Scholar" : ""}
                   </div>
                 </div>
                 {formData.addressType === "hostler" && (
                   <div className="flex flex-col sm:flex-row">
                     <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Hostel Address:</span>
-                    <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                    <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                       {formData.hostelAddress}
                     </div>
                   </div>
@@ -291,7 +279,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
                 {formData.addressType === "dayscholar" && (
                   <div className="flex flex-col sm:flex-row">
                     <span className="w-full sm:w-24 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Home Address:</span>
-                    <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                    <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                       {formData.homeAddress}
                     </div>
                   </div>
@@ -299,7 +287,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
               </div>
 
               {/* Right side - Photo and Signature */}
-              <div className="w-full sm:w-32 space-y-4 flex flex-row sm:flex-col items-start sm:items-center gap-4 sm:gap-0">
+              <div className="w-full lg:w-32 flex flex-row lg:flex-col items-start lg:items-center justify-start gap-4">
                 {/* Photo */}
                 <div className="flex-shrink-0">
                   <div className="w-24 h-28 sm:w-28 sm:h-32 border border-gray-400 bg-gray-50 flex items-center justify-center">
@@ -336,7 +324,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
         </div>
 
         {/* Page 2 */}
-        <div className="pdf-page bg-white shadow-lg mx-auto" style={{ width: '210mm', minHeight: '297mm', padding: '20mm', maxWidth: '100%', transform: 'scale(1)' }}>
+        <div className="pdf-page bg-white shadow-md sm:shadow-lg mx-auto w-full md:max-w-[210mm] md:min-h-[297mm] p-3.5 sm:p-6 md:p-12 rounded-md sm:rounded-none border border-gray-200 sm:border-0">
           {/* Educational Details */}
           <div className="mb-4 sm:mb-6">
             <div className="border-b-2 border-blue-600 pb-1 mb-3 sm:mb-4">
@@ -345,7 +333,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
             <div className="space-y-2 sm:space-y-3">
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-40 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">High School Roll No.:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.highSchoolRollNo}
                 </div>
               </div>
@@ -357,7 +345,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
               </div> */}
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-40 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">High School Certificate:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.highSchoolCertificate ? "Uploaded" : "Not Uploaded"}
                 </div>
               </div>
@@ -372,13 +360,13 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
             <div className="space-y-2 sm:space-y-3">
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-32 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">NSS Enrollment Year:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.nssEnrollmentYear === "first-year" ? "First Year" : "Second Year"}
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-32 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Attended 7-Day Camp:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.attendedSpecialCamp ? "Yes" : "No"}
                 </div>
               </div>
@@ -388,25 +376,25 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
                   <p className="text-xs sm:text-sm font-medium text-blue-700">Special Camp Details:</p>
                   <div className="flex flex-col sm:flex-row">
                     <span className="w-full sm:w-48 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Village/Urban Slum:</span>
-                    <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                    <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                       {formData.specialCampDetails.villageName}
                     </div>
                   </div>
                   <div className="flex flex-col sm:flex-row">
                     <span className="w-full sm:w-48 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Date:</span>
-                    <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                    <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                       {formatDate(formData.specialCampDetails.date || "")}
                     </div>
                   </div>
                   <div className="flex flex-col sm:flex-row">
                     <span className="w-full sm:w-48 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Venue:</span>
-                    <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                    <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                       {formData.specialCampDetails.venue}
                     </div>
                   </div>
                   <div className="flex flex-col sm:flex-row">
                     <span className="w-full sm:w-48 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Proof Certificate:</span>
-                    <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                    <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                       {formData.specialCampDetails.proof ? "Uploaded" : "Not Uploaded"}
                     </div>
                   </div>
@@ -423,7 +411,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
             <div className="space-y-2 sm:space-y-3">
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-48 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Registered on My Bharat Portal:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.myBharatPortalRegistered ? "Yes" : "No"}
                 </div>
               </div>
@@ -432,13 +420,13 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
                 <>
                   <div className="flex flex-col sm:flex-row">
                     <span className="w-full sm:w-48 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">My Bharat Portal ID:</span>
-                    <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                    <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                       {formData.myBharatPortalId}
                     </div>
                   </div>
                   <div className="flex flex-col sm:flex-row">
                     <span className="w-full sm:w-48 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Portal Screenshot:</span>
-                    <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                    <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                       {formData.myBharatPortalScreenshot ? "Uploaded" : "Not Uploaded"}
                     </div>
                   </div>
@@ -455,39 +443,39 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
             <div className="space-y-2 sm:space-y-3">
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-32 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Special NSS Achievements:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.specialNSSAchievements || "None"}
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-32 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Achievement Proof:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.specialNSSAchievementsProof ? "Uploaded" : "Not Uploaded"}
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-32 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Attended ELP:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.attendedELP ? "Yes" : "No"}
                 </div>
               </div>
               {formData.attendedELP && (
                 <div className="flex flex-col sm:flex-row">
                   <span className="w-full sm:w-32 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">ELP Proof:</span>
-                  <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                  <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                     {formData.elpProof ? "Uploaded" : "Not Uploaded"}
                   </div>
                 </div>
               )}
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-32 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Other Achievements:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.otherAchievements || "None"}
                 </div>
               </div>
               <div className="flex flex-col sm:flex-row">
                 <span className="w-full sm:w-32 text-xs sm:text-sm text-gray-600 mb-1 sm:mb-0">Other Certificates:</span>
-                <div className="flex-1 border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[24px]">
+                <div className="flex-1 min-w-0 break-words border border-gray-300 px-2 py-1 text-xs sm:text-sm min-h-[28px]">
                   {formData.otherAchievementsCertificates ? "Uploaded" : "Not Uploaded"}
                 </div>
               </div>
@@ -584,9 +572,9 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
             </p>
             
             {/* Signatures */}
-            <div className="flex flex-col sm:flex-row justify-between items-center sm:items-end gap-4 sm:gap-0">
+            <div className="flex flex-col sm:flex-row justify-between items-center sm:items-end gap-6 sm:gap-4">
               <div className="text-center">
-                <div className="w-28 h-10 sm:w-36 sm:h-12 border border-gray-400 bg-gray-50 flex items-center justify-center mb-2">
+                <div className="w-32 h-12 sm:w-36 sm:h-12 border border-gray-400 bg-gray-50 flex items-center justify-center mx-auto mb-2">
                   {formData.signature ? (
                     <img
                       src={typeof formData.signature === "string" ? formData.signature : "/placeholder.svg"}
@@ -602,7 +590,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
               </div>
               
               <div className="text-center">
-                <div className="w-28 h-10 sm:w-36 sm:h-12 border border-gray-400 bg-gray-50 flex items-center justify-center sm:ml-5 mb-2">
+                <div className="w-32 h-12 sm:w-36 sm:h-12 border border-gray-400 bg-gray-50 flex items-center justify-center mx-auto mb-2">
                   <img src="/coordinatorSign.png" alt="Coordinator Signature" className="w-full h-full object-contain" />
                 </div>
                 <p className="text-xs sm:text-sm text-gray-600">Signature of Programme Officer</p>
@@ -648,9 +636,9 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
       </div>
 
       {/* Action Buttons - Only visible on screen */}
-      <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-0 mt-4 sm:mt-8 no-print">
-        <button onClick={onPrevious} className="nss-button-outline w-full sm:w-auto text-sm sm:text-base" disabled={isSubmitting}>
-          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="flex flex-col-reverse sm:flex-row justify-between gap-3 mt-5 sm:mt-8 no-print">
+        <button onClick={onPrevious} className="nss-button-outline w-full sm:w-auto text-sm sm:text-base py-2.5" disabled={isSubmitting}>
+          <svg className="w-4 h-4 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
           Edit / संपादित करें
@@ -660,7 +648,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
           type="button"
           onClick={handleSubmit}
           disabled={!agreed || isSubmitting}
-          className={`nss-button-primary w-full sm:w-auto text-sm sm:text-base ${!agreed || isSubmitting ? "opacity-50 cursor-not-allowed" : ""}`}
+          className={`nss-button-primary w-full sm:w-auto text-sm sm:text-base py-2.5 ${!agreed || isSubmitting ? "opacity-50 cursor-not-allowed" : ""}`}
         >
           {isSubmitting ? (
             <>
@@ -673,7 +661,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
           ) : (
             <>
               Submit Application / आवेदन जमा करें
-              <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 ml-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
               </svg>
             </>
@@ -691,10 +679,13 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
             padding: 0 !important;
           }
           .pdf-page {
+            width: 210mm !important;
+            min-height: 297mm !important;
+            padding: 20mm !important;
             box-shadow: none !important;
+            border: none !important;
             margin: 0 !important;
             page-break-after: always;
-            transform: scale(1) !important;
             max-width: 100% !important;
           }
           body {
@@ -704,30 +695,6 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
         
         .pdf-page:last-child {
           page-break-after: auto;
-        }
-
-        /* Mobile and Tablet Responsive Styles */
-        @media (max-width: 768px) {
-          .pdf-page {
-            transform: scale(0.85);
-            transform-origin: top center;
-            margin-bottom: 1rem !important;
-          }
-        }
-
-        @media (max-width: 640px) {
-          .pdf-page {
-            transform: scale(0.75);
-            transform-origin: top center;
-            padding: 15mm !important;
-          }
-        }
-
-        @media (min-width: 769px) and (max-width: 1024px) {
-          .pdf-page {
-            transform: scale(0.9);
-            transform-origin: top center;
-          }
         }
       `}</style>
     </div>

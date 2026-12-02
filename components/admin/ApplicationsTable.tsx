@@ -29,7 +29,6 @@ interface Application {
   dateOfBirth: string
   mobileNo: string
   emailId: string
-  departmentName: string
   gender: "male" | "female" | "other"
   category: "general" | "obc" | "st" | "sc" | "ews"
   aadharNumber?: string
@@ -73,11 +72,10 @@ interface ApplicationsTableProps {
   unitNo?: string
   enrollment?: string
   schoolName?: string
-  departmentName?: string
   nameSearch?: string
 }
 
-export default function ApplicationsTable({ statusFilter = "all", unitNo = "all", enrollment = "all", schoolName = "", departmentName = "", nameSearch = "" }: ApplicationsTableProps) {
+export default function ApplicationsTable({ statusFilter = "all", unitNo = "all", enrollment = "all", schoolName = "", nameSearch = "" }: ApplicationsTableProps) {
   const { data: session } = useSession()
   const user = session?.user as any
   const isSuperAdmin = user?.role === "admin"
@@ -108,7 +106,7 @@ export default function ApplicationsTable({ statusFilter = "all", unitNo = "all"
     setCurrentPage(1)
     fetchApplications(1)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter, unitNo, enrollment, schoolName, departmentName, nameSearch])
+  }, [statusFilter, unitNo, enrollment, schoolName, nameSearch])
 
   const fetchApplications = async (page = currentPage) => {
     try {
@@ -118,7 +116,6 @@ export default function ApplicationsTable({ statusFilter = "all", unitNo = "all"
       if (unitNo !== 'all') params.set('unitNo', unitNo)
       if (enrollment === 'first-year' || enrollment === 'second-year') params.set('enrollment', enrollment)
       if (schoolName) params.set('schoolName', schoolName)
-      if (departmentName) params.set('departmentName', departmentName)
       if (nameSearch) params.set('nameSearch', nameSearch)
       params.set('page', page.toString())
       params.set('limit', applicationsPerPage.toString())
@@ -350,7 +347,7 @@ export default function ApplicationsTable({ statusFilter = "all", unitNo = "all"
                   Applicant
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  School & Department
+                  School
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   Unit
@@ -384,7 +381,6 @@ export default function ApplicationsTable({ statusFilter = "all", unitNo = "all"
                   <td className="px-6 py-4">
                     <div>
                       <div className="text-sm font-medium text-foreground">{app.schoolName || "—"}</div>
-                      <div className="text-sm text-muted-foreground">{app.departmentName || "—"}</div>
                     </div>
                   </td>
                   <td className="px-6 py-4">
@@ -593,10 +589,6 @@ export default function ApplicationsTable({ statusFilter = "all", unitNo = "all"
                   <div>
                     <label className="text-sm font-medium text-muted-foreground">Email ID</label>
                     <p className="text-foreground">{viewingApp.emailId}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-muted-foreground">Department</label>
-                    <p className="text-foreground">{viewingApp.departmentName}</p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-muted-foreground">Gender</label>

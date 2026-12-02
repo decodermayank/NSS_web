@@ -36,22 +36,15 @@ export default function Step2PersonalDetails({
 	}
 
 	const handleSchoolChange = (schoolName: string) => {
-		// Clear department when school changes
 		setFormData({
 			...formData,
 			schoolName: schoolName,
-			departmentName: "",
 		})
 
 		// Clear errors
 		if (errors.schoolName) {
-			setErrors({ ...errors, schoolName: "", departmentName: "" })
+			setErrors({ ...errors, schoolName: "" })
 		}
-	}
-
-	const getAvailableDepartments = () => {
-		const selectedSchool = schoolDepartmentData.find((school) => school.name === formData.schoolName)
-		return selectedSchool ? selectedSchool.departments : []
 	}
 
 	const sendEmailVerification = async () => {
@@ -202,9 +195,6 @@ export default function Step2PersonalDetails({
 		if (!formData.schoolName.trim()) {
 			stepErrors.schoolName = "School is required"
 		}
-		if (!formData.departmentName.trim()) {
-			stepErrors.departmentName = "Department name is required"
-		}
 		if (!formData.gender) {
 			stepErrors.gender = "Gender is required"
 		}
@@ -235,9 +225,6 @@ export default function Step2PersonalDetails({
 		if (!formData.bloodGroup) {
 			stepErrors.bloodGroup = "Blood group is required"
 		}
-		if (!formData.courseName.trim()) {
-			stepErrors.courseName = "Course name is required"
-		}
 		const normalizedAadhar = (formData.aadharNumber || "").replace(/\D/g, "")
 		if (!normalizedAadhar) {
 			stepErrors.aadharNumber = "Aadhaar number is required"
@@ -256,10 +243,10 @@ export default function Step2PersonalDetails({
 
 	return (
 		<div className="nss-form-section">
-			<div className="flex items-center mb-6">
-				<div className="flex-shrink-0 w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mr-4">
+			<div className="flex items-center mb-4 sm:mb-6">
+				<div className="flex-shrink-0 w-12 h-12 sm:w-16 sm:h-16 bg-primary/10 rounded-full flex items-center justify-center mr-3 sm:mr-4">
 					<svg
-						className="w-8 h-8 text-primary"
+						className="w-6 h-6 sm:w-8 sm:h-8 text-primary"
 						fill="none"
 						stroke="currentColor"
 						viewBox="0 0 24 24"
@@ -272,13 +259,13 @@ export default function Step2PersonalDetails({
 						/>
 					</svg>
 				</div>
-				<div>
-					<h2 className="text-2xl font-bold text-foreground">Personal Details</h2>
-					<p className="text-muted-foreground">व्यक्तिगत विवरण</p>
+				<div className="min-w-0">
+					<h2 className="text-lg sm:text-2xl font-bold text-foreground">Personal Details</h2>
+					<p className="text-xs sm:text-base text-muted-foreground">व्यक्तिगत विवरण</p>
 				</div>
 			</div>
 
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
 				<div className="nss-form-group md:col-span-2">
 					<label className="nss-form-label">
 						Student Photo / छात्र की फोटो{" "}
@@ -468,7 +455,7 @@ export default function Step2PersonalDetails({
 						<span className="text-destructive">*</span>
 					</label>
 					<div className="space-y-2">
-						<div className="flex gap-2">
+						<div className="flex flex-col sm:flex-row gap-2">
 							<input
 								type="email"
 								className={`nss-form-input flex-1 ${
@@ -484,15 +471,15 @@ export default function Step2PersonalDetails({
 									type="button"
 									onClick={sendEmailVerification}
 									disabled={verifyingEmail || !formData.emailId}
-									className="nss-button-secondary whitespace-nowrap"
+									className="nss-button-secondary whitespace-nowrap w-full sm:w-auto text-sm"
 								>
 									{verifyingEmail ? "Sending..." : "Send Code"}
 								</button>
 							)}
 							{isEmailVerified && (
-								<div className="flex items-center px-3 py-2 bg-green-100 text-green-800 rounded-md">
+								<div className="flex items-center justify-center px-3 py-2 bg-green-100 text-green-800 rounded-md text-sm font-medium">
 									<svg
-										className="w-4 h-4 mr-1"
+										className="w-4 h-4 mr-1 flex-shrink-0"
 										fill="none"
 										stroke="currentColor"
 										viewBox="0 0 24 24"
@@ -510,7 +497,7 @@ export default function Step2PersonalDetails({
 						</div>
 
 						{emailVerificationSent && !isEmailVerified && (
-							<div className="flex gap-2">
+							<div className="flex flex-col sm:flex-row gap-2">
 								<input
 									type="text"
 									className="nss-form-input flex-1"
@@ -523,7 +510,7 @@ export default function Step2PersonalDetails({
 									type="button"
 									onClick={verifyEmailCode}
 									disabled={verifyingEmail || !verificationCode}
-									className="nss-button-primary whitespace-nowrap"
+									className="nss-button-primary whitespace-nowrap w-full sm:w-auto text-sm"
 								>
 									{verifyingEmail ? "Verifying..." : "Verify"}
 								</button>
@@ -557,49 +544,6 @@ export default function Step2PersonalDetails({
 					)}
 				</div>
 
-				<div className="nss-form-group">
-					<label className="nss-form-label">
-						Department / विभाग{" "}
-						<span className="text-destructive">*</span>
-					</label>
-					<select
-						className={`nss-form-select ${
-							errors.departmentName ? "border-destructive" : ""
-						}`}
-						value={formData.departmentName}
-						onChange={(e) => handleInputChange("departmentName", e.target.value)}
-						disabled={!formData.schoolName}
-					>
-						<option value="">
-							{formData.schoolName
-								? "Select Department / विभाग चुनें"
-								: "Please select school first"}
-						</option>
-						{getAvailableDepartments().map((department) => (
-							<option key={department} value={department}>
-								{department}
-							</option>
-						))}
-					</select>
-					{errors.departmentName && (
-						<p className="text-sm text-destructive">{errors.departmentName}</p>
-					)}
-				</div>
-
-				{/* Course Name and Class/Semester side by side */}
-				<div className="nss-form-group">
-					<label className="nss-form-label">
-						Course Name / कोर्स का नाम <span className="text-destructive">*</span>
-					</label>
-					<input
-						type="text"
-						className={`nss-form-input ${errors.courseName ? "border-destructive" : ""}`}
-						value={formData.courseName}
-						onChange={(e) => handleInputChange("courseName", e.target.value)}
-						placeholder="Enter your course name"
-					/>
-					{errors.courseName && <p className="text-sm text-destructive">{errors.courseName}</p>}
-				</div>
 				<div className="nss-form-group">
 					<label className="nss-form-label">
 						Class/Semester / कक्षा/सेमेस्टर <span className="text-destructive">*</span>
@@ -764,13 +708,13 @@ export default function Step2PersonalDetails({
 				</div>
 			</div>
 
-			<div className="flex flex-row gap-3 justify-between mt-8">
+			<div className="flex flex-row gap-2 sm:gap-3 justify-between mt-6 sm:mt-8">
 				<button
 					onClick={onPrevious}
-					className="nss-button-outline flex items-center text-xs md:text-base px-1 py-2 md:px-4 md:py-2.5"
+					className="nss-button-outline flex-1 sm:flex-initial text-xs sm:text-base px-3 py-2.5 sm:px-6"
 				>
 					<svg
-						className="w-4 h-4 mr-1"
+						className="w-4 h-4 mr-1 flex-shrink-0"
 						fill="none"
 						stroke="currentColor"
 						viewBox="0 0 24 24"
@@ -781,11 +725,11 @@ export default function Step2PersonalDetails({
 				</button>
 				<button
 					onClick={handleNext}
-					className="nss-button-primary flex items-center text-xs md:text-base px-1 py-2 md:px-4 md:py-2.5"
+					className="nss-button-primary flex-1 sm:flex-initial text-xs sm:text-base px-3 py-2.5 sm:px-6"
 				>
 					<span className="truncate">Next / आगे</span>
 					<svg
-						className="w-4 h-4 ml-1"
+						className="w-4 h-4 ml-1 flex-shrink-0"
 						fill="none"
 						stroke="currentColor"
 						viewBox="0 0 24 24"

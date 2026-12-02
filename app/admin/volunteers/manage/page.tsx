@@ -68,8 +68,6 @@ export default function ManageVolunteersPage() {
             gender: app.gender || "", // Added
             bloodGroup: app.bloodGroup || "", // Added
             programOfficerName: app.programOfficerName || "", // Added
-            course: app.courseName || "",
-            department: app.departmentName || "",
             category: app.category || "",
             addressType: app.addressType || "", // Added
             hostelAddress: app.hostelAddress || "", // Added
@@ -77,6 +75,7 @@ export default function ManageVolunteersPage() {
             highSchoolRollNo: app.highSchoolRollNo || "", // Added
             classSemester: app.classSemester || "", // Added
             nssEnrollmentYear: app.nssEnrollmentYear || "", // Added
+            currentNssYear: app.currentNssYear || app.nssEnrollmentYear || app.enrollment || "",
             myBharatPortalId: app.myBharatPortalId || "", // Added
         })
         setMessage(null)
@@ -254,24 +253,6 @@ export default function ManageVolunteersPage() {
                             ))}
                         </select>
                     </div>
-                    <div>
-                        <label className="text-sm font-medium mb-1 block">Course</label>
-                        <input
-                            type="text"
-                            value={editingVolunteer.course}
-                            onChange={(e) => setEditingVolunteer({...editingVolunteer, course: e.target.value})}
-                            className="w-full px-3 py-2 border border-border rounded-lg"
-                        />
-                    </div>
-                    <div>
-                        <label className="text-sm font-medium mb-1 block">Department</label>
-                        <input
-                            type="text"
-                            value={editingVolunteer.department}
-                            onChange={(e) => setEditingVolunteer({...editingVolunteer, department: e.target.value})}
-                            className="w-full px-3 py-2 border border-border rounded-lg"
-                        />
-                    </div>
                      <div>
                         <label className="text-sm font-medium mb-1 block">Category</label>
                          <select
@@ -374,7 +355,20 @@ export default function ManageVolunteersPage() {
                         />
                     </div>
                     <div>
-                        <label className="text-sm font-medium mb-1 block">NSS Enrollment Year</label>
+                        <label className="text-sm font-medium mb-1 block">Current NSS Year (Active Status)</label>
+                        <select
+                            value={editingVolunteer.currentNssYear || ""}
+                            onChange={(e) => setEditingVolunteer({...editingVolunteer, currentNssYear: e.target.value})}
+                            className="w-full px-3 py-2 border border-border rounded-lg bg-background"
+                        >
+                            <option value="">Select Current Year</option>
+                            <option value="first-year">1st Year</option>
+                            <option value="second-year">2nd Year</option>
+                            <option value="completed">Completed (2 Yrs)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label className="text-sm font-medium mb-1 block">Initial NSS Enrollment Year</label>
                         <select
                             value={editingVolunteer.nssEnrollmentYear}
                             onChange={(e) => setEditingVolunteer({...editingVolunteer, nssEnrollmentYear: e.target.value})}

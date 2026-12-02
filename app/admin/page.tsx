@@ -24,6 +24,10 @@ import {
 
 interface DashboardStats {
   totalVolunteers: number
+  firstYearVolunteers?: number
+  secondYearVolunteers?: number
+  completedVolunteers?: number
+  currentAcademicSession?: string
   totalEvents: number
   upcomingEvents: number
   completedEvents: number
@@ -233,6 +237,18 @@ export default function AdminDashboard() {
       value: stats?.totalVolunteers ?? 0,
       icon: <Users className="w-5 h-5" />,
       accent: { bg: "#dbeafe", icon: "#1e40af", text: "#1e40af" },
+    },
+    {
+      title: "1st Year Volunteers",
+      value: stats?.firstYearVolunteers ?? 0,
+      icon: <UserCheck className="w-5 h-5" />,
+      accent: { bg: "#e0f2fe", icon: "#0284c7", text: "#0284c7" },
+    },
+    {
+      title: "2nd Year Volunteers",
+      value: stats?.secondYearVolunteers ?? 0,
+      icon: <UserCheck className="w-5 h-5" />,
+      accent: { bg: "#fef3c7", icon: "#d97706", text: "#d97706" },
     },
     {
       title: "Total Events",
