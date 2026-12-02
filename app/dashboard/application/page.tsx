@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Loader2, FileText, Download, ArrowLeft } from "lucide-react"
 import Link from "next/link"
+import { formatNssYearLabel } from "@/lib/nss-year"
 
 interface Application {
   _id: string
@@ -127,20 +128,22 @@ export default function ApplicationPage() {
             <p className="text-sm font-medium text-foreground">{application.unitNo || "—"}</p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Enrollment</p>
-            <p className="text-sm font-medium text-foreground">{application.enrollment || "—"}</p>
+            <p className="text-xs text-muted-foreground">Current NSS Year</p>
+            <p className="text-sm font-semibold text-foreground">
+              {formatNssYearLabel(application.currentNssYear || application.enrollment)}
+              {application.currentAcademicSession ? ` (${application.currentAcademicSession})` : ""}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Initial Enrollment (At Joining)</p>
+            <p className="text-sm font-medium text-foreground">
+              {formatNssYearLabel(application.initialNssYear || application.enrollment)}
+              {application.joinedAcademicYear ? ` • Joined ${application.joinedAcademicYear}` : ""}
+            </p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">School</p>
             <p className="text-sm font-medium text-foreground">{application.schoolName || "—"}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Department</p>
-            <p className="text-sm font-medium text-foreground">{application.departmentName || "—"}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Course</p>
-            <p className="text-sm font-medium text-foreground">{application.courseName || "—"}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Mobile Number</p>

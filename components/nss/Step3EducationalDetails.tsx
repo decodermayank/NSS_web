@@ -94,9 +94,9 @@ export default function Step3EducationalDetails({
 
   return (
     <div className="nss-form-section">
-      <div className="flex items-center mb-6">
-        <div className="flex-shrink-0 w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mr-4">
-          <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="flex items-center mb-4 sm:mb-6">
+        <div className="flex-shrink-0 w-12 h-12 sm:w-16 sm:h-16 bg-primary/10 rounded-full flex items-center justify-center mr-3 sm:mr-4">
+          <svg className="w-6 h-6 sm:w-8 sm:h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -105,13 +105,13 @@ export default function Step3EducationalDetails({
             />
           </svg>
         </div>
-        <div>
-          <h2 className="text-2xl font-bold text-foreground">Educational Details</h2>
-          <p className="text-muted-foreground">शैक्षणिक विवरण</p>
+        <div className="min-w-0">
+          <h2 className="text-lg sm:text-2xl font-bold text-foreground">Educational Details</h2>
+          <p className="text-xs sm:text-base text-muted-foreground">शैक्षणिक विवरण</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         <div className="nss-form-group">
           <label className="nss-form-label">
             High School Roll Number / हाई स्कूल रोल नंबर <span className="text-destructive">*</span>
@@ -198,8 +198,8 @@ export default function Step3EducationalDetails({
         </div>
       </div>
 
-      <div className="mt-8 p-6 bg-muted/50 rounded-lg border border-border">
-        <h3 className="text-lg font-semibold text-foreground mb-4">Required Documents / आवश्यक दस्तावेज</h3>
+      <div className="mt-6 sm:mt-8 p-4 sm:p-6 bg-muted/50 rounded-lg border border-border">
+        <h3 className="text-base sm:text-lg font-semibold text-foreground mb-3 sm:mb-4">Required Documents / आवश्यक दस्तावेज</h3>
         <ul className="space-y-2 text-sm text-muted-foreground">
           <li className="flex items-center">
         <svg className="w-4 h-4 min-w-[1rem] min-h-[1rem] md:w-4 md:h-4 text-primary mr-2" fill="currentColor" viewBox="0 0 20 20">
@@ -234,13 +234,13 @@ export default function Step3EducationalDetails({
         </ul>
       </div>
 
-      <div className="flex flex-row gap-3 justify-between mt-8">
+      <div className="flex flex-row gap-2 sm:gap-3 justify-between mt-6 sm:mt-8">
 				<button
 					onClick={onPrevious}
-					className="nss-button-outline flex items-center text-xs md:text-base px-1 py-2 md:px-4 md:py-2.5"
+					className="nss-button-outline flex-1 sm:flex-initial text-xs sm:text-base px-3 py-2.5 sm:px-6"
 				>
 					<svg
-						className="w-4 h-4 mr-1"
+						className="w-4 h-4 mr-1 flex-shrink-0"
 						fill="none"
 						stroke="currentColor"
 						viewBox="0 0 24 24"
@@ -251,11 +251,11 @@ export default function Step3EducationalDetails({
 				</button>
 				<button
 					onClick={handleNext}
-					className="nss-button-primary flex items-center text-xs md:text-base px-1 py-2 md:px-4 md:py-2.5"
+					className="nss-button-primary flex-1 sm:flex-initial text-xs sm:text-base px-3 py-2.5 sm:px-6"
 				>
 					<span className="truncate">Next / आगे</span>
 					<svg
-						className="w-4 h-4 ml-1"
+						className="w-4 h-4 ml-1 flex-shrink-0"
 						fill="none"
 						stroke="currentColor"
 						viewBox="0 0 24 24"

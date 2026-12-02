@@ -4,7 +4,6 @@ import { useEffect, useState } from "react"
 import AdminHeader from "@/components/admin/AdminHeader"
 import ApplicationsTable from "@/components/admin/ApplicationsTable"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
-import { schoolDepartmentData } from "@/lib/constants"
 
 const statusFilters = [
   { value: "all", label: "All Applications" },
@@ -20,7 +19,6 @@ export default function ApplicationsPage() {
   const [unitNo, setUnitNo] = useState<string>("all")
   const [enrollment, setEnrollment] = useState<string>("all")
   const [schoolName, setSchoolName] = useState<string>("")
-  const [departmentName, setDepartmentName] = useState<string>("")
   const [nameSearch, setNameSearch] = useState<string>("")
   const [stats, setStats] = useState<any | null>(null)
   const [schools, setSchools] = useState<string[]>([])
@@ -28,7 +26,7 @@ export default function ApplicationsPage() {
 
   useEffect(() => {
     fetchStats()
-  }, [activeFilter, unitNo, enrollment, schoolName, departmentName, nameSearch])
+  }, [activeFilter, unitNo, enrollment, schoolName, nameSearch])
 
   useEffect(() => {
     fetchSchools()
@@ -39,7 +37,6 @@ export default function ApplicationsPage() {
     if (unitNo !== 'all') params.set('unitNo', unitNo)
     if (enrollment === 'first-year' || enrollment === 'second-year') params.set('enrollment', enrollment)
     if (schoolName) params.set('schoolName', schoolName)
-    if (departmentName) params.set('departmentName', departmentName)
     if (nameSearch) params.set('nameSearch', nameSearch)
     try {
       const res = await fetch(`/api/admin/applications-stats?${params.toString()}`)
@@ -162,32 +159,6 @@ export default function ApplicationsPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1">Department</label>
-              {schoolName && schoolDepartmentData.find((s) => s.name === schoolName) ? (
-                <select
-                  value={departmentName}
-                  onChange={(e) => setDepartmentName(e.target.value)}
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-input text-foreground"
-                >
-                  <option value="">All Departments</option>
-                  {schoolDepartmentData
-                    .find((s) => s.name === schoolName)
-                    ?.departments.map((dept) => (
-                      <option key={dept} value={dept}>
-                        {dept}
-                      </option>
-                    ))}
-                </select>
-              ) : (
-                <input
-                  value={departmentName}
-                  onChange={(e) => setDepartmentName(e.target.value)}
-                  placeholder="Search Department"
-                  className="w-full px-3 py-2 border border-border rounded-lg bg-input text-foreground"
-                />
-              )}
-            </div>
-            <div>
               <label className="block text-xs font-medium text-muted-foreground mb-1">Name</label>
               <input 
                 value={nameSearch} 
@@ -205,7 +176,6 @@ export default function ApplicationsPage() {
           unitNo={unitNo}
           enrollment={enrollment}
           schoolName={schoolName}
-          departmentName={departmentName}
           nameSearch={nameSearch}
         />
       </div>

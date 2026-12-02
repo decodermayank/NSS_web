@@ -19,19 +19,22 @@ import {
   Phone,
   Image as ImageIcon,
   AlertCircle,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react"
 
 interface Member {
   _id: string
   name: string
   designation: string
-  category: "coordinator" | "officer" | "mentor" | "other"
+  category: "dean" | "coordinator" | "officer" | "mentor" | "other"
   unitNo: string
   department?: string
   school?: string
   email?: string
   phone?: string
   photo?: string
+  signature?: string
   bio?: string
   order: number
   isActive: boolean
@@ -58,19 +61,21 @@ export default function AdminWhosWhoPage() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [uploadingSignature, setUploadingSignature] = useState(false)
   const [modalError, setModalError] = useState("")
 
   // Form State
   const [formData, setFormData] = useState({
     name: "",
     designation: "Program Officer (PO)",
-    category: "officer" as "coordinator" | "officer" | "mentor" | "other",
+    category: "officer" as "dean" | "coordinator" | "officer" | "mentor" | "other",
     unitNo: "Unit 1",
     department: "",
     school: "",
     email: "",
     phone: "",
     photo: "",
+    signature: "",
     bio: "",
     order: 0,
     isActive: true,
@@ -107,6 +112,7 @@ export default function AdminWhosWhoPage() {
       email: "",
       phone: "",
       photo: "",
+      signature: "",
       bio: "",
       order: members.length + 1,
       isActive: true,
@@ -127,6 +133,7 @@ export default function AdminWhosWhoPage() {
       email: member.email || "",
       phone: member.phone || "",
       photo: member.photo || "",
+      signature: member.signature || "",
       bio: member.bio || "",
       order: member.order,
       isActive: member.isActive,
@@ -135,18 +142,22 @@ export default function AdminWhosWhoPage() {
     setIsModalOpen(true)
   }
 
-  // Handle Photo Upload directly to Cloudinary
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Handle Image Upload (Photo or Signature) directly to Cloudinary
+  const handleImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    field: "photo" | "signature",
+    setUploading: (val: boolean) => void
+  ) => {
     const file = e.target.files?.[0]
     if (!file) return
 
-    setUploadingPhoto(true)
+    setUploading(true)
     setModalError("")
 
     try {
       const uploadData = new FormData()
       uploadData.append("file", file)
-      uploadData.append("folder", "nss-uploads/leadership")
+      uploadData.append("folder", field === "signature" ? "nss-uploads/signatures" : "nss-uploads/leadership")
 
       const res = await fetch("/api/upload/cloudinary", {
         method: "POST",
@@ -155,14 +166,14 @@ export default function AdminWhosWhoPage() {
 
       const data = await res.json()
       if (data.success && data.url) {
-        setFormData((prev) => ({ ...prev, photo: data.url }))
+        setFormData((prev) => ({ ...prev, [field]: data.url }))
       } else {
-        setModalError(data.message || "Photo upload failed")
+        setModalError(data.message || `${field === "signature" ? "Signature" : "Photo"} upload failed`)
       }
     } catch (error: any) {
-      setModalError("Photo upload failed: " + (error.message || "Unknown error"))
+      setModalError(`${field === "signature" ? "Signature" : "Photo"} upload failed: ` + (error.message || "Unknown error"))
     } finally {
-      setUploadingPhoto(false)
+      setUploading(false)
     }
   }
 
@@ -218,10 +229,67 @@ export default function AdminWhosWhoPage() {
     }
   }
 
+  const CATEGORY_RANK: Record<string, number> = {
+    dean: 0,
+    coordinator: 1,
+    officer: 2,
+    mentor: 3,
+    other: 4,
+    staff: 4,
+  }
+
+  const CATEGORY_LABEL: Record<string, string> = {
+    dean: "Dean Student Affairs",
+    coordinator: "Program Coordinator",
+    officer: "Program Officer",
+    mentor: "Faculty Mentor",
+    other: "NSS Office Staff",
+    staff: "NSS Office Staff",
+  }
+
+  const sortedMembers = [...members].sort((a, b) => {
+    const rA = CATEGORY_RANK[a.category] ?? 9
+    const rB = CATEGORY_RANK[b.category] ?? 9
+    if (rA !== rB) return rA - rB
+    const oA = Number(a.order ?? 0)
+    const oB = Number(b.order ?? 0)
+    if (oA !== oB) return oA - oB
+    return a.name.localeCompare(b.name)
+  })
+
   const filteredMembers =
     selectedUnitFilter === "All"
-      ? members
-      : members.filter((m) => m.unitNo === selectedUnitFilter)
+      ? sortedMembers
+      : sortedMembers.filter((m) => m.unitNo === selectedUnitFilter)
+
+  const handleMoveOrder = async (member: Member, direction: "up" | "down") => {
+    const sameCategory = sortedMembers.filter((m) => m.category === member.category)
+    const idx = sameCategory.findIndex((m) => m._id === member._id)
+    const targetIdx = direction === "up" ? idx - 1 : idx + 1
+    if (idx < 0 || targetIdx < 0 || targetIdx >= sameCategory.length) return
+
+    const swapTarget = sameCategory[targetIdx]
+    const newMemberOrder = swapTarget.order === member.order ? (direction === "up" ? member.order - 1 : member.order + 1) : swapTarget.order
+    const newTargetOrder = member.order
+
+    try {
+      await Promise.all([
+        fetch(`/api/admin/whos-who/${member._id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ order: newMemberOrder }),
+        }),
+        fetch(`/api/admin/whos-who/${swapTarget._id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ order: newTargetOrder }),
+        }),
+      ])
+      fetchMembers()
+    } catch (error) {
+      console.error("Failed to reorder member:", error)
+    }
+  }
 
   return (
     <>
@@ -353,11 +421,30 @@ export default function AdminWhosWhoPage() {
 
               {/* Card Footer Actions */}
               <div className="px-5 py-3 bg-slate-50 dark:bg-muted/30 border-t border-slate-100 dark:border-border/50 flex items-center justify-between">
-                <span className="text-[11px] text-slate-400 font-mono">
-                  Order: #{member.order}
-                </span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-[11px] text-slate-500 font-mono">
+                    #{member.order}
+                  </span>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-muted text-slate-700 dark:text-slate-300 truncate">
+                    {CATEGORY_LABEL[member.category] || member.category}
+                  </span>
+                </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => handleMoveOrder(member, "up")}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-muted text-slate-500 hover:text-slate-800 dark:text-slate-400 transition-colors"
+                    title="Move Up"
+                  >
+                    <ArrowUp className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => handleMoveOrder(member, "down")}
+                    className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-muted text-slate-500 hover:text-slate-800 dark:text-slate-400 transition-colors"
+                    title="Move Down"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </button>
                   <button
                     onClick={() => openEditModal(member)}
                     className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-muted text-slate-600 dark:text-slate-300 transition-colors"
@@ -441,7 +528,7 @@ export default function AdminWhosWhoPage() {
                         type="file"
                         accept="image/*"
                         className="hidden"
-                        onChange={handlePhotoUpload}
+                        onChange={(e) => handleImageUpload(e, "photo", setUploadingPhoto)}
                         disabled={uploadingPhoto}
                       />
                     </label>
@@ -457,6 +544,62 @@ export default function AdminWhosWhoPage() {
                     )}
                     <p className="text-[11px] text-slate-400">
                       JPG, PNG or WEBP (Max 5MB). Uploads securely to Cloudinary.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Signature Upload Section (for ID Card) */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Official Signature (Used on Volunteer ID Cards)
+                </label>
+                <div className="flex items-center gap-4">
+                  <div className="w-28 h-14 rounded-xl border-2 border-slate-200 dark:border-border overflow-hidden bg-white flex items-center justify-center shrink-0 p-1">
+                    {formData.signature ? (
+                      <img
+                        src={formData.signature}
+                        alt="Signature Preview"
+                        className="max-w-full max-h-full object-contain"
+                      />
+                    ) : (
+                      <span className="text-[10px] text-slate-400 text-center">No Sign</span>
+                    )}
+                  </div>
+
+                  <div className="flex-1 space-y-2">
+                    <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-muted hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer transition-colors">
+                      {uploadingSignature ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                          Uploading Signature...
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-4 h-4 text-primary" />
+                          Upload Signature
+                        </>
+                      )}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleImageUpload(e, "signature", setUploadingSignature)}
+                        disabled={uploadingSignature}
+                      />
+                    </label>
+
+                    {formData.signature && (
+                      <button
+                        type="button"
+                        onClick={() => setFormData((prev) => ({ ...prev, signature: "" }))}
+                        className="block text-xs text-red-500 hover:underline"
+                      >
+                        Remove Signature
+                      </button>
+                    )}
+                    <p className="text-[11px] text-slate-400">
+                      Transparent PNG recommended for best ID card print quality.
                     </p>
                   </div>
                 </div>
@@ -498,17 +641,28 @@ export default function AdminWhosWhoPage() {
                   </label>
                   <select
                     value={formData.category}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const nextCat = e.target.value as any
+                      const defaultDesignations: Record<string, string> = {
+                        dean: "Dean, Student Affairs",
+                        coordinator: "NSS Program Coordinator",
+                        officer: "Program Officer (PO)",
+                        mentor: "Faculty Mentor",
+                        other: "NSS Office Staff",
+                      }
                       setFormData({
                         ...formData,
-                        category: e.target.value as any,
+                        category: nextCat,
+                        designation: editingId ? formData.designation : (defaultDesignations[nextCat] || formData.designation),
+                        unitNo: (nextCat === "dean" || nextCat === "coordinator") ? "All Units" : formData.unitNo,
                       })
-                    }
+                    }}
                     className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-border bg-white dark:bg-card focus:outline-none focus:ring-2 focus:ring-primary/40"
                   >
+                    <option value="dean">Dean Student Affairs</option>
+                    <option value="coordinator">Program Coordinator</option>
                     <option value="officer">Program Officer</option>
                     <option value="mentor">Faculty Mentor</option>
-                    <option value="coordinator">Program Coordinator</option>
                     <option value="other">NSS Office Staff / Administration</option>
                   </select>
                 </div>
@@ -628,7 +782,7 @@ export default function AdminWhosWhoPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={saving || uploadingPhoto}
+                  disabled={saving || uploadingPhoto || uploadingSignature}
                   className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 transition-all disabled:opacity-50 flex items-center gap-2"
                 >
                   {saving ? (

@@ -49,8 +49,8 @@ export const schoolDepartmentData = [
 		],
 	},
 	{
-		name: "School of Education (SOEd)",
-		departments: ["Bachelor of Education (B.Ed)", "Master of Education (M.Ed)", "Diploma in Education"],
+		name: "School of Buddhist Studies & Civilization (SOBSC)",
+		departments: ["Buddhist Studies & Civilization", "Applied & Classical Languages"],
 	},
 	{
 		name: "School of Biotechnology (SOB)",

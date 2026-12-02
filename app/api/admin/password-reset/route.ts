@@ -63,9 +63,7 @@ export async function GET(request: NextRequest) {
         application: {
           programOfficerName: app.programOfficerName,
           schoolName: app.schoolName,
-          departmentName: app.departmentName,
           enrollment: app.enrollment,
-          courseName: app.courseName,
           addressType: app.addressType,
           hostelAddress: app.hostelAddress,
           homeAddress: app.homeAddress,

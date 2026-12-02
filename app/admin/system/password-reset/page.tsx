@@ -16,9 +16,7 @@ interface VolunteerResult {
   application?: {
     programOfficerName?: string
     schoolName?: string
-    departmentName?: string
     enrollment?: string
-    courseName?: string
     addressType?: string
     hostelAddress?: string
     homeAddress?: string
@@ -238,8 +236,6 @@ export default function PasswordResetPage() {
                   <Info label="Mobile Number" value={selectedVolunteer.mobileNo || "N/A"} />
                   <Info label="Date of Birth" value={formatDate(selectedVolunteer.dateOfBirth)} />
                   <Info label="School" value={selectedVolunteer.application?.schoolName || "N/A"} />
-                  <Info label="Department" value={selectedVolunteer.application?.departmentName || "N/A"} />
-                  <Info label="Course" value={selectedVolunteer.application?.courseName || "N/A"} />
                   <Info label="Enrollment Year" value={selectedVolunteer.application?.enrollment || "N/A"} />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">

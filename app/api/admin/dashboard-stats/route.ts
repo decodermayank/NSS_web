@@ -6,6 +6,8 @@ import NSSApplication from "@/models/NSSApplication"
 import Event from "@/models/Event"
 import VolunteerEvent from "@/models/VolunteerEvent"
 import EventRegistration from "@/models/EventRegistration"
+import { syncApprovedVolunteerYears } from "@/lib/nss-year-sync"
+import { getCurrentAcademicSession } from "@/lib/nss-year"
 
 export async function GET(request: NextRequest) {
   try {
@@ -15,10 +17,15 @@ export async function GET(request: NextRequest) {
     }
 
     await dbConnect()
+    await syncApprovedVolunteerYears()
+    const currentAcademicSession = getCurrentAcademicSession()
 
     // Run core count and list queries in parallel for high performance
     const [
       totalVolunteers,
+      firstYearVolunteers,
+      secondYearVolunteers,
+      completedVolunteers,
       totalApplications,
       pendingApprovals,
       totalEvents,
@@ -31,6 +38,12 @@ export async function GET(request: NextRequest) {
     ] = await Promise.all([
       // Total approved volunteers
       NSSApplication.countDocuments({ status: "approved" }),
+      // 1st Year active volunteers
+      NSSApplication.countDocuments({ status: "approved", currentNssYear: "first-year" }),
+      // 2nd Year active volunteers
+      NSSApplication.countDocuments({ status: "approved", currentNssYear: "second-year" }),
+      // Completed (2+ years) volunteers
+      NSSApplication.countDocuments({ status: "approved", currentNssYear: "completed" }),
       // Total applications (all statuses except draft)
       NSSApplication.countDocuments({ status: { $ne: "draft" } }),
       // Pending approvals (submitted, not yet reviewed)
@@ -115,6 +128,10 @@ export async function GET(request: NextRequest) {
       success: true,
       stats: {
         totalVolunteers,
+        firstYearVolunteers,
+        secondYearVolunteers,
+        completedVolunteers,
+        currentAcademicSession,
         totalEvents,
         upcomingEvents,
         completedEvents,

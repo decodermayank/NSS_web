@@ -13,6 +13,8 @@ import NSSProject from "@/models/NSSProject"
 import { generateVolunteerExportPDF } from "@/lib/generateVolunteerExportPDF"
 import { hasPermission } from "@/lib/permissions"
 import { getUnitNoQuery, normalizeUnitNo } from "@/lib/unit"
+import { syncApprovedVolunteerYears } from "@/lib/nss-year-sync"
+import { formatNssYearLabel } from "@/lib/nss-year"
 
 function escapeRegex(text: string): string {
   return text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&")
@@ -34,6 +36,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     await dbConnect()
+    await syncApprovedVolunteerYears()
     const body = await request.json()
     const { volunteerId, ...updateData } = body
 
@@ -60,8 +63,6 @@ export async function PATCH(request: NextRequest) {
     if (updateData.fatherName) appUpdate.fatherName = updateData.fatherName
     if (updateData.motherName) appUpdate.motherName = updateData.motherName
     if (updateData.enrollmentNo) appUpdate.institutionalIdCard = updateData.enrollmentNo
-    if (updateData.course) appUpdate.courseName = updateData.course
-    if (updateData.department) appUpdate.departmentName = updateData.department
     if (updateData.unit) appUpdate.unitNo = normalizeUnitNo(updateData.unit)
     if (updateData.category) appUpdate.category = updateData.category
     if (updateData.gender) appUpdate.gender = updateData.gender
@@ -74,6 +75,10 @@ export async function PATCH(request: NextRequest) {
     if (updateData.highSchoolRollNo) appUpdate.highSchoolRollNo = updateData.highSchoolRollNo
     if (updateData.classSemester) appUpdate.classSemester = updateData.classSemester
     if (updateData.nssEnrollmentYear) appUpdate.nssEnrollmentYear = updateData.nssEnrollmentYear
+    if (updateData.currentNssYear && ["first-year", "second-year", "completed"].includes(updateData.currentNssYear)) {
+      appUpdate.currentNssYear = updateData.currentNssYear
+      appUpdate.nssYearOverride = true
+    }
     if (updateData.myBharatPortalId) appUpdate.myBharatPortalId = updateData.myBharatPortalId
     if (typeof updateData.aadharNumber === "string") {
       const cleanAadhar = updateData.aadharNumber.replace(/\D/g, "")
@@ -105,6 +110,7 @@ export async function GET(request: NextRequest) {
     }
 
     await dbConnect()
+    await syncApprovedVolunteerYears()
     
     // Ensure NSSProject model is registered before populate
     // This prevents the "Schema hasn't been registered" error
@@ -227,7 +233,6 @@ export async function GET(request: NextRequest) {
     const unitNo = normalizeUnitNo(searchParams.get("unitNo"))
     const enrollment = searchParams.get("enrollment")
     const schoolName = searchParams.get("schoolName")
-    const departmentName = searchParams.get("departmentName")
     const search = (searchParams.get("search") || searchParams.get("nameSearch") || "").trim()
     const type = searchParams.get("type") // "past" for removed volunteers
     const sortBy = searchParams.get("sortBy") || "hours-desc" // default to hours-desc for backwards compatibility
@@ -322,9 +327,9 @@ export async function GET(request: NextRequest) {
           hostelAddress: { label: "Hostel Address", getValue: (v) => v.hostelAddress || "" },
           homeAddress: { label: "Home Address", getValue: (v) => v.homeAddress || "" },
           schoolName: { label: "School", getValue: (v) => v.schoolName || "" },
-          departmentName: { label: "Department", getValue: (v) => v.departmentName || "" },
-          courseName: { label: "Course", getValue: (v) => v.courseName || "" },
-          year: { label: "Year", getValue: (v) => v.enrollment || "" },
+          year: { label: "Current NSS Year", getValue: (v) => formatNssYearLabel(v.currentNssYear || v.enrollment) },
+        currentNssYear: { label: "Current NSS Year", getValue: (v) => formatNssYearLabel(v.currentNssYear || v.enrollment) },
+        joinedAcademicYear: { label: "Joined Session", getValue: (v) => v.joinedAcademicYear || "" },
           rollNumber: { label: "Roll Number", getValue: (v) => v.formNo || "" },
           highSchoolRollNo: { label: "High School Roll No", getValue: (v) => v.highSchoolRollNo || "" },
           classSemester: { label: "Class/Semester", getValue: (v) => v.classSemester || "" },
@@ -345,7 +350,7 @@ export async function GET(request: NextRequest) {
         }
 
         const DEFAULT_PAST_FIELDS = [
-          "name", "email", "mobileNo", "unitNo", "departmentName", "schoolName", "removalReason", "removedAt", "removedBy"
+          "name", "email", "mobileNo", "unitNo", "schoolName", "removalReason", "removedAt", "removedBy"
         ]
 
         const selectedFields = (requestedFields || DEFAULT_PAST_FIELDS).filter(f => PAST_FIELD_MAP[f])
@@ -404,7 +409,6 @@ export async function GET(request: NextRequest) {
         email: app.userId?.email || app.emailId || "",
         mobileNo: app.mobileNo || "",
         unitNo: app.unitNo || "",
-        departmentName: app.departmentName || "",
         schoolName: app.schoolName || "",
         enrollment: app.enrollment || "",
         removalReason: app.removalReason || "",
@@ -445,14 +449,19 @@ export async function GET(request: NextRequest) {
       applicationFilter.unitNo = getUnitNoQuery(unitNo)
     }
     
-    if (enrollment && (enrollment === "first-year" || enrollment === "second-year")) {
-      applicationFilter.enrollment = enrollment
+    if (enrollment && (enrollment === "first-year" || enrollment === "second-year" || enrollment === "completed")) {
+      applicationFilter.$and = [
+        ...(applicationFilter.$and || []),
+        {
+          $or: [
+            { currentNssYear: enrollment },
+            { currentNssYear: { $exists: false }, enrollment },
+          ],
+        },
+      ]
     }
     if (schoolName && schoolName.trim()) {
       applicationFilter.schoolName = schoolName.trim()
-    }
-    if (departmentName && departmentName.trim()) {
-      applicationFilter.departmentName = { $regex: new RegExp(`${departmentName.trim()}`, 'i') }
     }
     if (search) {
       const escapedSearch = escapeRegex(search)
@@ -637,9 +646,9 @@ export async function GET(request: NextRequest) {
         hostelAddress: { label: "Hostel Address", getValue: (v) => v.hostelAddress || "" },
         homeAddress: { label: "Home Address", getValue: (v) => v.homeAddress || "" },
         schoolName: { label: "School", getValue: (v) => v.schoolName || "" },
-        departmentName: { label: "Department", getValue: (v) => v.departmentName || "" },
-        courseName: { label: "Course", getValue: (v) => v.courseName || "" },
-        year: { label: "Year", getValue: (v) => v.enrollment || "" },
+        year: { label: "Current NSS Year", getValue: (v) => formatNssYearLabel(v.currentNssYear || v.enrollment) },
+        currentNssYear: { label: "Current NSS Year", getValue: (v) => formatNssYearLabel(v.currentNssYear || v.enrollment) },
+        joinedAcademicYear: { label: "Joined Session", getValue: (v) => v.joinedAcademicYear || "" },
         rollNumber: { label: "Roll Number", getValue: (v) => v.formNo || "" },
         highSchoolRollNo: { label: "High School Roll No", getValue: (v) => v.highSchoolRollNo || "" },
         classSemester: { label: "Class/Semester", getValue: (v) => v.classSemester || "" },
@@ -665,7 +674,7 @@ export async function GET(request: NextRequest) {
           }
         },
         programOfficerName: { label: "Program Officer", getValue: (v) => v.programOfficerName || "" },
-        nssEnrollmentYear: { label: "NSS Enrollment Year", getValue: (v) => v.nssEnrollmentYear || "" },
+        nssEnrollmentYear: { label: "Initial NSS Year", getValue: (v) => formatNssYearLabel(v.initialNssYear || v.nssEnrollmentYear) },
         myBharatRegistered: { label: "My Bharat Registered", getValue: (v) => v.myBharatPortalRegistered ? "Yes" : "No" },
         myBharatPortalId: { label: "My Bharat ID", getValue: (v) => v.myBharatPortalId || "" },
         attendedSpecialCamp: { label: "Attended Special Camp", getValue: (v) => v.attendedSpecialCamp ? "Yes" : "No" },
@@ -688,7 +697,7 @@ export async function GET(request: NextRequest) {
       // Default all-fields order (backward compat when no fields param)
       const DEFAULT_FIELDS = [
         "name", "fatherName", "motherName", "email", "mobileNo", "dob", "gender", "category", "bloodGroup",
-        "schoolName", "departmentName", "courseName", "year", "rollNumber", "unitNo", "programOfficerName",
+        "schoolName", "year", "rollNumber", "unitNo", "programOfficerName",
         "highSchoolRollNo", "classSemester", "nssEnrollmentYear", "addressType", "hostelAddress", "homeAddress",
         "myBharatRegistered", "myBharatPortalId", "attendedSpecialCamp", "attendedELP",
       ]
@@ -773,8 +782,9 @@ export async function GET(request: NextRequest) {
         aadharNumber: v.aadharNumber || "",
         institutionalIdCard: v.institutionalIdCard,
         enrollment: v.enrollment,
-        departmentName: v.departmentName,
-        courseName: v.courseName,
+        currentNssYear: v.currentNssYear || v.enrollment,
+        initialNssYear: v.initialNssYear || v.nssEnrollmentYear || v.enrollment,
+        joinedAcademicYear: v.joinedAcademicYear || "",
         schoolName: v.schoolName,
         unitNo: v.unitNo,
         submittedAt: v.submittedAt,
@@ -790,11 +800,13 @@ export async function GET(request: NextRequest) {
       },
     }))
 
-    // Overall analytics (Global)
-    const [totalActiveProjects, totalEvents, totalEventParticipations] = await Promise.all([
+    // Overall analytics (Global + year breakdown for current filter)
+    const [totalActiveProjects, totalEvents, totalEventParticipations, firstYearVolunteers, secondYearVolunteers] = await Promise.all([
       VolunteerProject.countDocuments({ status: "active" }),
       Event.countDocuments(),
-      VolunteerEvent.countDocuments()
+      VolunteerEvent.countDocuments(),
+      NSSApplication.countDocuments({ ...applicationFilter, currentNssYear: "first-year" }),
+      NSSApplication.countDocuments({ ...applicationFilter, currentNssYear: "second-year" }),
     ])
 
     // Calculate average attendance rate for the filtered set (approximate from current page or need another aggregation?)
@@ -828,6 +840,8 @@ export async function GET(request: NextRequest) {
       currentPage: page,
       analytics: {
         totalVolunteers: metadata.total,
+        firstYearVolunteers,
+        secondYearVolunteers,
         totalActiveProjects,
         totalEvents,
         totalEventParticipations,
@@ -856,6 +870,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     await dbConnect()
+    await syncApprovedVolunteerYears()
     const body = await request.json()
     const { volunteerId, reason } = body
 

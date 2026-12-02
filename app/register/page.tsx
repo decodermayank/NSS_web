@@ -20,7 +20,6 @@ const initialFormData: FormData = {
   dateOfBirth: "",
   mobileNo: "",
   emailId: "",
-  departmentName: "",
   gender: "male",
   category: "general",
   // categoryProof: null,
@@ -48,7 +47,6 @@ const initialFormData: FormData = {
   otherAchievements: "",
   otherAchievementsCertificates: null,
   schoolName: "",
-  courseName: "",
   bloodGroup: "",
   aadharNumber: "",
   photo: null,
@@ -285,29 +283,29 @@ export default function RegisterPage() {
 
   if (submitSuccess) {
     return (
-      <div className="min-h-screen bg-background py-8">
-        <div className="max-w-4xl mx-auto px-4">
+      <div className="min-h-screen bg-background py-4 sm:py-8">
+        <div className="max-w-4xl mx-auto px-3 sm:px-4">
           <div className="nss-form-container text-center">
-            <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg className="w-10 h-10 text-primary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-primary rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+              <svg className="w-8 h-8 sm:w-10 sm:h-10 text-primary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 className="text-3xl font-bold text-foreground mb-4">Application Submitted Successfully!</h2>
-            <p className="text-lg text-muted-foreground mb-6">आवेदन सफलतापूर्वक जमा किया गया!</p>
-            <div className="bg-muted/50 rounded-lg p-6 mb-6">
-              <p className="text-foreground mb-2">
+            <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-3 sm:mb-4">Application Submitted Successfully!</h2>
+            <p className="text-base sm:text-lg text-muted-foreground mb-5 sm:mb-6">आवेदन सफलतापूर्वक जमा किया गया!</p>
+            <div className="bg-muted/50 rounded-lg p-4 sm:p-6 mb-5 sm:mb-6">
+              <p className="text-foreground mb-2 text-sm sm:text-base break-words">
                 <strong>Application ID:</strong> {applicationId}
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Please save this Application ID for future reference. You will receive an email confirmation shortly.
               </p>
             </div>
-            <div className="flex items-center justify-center">
-              <button onClick={() => window.print()} className="nss-button-secondary mr-4">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+              <button onClick={() => window.print()} className="nss-button-secondary w-full sm:w-auto">
                 Print Confirmation
               </button>
-              <button onClick={() => (window.location.href = "/")} className="nss-button-primary">
+              <button onClick={() => (window.location.href = "/")} className="nss-button-primary w-full sm:w-auto">
                 Back to Home
               </button>
             </div>
@@ -351,27 +349,27 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background py-8">
-      <div className="max-w-6xl mx-auto px-4">
+    <div className="min-h-screen bg-background py-4 sm:py-8 overflow-x-hidden">
+      <div className="max-w-6xl mx-auto px-2.5 sm:px-4">
         {/* Header */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center mb-4">
-            <div className="w-20 h-20 rounded-full flex items-center justify-center mr-4">
-              {/* <svg className="w-8 h-8 text-primary-foreground" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg> */}
-              <img src="/nssLogo.png" alt="NSS Logo" className="h-16 w-auto" />
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="flex items-center justify-center mb-3 sm:mb-4 gap-3 sm:gap-4">
+            <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-full flex items-center justify-center flex-shrink-0">
+              <img src="/nssLogo.png" alt="NSS Logo" className="h-12 sm:h-16 w-auto" />
             </div>
-            <div className="text-left">
-              <h1 className="text-3xl font-bold text-foreground">NSS - GBU</h1>
-              <p className="text-lg text-muted-foreground">राष्ट्रीय सेवा योजना - गौतम बुद्ध विश्वविद्यालय
-</p>
+            <div className="text-left min-w-0">
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">NSS - GBU</h1>
+              <p className="text-sm sm:text-lg text-muted-foreground leading-snug break-words">
+                राष्ट्रीय सेवा योजना - गौतम बुद्ध विश्वविद्यालय
+              </p>
             </div>
           </div>
-          <h2 className="text-xl font-semibold text-foreground mb-2">
+          <h2 className="text-base sm:text-xl font-semibold text-foreground mb-1 sm:mb-2 px-1 leading-snug">
             Volunteer Registration / Renewal Application Form 2025-26
           </h2>
-          <p className="text-muted-foreground">स्वयंसेवक पंजीकरण / नवीनीकरण आवेदन पत्र 2025-26</p>
+          <p className="text-xs sm:text-base text-muted-foreground px-1 break-words">
+            स्वयंसेवक पंजीकरण / नवीनीकरण आवेदन पत्र 2025-26
+          </p>
         </div>
 
         {/* Step Indicator */}
@@ -381,9 +379,8 @@ export default function RegisterPage() {
         <div className="nss-form-container">{renderCurrentStep()}</div>
 
         {/* Footer */}
-        <div className="text-center mt-8 text-sm text-muted-foreground">
-          {/* <p>Government of India | भारत सरकार</p> */}
-          <p>GBU - National Service Scheme </p>
+        <div className="text-center mt-6 sm:mt-8 text-xs sm:text-sm text-muted-foreground">
+          <p>GBU - National Service Scheme</p>
         </div>
       </div>
     </div>

@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { name, designation, category, unitNo, department, school, email, phone, photo, bio, order, isActive } = body
+    const { name, designation, category, unitNo, department, school, email, phone, photo, signature, bio, order, isActive } = body
 
     if (!name || !designation) {
       return NextResponse.json(
@@ -56,6 +56,7 @@ export async function POST(request: NextRequest) {
       email: email || "",
       phone: phone || "",
       photo: photo || "",
+      signature: signature || "",
       bio: bio || "",
       order: typeof order === "number" ? order : 0,
       isActive: isActive !== undefined ? isActive : true,

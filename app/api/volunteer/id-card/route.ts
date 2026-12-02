@@ -5,6 +5,7 @@ import dbConnect from "@/lib/mongodb"
 import NSSApplication from "@/models/NSSApplication"
 import NSSProject from "@/models/NSSProject"
 import VolunteerProject from "@/models/VolunteerProject"
+import Leadership from "@/models/Leadership"
 import { generateVolunteerIDCard } from "@/lib/generateVolunteerIDCard"
 
 export const dynamic = "force-dynamic"
@@ -57,6 +58,29 @@ export async function GET(_request: NextRequest) {
     const project = volunteerProject.projectId as any
     const appData = application as any
 
+    const rawUnit = appData.unitNo ? String(appData.unitNo).replace(/^unit\s*/i, "").trim() : ""
+    const unitLabel = rawUnit ? `Unit ${rawUnit}` : ""
+
+    const [coordinatorDoc, officerDoc] = await Promise.all([
+      Leadership.findOne({ category: "coordinator", isActive: true })
+        .sort({ order: 1, createdAt: 1 })
+        .lean() as Promise<any>,
+      unitLabel
+        ? (Leadership.findOne({ category: "officer", unitNo: unitLabel, isActive: true })
+            .sort({ order: 1, createdAt: 1 })
+            .lean() as Promise<any>)
+        : Promise.resolve(null),
+    ])
+
+    const rawIssueDate = appData.reviewedAt || appData.updatedAt || appData.createdAt
+    const dateOfIssue = rawIssueDate
+      ? new Date(rawIssueDate).toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        })
+      : ""
+
     // Prepare ID card data
     const idCardData = {
       name: appData.nameEnglish || "",
@@ -68,7 +92,6 @@ export async function GET(_request: NextRequest) {
       mobileNo: appData.mobileNo || "",
       institutionName: appData.institutionName || "",
       schoolName: appData.schoolName || "",
-      departmentName: appData.departmentName || "",
       enrollment: appData.enrollment,
       institutionalIdCard: appData.institutionalIdCard || "",
       formNo: appData.formNo || "",
@@ -77,8 +100,13 @@ export async function GET(_request: NextRequest) {
       addressType: appData.addressType,
       hostelAddress: appData.hostelAddress,
       homeAddress: appData.homeAddress,
-      coordinatorName: project.coordinator || appData.programOfficerName || "",
+      coordinatorName: coordinatorDoc?.name || "Dr. Nagendra Singh",
+      coordinatorSign: coordinatorDoc?.signature || "",
+      programOfficerName: officerDoc?.name || appData.programOfficerName || "",
+      programOfficerSign: officerDoc?.signature || "",
+      unitNo: appData.unitNo || "",
       volunteerId: session.user.id || "",
+      dateOfIssue,
     }
 
     // Generate ID card PDF

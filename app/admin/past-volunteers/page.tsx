@@ -46,8 +46,6 @@ const EXPORT_FIELD_GROUPS = [
     category: "Academic Details",
     fields: [
       { key: "schoolName", label: "School" },
-      { key: "departmentName", label: "Department" },
-      { key: "courseName", label: "Course" },
       { key: "year", label: "Enrollment Year" },
       { key: "rollNumber", label: "Roll / Form Number" },
       { key: "highSchoolRollNo", label: "High School Roll No" },
@@ -85,7 +83,6 @@ const DEFAULT_EXPORT_KEYS = [
   "email",
   "mobileNo",
   "unitNo",
-  "departmentName",
   "schoolName",
   "removalReason",
   "removedAt",
@@ -153,7 +150,6 @@ export default function PastVolunteersPage() {
       const mobile = (vol.mobileNo || "").toLowerCase()
       const mobileDigits = mobile.replace(/\D/g, "")
       const unit = (vol.unitNo || "").toLowerCase()
-      const dept = (vol.departmentName || "").toLowerCase()
       const school = (vol.schoolName || "").toLowerCase()
       const reason = (vol.removalReason || "").toLowerCase()
 
@@ -163,7 +159,6 @@ export default function PastVolunteersPage() {
         mobile.includes(query) ||
         (digitsOnly.length >= 3 && mobileDigits.includes(digitsOnly)) ||
         unit.includes(query) ||
-        dept.includes(query) ||
         school.includes(query) ||
         reason.includes(query)
       )
@@ -535,12 +530,6 @@ export default function PastVolunteersPage() {
                   </span>
                 </div>
 
-                {vol.departmentName && (
-                  <div className="text-xs text-muted-foreground bg-muted/40 rounded-lg px-2.5 py-1">
-                    <span className="text-foreground font-medium">{vol.departmentName}</span>
-                  </div>
-                )}
-
                 {vol.removalReason && (
                   <div className="text-xs p-2 rounded-lg bg-red-50/70 dark:bg-red-950/30 border border-red-100 dark:border-red-900/30 text-red-800 dark:text-red-300">
                     <span className="font-semibold text-[11px]">Reason: </span>
@@ -616,7 +605,6 @@ export default function PastVolunteersPage() {
                 <tr>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Volunteer</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Unit</th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Department</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Removal Reason</th>
                   <th className="px-6 py-4 text-left text-sm font-semibold text-foreground">Removed On</th>
                   {isSuperAdmin && (
@@ -629,13 +617,13 @@ export default function PastVolunteersPage() {
               <tbody className="divide-y divide-border">
                 {loading && pastVolunteers.length === 0 ? (
                   <tr>
-                    <td colSpan={isSuperAdmin ? 6 : 5} className="px-6 py-12 text-center">
+                    <td colSpan={isSuperAdmin ? 5 : 4} className="px-6 py-12 text-center">
                       <Loader2 className="animate-spin w-8 h-8 text-primary mx-auto" />
                     </td>
                   </tr>
                 ) : displayPastVolunteers.length === 0 ? (
                   <tr>
-                    <td colSpan={isSuperAdmin ? 6 : 5} className="px-6 py-12 text-center">
+                    <td colSpan={isSuperAdmin ? 5 : 4} className="px-6 py-12 text-center">
                       <UserX className="mx-auto h-12 w-12 text-muted-foreground" />
                       <h3 className="mt-2 text-sm font-medium text-foreground">
                         {searchQuery ? "No removed volunteers match your search" : "No removed volunteers"}
@@ -673,7 +661,6 @@ export default function PastVolunteersPage() {
                           {vol.unitNo ? `Unit ${vol.unitNo}` : "—"}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-sm text-foreground">{vol.departmentName || "—"}</td>
                       <td className="px-6 py-4">
                         <p
                           className="text-sm text-foreground max-w-xs truncate"

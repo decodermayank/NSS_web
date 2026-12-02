@@ -3,13 +3,14 @@ import mongoose, { type Document, Schema } from "mongoose"
 export interface ILeadership extends Document {
   name: string
   designation: string
-  category: "coordinator" | "officer" | "mentor" | "other" | "staff"
+  category: "dean" | "coordinator" | "officer" | "mentor" | "other" | "staff"
   unitNo: "All Units" | "NSS Office" | "Unit 1" | "Unit 2" | "Unit 3" | "Unit 4" | "Unit 5" | "Unit 6"
   department?: string
   school?: string
   email?: string
   phone?: string
   photo?: string
+  signature?: string
   bio?: string
   order: number
   isActive: boolean
@@ -31,7 +32,7 @@ const LeadershipSchema = new Schema<ILeadership>(
     },
     category: {
       type: String,
-      enum: ["coordinator", "officer", "mentor", "other", "staff"],
+      enum: ["dean", "coordinator", "officer", "mentor", "other", "staff"],
       default: "officer",
     },
     unitNo: {
@@ -63,6 +64,10 @@ const LeadershipSchema = new Schema<ILeadership>(
       type: String,
       default: "",
     },
+    signature: {
+      type: String,
+      default: "",
+    },
     bio: {
       type: String,
       trim: true,
@@ -81,6 +86,13 @@ const LeadershipSchema = new Schema<ILeadership>(
     timestamps: true,
   }
 )
+
+if (
+  mongoose.models.Leadership &&
+  !(mongoose.models.Leadership.schema.path("category") as any)?.enumValues?.includes("dean")
+) {
+  delete mongoose.models.Leadership
+}
 
 export default mongoose.models.Leadership || mongoose.model<ILeadership>("Leadership", LeadershipSchema)
 

@@ -26,7 +26,6 @@ export async function GET(request: NextRequest) {
     const unitNo = normalizeUnitNo(searchParams.get('unitNo'))
     const enrollment = searchParams.get('enrollment')
     const schoolName = searchParams.get('schoolName')
-    const departmentName = searchParams.get('departmentName')
 
     const match: any = {}
     
@@ -37,9 +36,18 @@ export async function GET(request: NextRequest) {
       match.unitNo = getUnitNoQuery(unitNo)
     }
     
-    if (enrollment && (enrollment === 'first-year' || enrollment === 'second-year')) match.enrollment = enrollment
+    if (enrollment && (enrollment === 'first-year' || enrollment === 'second-year' || enrollment === 'completed')) {
+      match.$and = [
+        ...(match.$and || []),
+        {
+          $or: [
+            { currentNssYear: enrollment },
+            { currentNssYear: { $exists: false }, enrollment },
+          ],
+        },
+      ]
+    }
     if (schoolName && schoolName.trim()) match.schoolName = { $regex: new RegExp(`${schoolName.trim()}`, 'i') }
-    if (departmentName && departmentName.trim()) match.departmentName = { $regex: new RegExp(`${departmentName.trim()}`, 'i') }
 
     const pipeline = [
       { $match: match },

@@ -20,7 +20,7 @@ interface Member {
   _id: string
   name: string
   designation: string
-  category: "coordinator" | "officer" | "mentor" | "other" | "staff"
+  category: "dean" | "coordinator" | "officer" | "mentor" | "other" | "staff"
   unitNo: string
   department?: string
   school?: string
@@ -144,11 +144,20 @@ export default function WhosWhoPage() {
     }
   }
 
+  // Find Dean Student Affairs (if added)
+  const dean = members
+    .filter((m) => m.category === "dean" || m.designation.toLowerCase().includes("dean"))
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))[0] || null
+
   // Find Coordinator
   const coordinator =
-    members.find(
-      (m) => m.category === "coordinator" || m.designation.toLowerCase().includes("coordinator")
-    ) || {
+    members
+      .filter(
+        (m) =>
+          m._id !== dean?._id &&
+          (m.category === "coordinator" || m.designation.toLowerCase().includes("coordinator"))
+      )
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))[0] || {
       _id: "coord-default",
       name: "Dr. Nagendra Singh",
       designation: "NSS Program Coordinator",
@@ -159,13 +168,17 @@ export default function WhosWhoPage() {
       order: 1,
     }
 
-  // Build the 6 POs
+  // Build the 6 POs (strictly sorted by order if multiple)
   const pos = OFFICIAL_POS.map((u) => {
-    const dbMember = members.find(
-      (m) =>
-        m.unitNo === u.unitNo &&
-        (m.category === "officer" || m.designation.toLowerCase().includes("officer"))
-    )
+    const dbMember = members
+      .filter(
+        (m) =>
+          m._id !== dean?._id &&
+          m._id !== coordinator._id &&
+          m.unitNo === u.unitNo &&
+          (m.category === "officer" || m.designation.toLowerCase().includes("officer"))
+      )
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))[0]
     return {
       ...u,
       _id: dbMember?._id || u.unitNo,
@@ -180,26 +193,21 @@ export default function WhosWhoPage() {
   const officeStaff = members
     .filter(
       (m) =>
+        m._id !== dean?._id &&
         m._id !== coordinator._id &&
-        (m.category === "other" ||
-          (m.category as string) === "staff" ||
-          m.unitNo === "NSS Office" ||
-          m.designation.toLowerCase().includes("assistant") ||
-          m.designation.toLowerCase().includes("office") ||
-          m.department?.toLowerCase().includes("office")) &&
-        !m.designation.toLowerCase().includes("coordinator") &&
-        !m.designation.toLowerCase().includes("program officer")
+        (m.category === "other" || m.category === "staff")
     )
-    .sort((a, b) => (a.order || 0) - (b.order || 0))
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
 
   // Faculty Mentors (if any)
   const mentors = members
     .filter(
       (m) =>
+        m._id !== dean?._id &&
         m._id !== coordinator._id &&
         (m.category === "mentor" || m.designation.toLowerCase().includes("mentor"))
     )
-    .sort((a, b) => (a.order || 0) - (b.order || 0))
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
 
   return (
     <div className="min-h-screen bg-slate-50/80 dark:bg-background text-foreground flex flex-col font-sans selection:bg-blue-500/20">
@@ -214,7 +222,7 @@ export default function WhosWhoPage() {
             NSS Leadership & Administration
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium">
-            Program Coordinator, Unit Program Officers & NSS Office Administration
+            {dean ? "Dean Student Affairs, " : ""}Program Coordinator, Unit Program Officers & NSS Office Administration
           </p>
         </div>
       </section>
@@ -222,50 +230,95 @@ export default function WhosWhoPage() {
       {/* Organizational Leadership Chart Canvas */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 flex-1 w-full">
         <div className="flex flex-col items-center">
-          {/* LEVEL 1: Program Coordinator (The Apex Card) */}
-          <div className="relative group w-full max-w-md">
-            {/* Outer Glow */}
-            <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 rounded-3xl blur-sm opacity-25 group-hover:opacity-40 transition-opacity"></div>
+          {/* LEVEL 1: Dean Student Affairs & Program Coordinator */}
+          <div className={`grid grid-cols-1 ${dean ? "md:grid-cols-2 max-w-4xl" : "max-w-md"} gap-6 w-full`}>
+            {dean && (
+              <div className="relative group w-full">
+                <div className="absolute -inset-1 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 rounded-3xl blur-sm opacity-25 group-hover:opacity-40 transition-opacity"></div>
 
-            <div className="relative bg-white dark:bg-card border-2 border-blue-600/30 dark:border-blue-500/40 rounded-3xl shadow-xl p-6 sm:p-8 flex flex-col items-center text-center">
-              {/* Crown/Apex Tag */}
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-600 text-white text-[11px] font-extrabold uppercase tracking-wider shadow-sm mb-4">
-                <Shield className="w-3.5 h-3.5 text-amber-300" />
-                NSS Program Coordinator
-              </span>
+                <div className="relative h-full bg-white dark:bg-card border-2 border-indigo-600/30 dark:border-indigo-500/40 rounded-3xl shadow-xl p-6 sm:p-8 flex flex-col items-center text-center">
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold uppercase tracking-wider shadow-sm mb-4">
+                    <Shield className="w-3.5 h-3.5 text-amber-300" />
+                    Dean Student Affairs
+                  </span>
 
-              {/* Coordinator Avatar */}
-              <div className="relative mb-3">
-                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 border-white dark:border-card shadow-lg bg-gradient-to-tr from-blue-600 to-indigo-500 p-1">
-                  {coordinator.photo ? (
-                    <img
-                      src={coordinator.photo}
-                      alt={coordinator.name}
-                      className="w-full h-full object-cover rounded-full"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-slate-100 dark:bg-muted flex items-center justify-center rounded-full text-slate-500">
-                      <Users className="w-12 h-12" />
+                  <div className="relative mb-4 shrink-0">
+                    <div className="w-36 h-36 sm:w-40 sm:h-40 aspect-square shrink-0 rounded-full overflow-hidden border-4 border-white dark:border-card shadow-lg bg-gradient-to-tr from-indigo-600 to-purple-500 p-1">
+                      {dean.photo ? (
+                        <img
+                          src={dean.photo}
+                          alt={dean.name}
+                          className="w-full h-full object-cover object-top rounded-full"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-slate-100 dark:bg-muted flex items-center justify-center rounded-full text-slate-500">
+                          <Users className="w-12 h-12" />
+                        </div>
+                      )}
                     </div>
+                  </div>
+
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+                    {dean.name}
+                  </h2>
+
+                  {dean.email && (
+                    <a
+                      href={`mailto:${dean.email}`}
+                      className="mt-4 inline-flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-semibold px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 transition-colors"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      {dean.email}
+                    </a>
                   )}
                 </div>
-                <span className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white dark:border-card shadow-xs" title="Active Head"></span>
               </div>
+            )}
 
-              {/* Name */}
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
-                {coordinator.name}
-              </h2>
+            {/* Program Coordinator Card */}
+            <div className="relative group w-full">
+              {/* Outer Glow */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 rounded-3xl blur-sm opacity-25 group-hover:opacity-40 transition-opacity"></div>
 
-              {coordinator.email && (
-                <a
-                  href={`mailto:${coordinator.email}`}
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 transition-colors"
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  {coordinator.email}
-                </a>
-              )}
+              <div className="relative h-full bg-white dark:bg-card border-2 border-blue-600/30 dark:border-blue-500/40 rounded-3xl shadow-xl p-6 sm:p-8 flex flex-col items-center text-center">
+                {/* Crown/Apex Tag */}
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-600 text-white text-[11px] font-extrabold uppercase tracking-wider shadow-sm mb-4">
+                  <Shield className="w-3.5 h-3.5 text-amber-300" />
+                  NSS Program Coordinator
+                </span>
+
+                {/* Coordinator Avatar */}
+                <div className="relative mb-4 shrink-0">
+                  <div className="w-36 h-36 sm:w-40 sm:h-40 aspect-square shrink-0 rounded-full overflow-hidden border-4 border-white dark:border-card shadow-lg bg-gradient-to-tr from-blue-600 to-indigo-500 p-1">
+                    {coordinator.photo ? (
+                      <img
+                        src={coordinator.photo}
+                        alt={coordinator.name}
+                        className="w-full h-full object-cover object-top rounded-full"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-slate-100 dark:bg-muted flex items-center justify-center rounded-full text-slate-500">
+                        <Users className="w-12 h-12" />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Name */}
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+                  {coordinator.name}
+                </h2>
+
+                {coordinator.email && (
+                  <a
+                    href={`mailto:${coordinator.email}`}
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 transition-colors"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    {coordinator.email}
+                  </a>
+                )}
+              </div>
             </div>
           </div>
 
@@ -284,9 +337,7 @@ export default function WhosWhoPage() {
               <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 Program Officers (POs)
               </h3>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-lg mx-auto font-medium mt-1">
-                Faculty coordinators guiding student volunteers and leading community service across university schools
-              </p>
+
             </div>
           </div>
 
@@ -303,16 +354,16 @@ export default function WhosWhoPage() {
                 {/* Unit Badge (e.g. Unit 01, Unit 02) */}
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-muted text-slate-700 dark:text-slate-300 text-xs font-mono font-bold mb-4 border border-slate-200/60 dark:border-border">
                   <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                  NSS {officer.unitNo}
+                  {officer.unitNo}
                 </div>
 
                 {/* Officer Portrait */}
-                <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-slate-200/80 dark:border-border p-1 bg-white dark:bg-muted shadow-sm mb-3.5 group-hover:border-blue-500 transition-colors">
+                <div className="w-32 h-32 sm:w-36 sm:h-36 aspect-square shrink-0 rounded-full overflow-hidden border-2 border-slate-200/80 dark:border-border p-1 bg-white dark:bg-muted shadow-sm mb-4 group-hover:border-blue-500 transition-colors">
                   {officer.photo ? (
                     <img
                       src={officer.photo}
                       alt={officer.name}
-                      className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover object-top rounded-full group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (
                     <div className="w-full h-full bg-slate-100 dark:bg-muted flex items-center justify-center rounded-full text-slate-500 font-bold text-lg">
@@ -351,18 +402,12 @@ export default function WhosWhoPage() {
                   <div className="w-full border-t border-slate-200 dark:border-border"></div>
                 </div>
                 <div className="relative flex justify-center">
-                  <span className="px-4 py-1.5 rounded-full bg-white dark:bg-card border border-slate-200/90 dark:border-border shadow-2xs text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2">
-                    <Building2 className="w-3.5 h-3.5" />
-                    Central Office • Administrative Support
-                  </span>
+
                 </div>
                 <div className="pt-2">
                   <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                     NSS Office Administration
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-lg mx-auto font-medium mt-1">
-                    Central administrative, logistical, and operational support coordinating university-wide NSS activities
-                  </p>
                 </div>
               </div>
 
@@ -383,12 +428,12 @@ export default function WhosWhoPage() {
                     </div>
 
                     {/* Portrait */}
-                    <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-slate-200/80 dark:border-border p-1 bg-white dark:bg-muted shadow-sm mb-3.5 group-hover:border-blue-500 transition-colors">
+                    <div className="w-32 h-32 sm:w-36 sm:h-36 aspect-square shrink-0 rounded-full overflow-hidden border-2 border-slate-200/80 dark:border-border p-1 bg-white dark:bg-muted shadow-sm mb-4 group-hover:border-blue-500 transition-colors">
                       {staff.photo ? (
                         <img
                           src={staff.photo}
                           alt={staff.name}
-                          className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform duration-300"
+                          className="w-full h-full object-cover object-top rounded-full group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center rounded-full text-white font-bold text-xl shadow-inner">
@@ -477,12 +522,12 @@ export default function WhosWhoPage() {
                       {mentor.unitNo || mentor.department || "Faculty Mentor"}
                     </div>
 
-                    <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-slate-200/80 dark:border-border p-1 bg-white dark:bg-muted shadow-sm mb-3.5 group-hover:border-amber-500 transition-colors">
+                    <div className="w-32 h-32 sm:w-36 sm:h-36 aspect-square shrink-0 rounded-full overflow-hidden border-2 border-slate-200/80 dark:border-border p-1 bg-white dark:bg-muted shadow-sm mb-4 group-hover:border-amber-500 transition-colors">
                       {mentor.photo ? (
                         <img
                           src={mentor.photo}
                           alt={mentor.name}
-                          className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform duration-300"
+                          className="w-full h-full object-cover object-top rounded-full group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
                         <div className="w-full h-full bg-slate-100 dark:bg-muted flex items-center justify-center rounded-full text-slate-500 font-bold text-lg">

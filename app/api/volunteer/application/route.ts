@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 import dbConnect from "@/lib/mongodb"
 import NSSApplication from "@/models/NSSApplication"
+import { computeEffectiveNssYear, getCurrentAcademicSession, resolveJoinedAcademicYear } from "@/lib/nss-year"
 
 export const dynamic = "force-dynamic"
 
@@ -43,7 +44,19 @@ export async function GET(_request: NextRequest) {
       return pB - pA; // Descending priority
     })[0];
 
-    return NextResponse.json({ success: true, application })
+    const currentAcademicSession = getCurrentAcademicSession()
+    const effectiveNssYear = computeEffectiveNssYear(application as any)
+    const joinedAcademicYear = resolveJoinedAcademicYear(application as any)
+
+    return NextResponse.json({
+      success: true,
+      application: {
+        ...application,
+        currentNssYear: effectiveNssYear,
+        joinedAcademicYear,
+        currentAcademicSession,
+      },
+    })
   } catch (error) {
     console.error("Error fetching volunteer application:", error)
     return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 })

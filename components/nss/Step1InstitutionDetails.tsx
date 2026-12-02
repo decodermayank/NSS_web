@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react"
 import type { StepProps } from "@/lib/types"
 
-// Coordinator data with their respective units
-const coordinatorData = [
+// Fallback coordinator data with their respective units
+const DEFAULT_COORDINATOR_DATA = [
 	{
 		name: "Dr. Gaurav Kumar",
 		units: ["1"],
@@ -45,9 +45,51 @@ export default function Step1InstitutionDetails({
 	setErrors,
 	onNext,
 }: StepProps) {
+	const [coordinatorData, setCoordinatorData] = useState(DEFAULT_COORDINATOR_DATA)
 	const [unitCapacities, setUnitCapacities] = useState<Record<string, UnitCapacityInfo>>({})
 	const [unitCapacityLoading, setUnitCapacityLoading] = useState(true)
 	const [unitCapacityError, setUnitCapacityError] = useState("")
+
+	useEffect(() => {
+		let isMounted = true
+
+		const fetchProgramOfficers = async () => {
+			try {
+				const res = await fetch("/api/whos-who")
+				const data = await res.json()
+				if (!isMounted || !data?.success || !Array.isArray(data.members)) return
+
+				const officers = data.members.filter(
+					(m: any) => m.category === "officer" && m.isActive !== false && m.name
+				)
+				if (officers.length === 0) return
+
+				const mapped: Array<{ name: string; units: string[] }> = []
+				for (const officer of officers) {
+					const unitMatch = String(officer.unitNo || "").match(/\d+/)
+					if (!unitMatch) continue
+					const unitNum = unitMatch[0]
+					const existing = mapped.find((item) => item.name === officer.name)
+					if (existing) {
+						if (!existing.units.includes(unitNum)) existing.units.push(unitNum)
+					} else {
+						mapped.push({ name: officer.name, units: [unitNum] })
+					}
+				}
+
+				if (mapped.length > 0 && isMounted) {
+					setCoordinatorData(mapped)
+				}
+			} catch {
+				// Keep fallback DEFAULT_COORDINATOR_DATA
+			}
+		}
+
+		fetchProgramOfficers()
+		return () => {
+			isMounted = false
+		}
+	}, [])
 
 	useEffect(() => {
 		let isMounted = true
@@ -196,10 +238,10 @@ export default function Step1InstitutionDetails({
 
 	return (
 		<div className="nss-form-section">
-			<div className="flex items-center mb-6">
-				<div className="flex-shrink-0 w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mr-4">
+			<div className="flex items-center mb-4 sm:mb-6">
+				<div className="flex-shrink-0 w-12 h-12 sm:w-16 sm:h-16 bg-primary/10 rounded-full flex items-center justify-center mr-3 sm:mr-4">
 					<svg
-						className="w-8 h-8 text-primary"
+						className="w-6 h-6 sm:w-8 sm:h-8 text-primary"
 						fill="none"
 						stroke="currentColor"
 						viewBox="0 0 24 24"
@@ -212,15 +254,15 @@ export default function Step1InstitutionDetails({
 						/>
 					</svg>
 				</div>
-				<div>
-					<h2 className="text-2xl font-bold text-foreground">
+				<div className="min-w-0">
+					<h2 className="text-lg sm:text-2xl font-bold text-foreground">
 						Institution Details
 					</h2>
-					<p className="text-muted-foreground">संस्थान का विवरण</p>
+					<p className="text-xs sm:text-base text-muted-foreground">संस्थान का विवरण</p>
 				</div>
 			</div>
 
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
 				<div className="nss-form-group">
 					<label className="nss-form-label">
 						Institution Name / संस्थान का नाम{" "}
@@ -335,8 +377,8 @@ export default function Step1InstitutionDetails({
 				</div>
 			</div>
 
-			<div className="flex justify-end mt-8">
-				<button onClick={handleNext} className="nss-button-primary">
+			<div className="flex justify-end mt-6 sm:mt-8">
+				<button onClick={handleNext} className="nss-button-primary w-full sm:w-auto text-sm sm:text-base">
 					Next / आगे
 					<svg
 						className="w-4 h-4 ml-2"

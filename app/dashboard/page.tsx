@@ -7,6 +7,7 @@ import Link from "next/link"
 import React from "react"
 import { createPortal } from "react-dom"
 import AadhaarInput from "@/components/nss/AadhaarInput"
+import { formatNssYearLabel } from "@/lib/nss-year"
 import {
   Loader2,
   FileText,
@@ -51,6 +52,9 @@ interface ApplicationData {
   aadharNumber?: string
   submittedAt: string
   reviewedAt?: string
+  currentNssYear?: string
+  joinedAcademicYear?: string
+  currentAcademicSession?: string
 }
 
 interface ProfileCompletion {
@@ -138,6 +142,9 @@ export default function VolunteerDashboard() {
           aadharNumber: app.aadharNumber || "",
           submittedAt: app.submittedAt,
           reviewedAt: app.reviewedAt,
+          currentNssYear: app.currentNssYear,
+          joinedAcademicYear: app.joinedAcademicYear,
+          currentAcademicSession: app.currentAcademicSession,
         })
       }
 
@@ -292,6 +299,15 @@ export default function VolunteerDashboard() {
 
           {/* Status Pill in Hero */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-2 md:pt-0 shrink-0">
+            {application?.currentNssYear && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 text-white border border-white/25 text-xs font-semibold backdrop-blur-xs">
+                <Award className="w-3.5 h-3.5 text-yellow-300 shrink-0" />
+                <span>
+                  {formatNssYearLabel(application.currentNssYear)}
+                  {application.currentAcademicSession ? ` • ${application.currentAcademicSession}` : ""}
+                </span>
+              </div>
+            )}
             {completion && completion.percent === 100 ? (
               <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-100 border border-emerald-400/30 text-xs font-medium">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />

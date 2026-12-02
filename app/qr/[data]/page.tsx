@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { Loader2, User, Mail, Phone, Building2, GraduationCap, Hash, Briefcase, Award, MapPin } from "lucide-react"
+import { Loader2, User, Mail, Phone, Building2, Hash, Briefcase, Award, MapPin } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
 interface VolunteerData {
@@ -10,7 +10,6 @@ interface VolunteerData {
   email: string
   mobile: string
   institution: string
-  department: string
   rollNo: string
   project: string
   role: string
@@ -115,14 +114,6 @@ export default function QRScanResultPage() {
                 <div>
                   <p className="text-sm text-muted-foreground">Institution</p>
                   <p className="font-medium text-foreground">{data.institution || "N/A"}</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 p-4 bg-muted/50 rounded-lg">
-                <GraduationCap className="w-5 h-5 text-primary mt-0.5" />
-                <div>
-                  <p className="text-sm text-muted-foreground">Department</p>
-                  <p className="font-medium text-foreground">{data.department || "N/A"}</p>
                 </div>
               </div>
 
