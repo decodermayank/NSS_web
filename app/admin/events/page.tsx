@@ -28,6 +28,7 @@ import {
 } from "lucide-react"
 import { useSession } from "next-auth/react"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
+import AdminHeader from "@/components/admin/AdminHeader"
 import EventLocationPicker from "@/components/admin/EventLocationPicker"
 
 export default function EventsPage() {
@@ -534,19 +535,10 @@ export default function EventsPage() {
 
   return (
     <ProtectedRoute requiredRole="sub-admin" requiredPermission="events.view">
-      <div className="p-3 sm:p-6 space-y-5 max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground flex items-center">
-              <Calendar className="w-6 h-6 sm:w-8 sm:h-8 mr-2 sm:mr-3 text-primary shrink-0" />
-              Event Management
-            </h1>
-            <p className="text-muted-foreground text-xs sm:text-sm mt-0.5 sm:mt-1">
-              Create and manage NSS events, track verified attendance with 50m geofencing, and review volunteer evidence.
-            </p>
-          </div>
-
+      <AdminHeader
+        title="Events"
+        subtitle="Manage NSS events, 50m geofenced attendance, and volunteer evidence"
+        action={
           <button
             onClick={() => {
               setEditingEvent(null)
@@ -554,12 +546,15 @@ export default function EventsPage() {
               setError(null)
               setShowModal(true)
             }}
-            className="flex items-center justify-center px-3.5 py-2 sm:px-4 sm:py-2.5 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all shadow-sm font-semibold text-xs sm:text-sm gap-1.5 shrink-0"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground text-xs sm:text-sm font-semibold rounded-xl hover:bg-primary/90 transition-all shadow-xs active:scale-95 shrink-0"
           >
             <Plus className="w-4 h-4" />
-            Add New Event
+            <span className="hidden sm:inline">Add Event</span>
+            <span className="sm:hidden">Add</span>
           </button>
-        </div>
+        }
+      />
+      <div className="p-3 sm:p-5 md:p-6 space-y-4 sm:space-y-6 admin-fade-in">
 
         {/* Statistics Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">

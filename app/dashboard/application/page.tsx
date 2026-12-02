@@ -151,7 +151,7 @@ export default function ApplicationPage() {
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Email</p>
-            <p className="text-sm font-medium text-foreground">{application.emailId || "—"}</p>
+            <p className="text-sm font-medium text-foreground break-all">{application.emailId || "—"}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Submitted At</p>

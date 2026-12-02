@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import AdminHeader from "@/components/admin/AdminHeader"
-import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import { User, Camera, Save, Loader2, Phone, Briefcase, Building, MapPin, Mail } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
@@ -137,16 +136,14 @@ export default function AdminProfilePage() {
 
   if (loading) {
     return (
-      <ProtectedRoute requiredRole="sub-admin">
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="animate-spin w-8 h-8 text-primary" />
-        </div>
-      </ProtectedRoute>
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="animate-spin w-8 h-8 text-primary" />
+      </div>
     )
   }
 
   return (
-    <ProtectedRoute requiredRole="sub-admin">
+    <>
       <AdminHeader title="My Profile" subtitle="Update your profile information" />
 
       <div className="p-3 sm:p-5 md:p-6 max-w-4xl mx-auto">
@@ -298,7 +295,7 @@ export default function AdminProfilePage() {
           </form>
         </div>
       </div>
-    </ProtectedRoute>
+    </>
   )
 }
 

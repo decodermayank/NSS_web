@@ -194,12 +194,12 @@ export default function ProfileCompletionPage() {
     <div className="p-3 sm:p-5 md:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6">
       {/* Success Message */}
       {successMessage && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-lg flex items-center justify-between">
-          <div className="flex items-center">
-            <CheckCircle className="w-5 h-5 mr-2" />
-            <span>{successMessage}</span>
+        <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 px-3.5 sm:px-4 py-3 rounded-lg flex items-center justify-between gap-3 text-sm">
+          <div className="flex items-center gap-2 min-w-0">
+            <CheckCircle className="w-5 h-5 shrink-0" />
+            <span className="break-words">{successMessage}</span>
           </div>
-          <button onClick={() => setSuccessMessage("")} className="text-emerald-600 hover:text-emerald-800">
+          <button onClick={() => setSuccessMessage("")} className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 shrink-0 p-1" aria-label="Dismiss">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -286,20 +286,20 @@ export default function ProfileCompletionPage() {
       <div className="bg-card rounded-xl border border-border shadow-sm p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8">
         {/* Section: Personal Details */}
         <div>
-          <div className="flex items-center gap-2 mb-6">
-            <User className="w-5 h-5 text-primary" />
-            <h2 className="text-xl font-semibold text-foreground">Personal Details</h2>
+          <div className="flex items-center gap-2 mb-4 sm:mb-6">
+            <User className="w-5 h-5 text-primary shrink-0" />
+            <h2 className="text-lg sm:text-xl font-semibold text-foreground">Personal Details</h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {/* Category */}
-            <div className="space-y-3">
+            <div className="space-y-2.5 sm:space-y-3 min-w-0">
               <label className="block text-sm font-medium text-foreground">
                 Category <span className="text-red-500">*</span>
               </label>
               <select
                 value={formData.category || ""}
                 onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
-                className="w-full px-4 py-2.5 border border-border rounded-lg bg-input text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                className="w-full min-w-0 px-3.5 sm:px-4 py-2.5 border border-border rounded-lg bg-input text-foreground text-sm sm:text-base focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
               >
                 <option value="">Select Category</option>
                 <option value="general">General / सामान्य</option>
@@ -316,32 +316,32 @@ export default function ProfileCompletionPage() {
 
         {/* Section 1: Documents */}
         <div>
-          <div className="flex items-center gap-2 mb-6">
-            <FileText className="w-5 h-5 text-primary" />
-            <h2 className="text-xl font-semibold text-foreground">Documents & Certificates</h2>
+          <div className="flex items-center gap-2 mb-4 sm:mb-6">
+            <FileText className="w-5 h-5 text-primary shrink-0" />
+            <h2 className="text-lg sm:text-xl font-semibold text-foreground">Documents & Certificates</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Photo */}
-            <div className="space-y-3">
+            <div className="space-y-3 min-w-0">
               <label className="block text-sm font-medium text-foreground">
                 Student Photo <span className="text-red-500">*</span>
               </label>
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                 {formData.photo ? (
-                  <div className="relative group">
+                  <div className="relative group self-center sm:self-auto shrink-0">
                     <img src={formData.photo} alt="Photo" className="w-32 h-40 object-cover rounded-lg border-2 border-primary/20 shadow-sm" />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 rounded-lg transition-colors flex items-center justify-center">
                       <CheckCircle className="w-6 h-6 text-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </div>
                   </div>
                 ) : (
-                  <div className="w-32 h-40 border-2 border-dashed border-border rounded-lg flex flex-col items-center justify-center text-muted-foreground bg-muted/30">
+                  <div className="w-32 h-40 self-center sm:self-auto shrink-0 border-2 border-dashed border-border rounded-lg flex flex-col items-center justify-center text-muted-foreground bg-muted/30">
                     <Camera className="w-8 h-8 mb-2 opacity-50" />
                     <span className="text-xs">No Photo</span>
                   </div>
                 )}
-                <label className="flex-1 cursor-pointer">
-                  <div className="px-4 py-2 border border-border rounded-lg hover:bg-muted transition-colors flex items-center justify-center gap-2 text-sm font-medium">
+                <label className="w-full sm:flex-1 cursor-pointer block">
+                  <div className="w-full px-4 py-2.5 border border-border rounded-lg hover:bg-muted transition-colors flex items-center justify-center gap-2 text-sm font-medium">
                     {uploading === "photo" ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -370,26 +370,26 @@ export default function ProfileCompletionPage() {
             </div>
 
             {/* Signature */}
-            <div className="space-y-3">
+            <div className="space-y-3 min-w-0">
               <label className="block text-sm font-medium text-foreground">
                 Student Signature <span className="text-red-500">*</span>
               </label>
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                 {formData.signature ? (
-                  <div className="relative group">
-                    <img src={formData.signature} alt="Signature" className="w-32 h-16 object-contain rounded-lg border-2 border-primary/20 shadow-sm bg-white" />
+                  <div className="relative group self-center sm:self-auto shrink-0">
+                    <img src={formData.signature} alt="Signature" className="w-40 sm:w-32 h-16 object-contain rounded-lg border-2 border-primary/20 shadow-sm bg-white" />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 rounded-lg transition-colors flex items-center justify-center">
                       <CheckCircle className="w-6 h-6 text-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </div>
                   </div>
                 ) : (
-                  <div className="w-32 h-16 border-2 border-dashed border-border rounded-lg flex flex-col items-center justify-center text-muted-foreground bg-muted/30">
+                  <div className="w-40 sm:w-32 h-16 self-center sm:self-auto shrink-0 border-2 border-dashed border-border rounded-lg flex flex-col items-center justify-center text-muted-foreground bg-muted/30">
                     <FileText className="w-6 h-6 mb-1 opacity-50" />
                     <span className="text-xs">No Signature</span>
                   </div>
                 )}
-                <label className="flex-1 cursor-pointer">
-                  <div className="px-4 py-2 border border-border rounded-lg hover:bg-muted transition-colors flex items-center justify-center gap-2 text-sm font-medium">
+                <label className="w-full sm:flex-1 cursor-pointer block">
+                  <div className="w-full px-4 py-2.5 border border-border rounded-lg hover:bg-muted transition-colors flex items-center justify-center gap-2 text-sm font-medium">
                     {uploading === "signature" ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -467,8 +467,8 @@ export default function ProfileCompletionPage() {
                   <CheckCircle className="w-4 h-4 text-emerald-500" />
                 </div>
               ) : null}
-              <label className="cursor-pointer">
-                <div className="px-4 py-2.5 border border-border rounded-lg hover:bg-muted transition-colors flex items-center justify-center gap-2 text-sm font-medium">
+              <label className="cursor-pointer block">
+                <div className="w-full px-4 py-2.5 border border-border rounded-lg hover:bg-muted transition-colors flex items-center justify-center gap-2 text-sm font-medium">
                   {uploading === "highSchoolCertificate" ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -499,39 +499,39 @@ export default function ProfileCompletionPage() {
 
         {/* Section 2: My Bharat Portal */}
         <div className="pt-6 border-t border-border">
-          <div className="flex items-center gap-2 mb-6">
-            <Award className="w-5 h-5 text-primary" />
-            <h2 className="text-xl font-semibold text-foreground">My Bharat Portal</h2>
+          <div className="flex items-center gap-2 mb-4 sm:mb-6">
+            <Award className="w-5 h-5 text-primary shrink-0" />
+            <h2 className="text-lg sm:text-xl font-semibold text-foreground">My Bharat Portal</h2>
           </div>
           <div className="space-y-4">
-            <label className="flex items-center gap-3 p-4 border border-border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
+            <label className="flex items-start sm:items-center gap-3 p-3.5 sm:p-4 border border-border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
               <input
                 type="checkbox"
                 checked={formData.myBharatPortalRegistered || false}
                 onChange={(e) => setFormData((prev) => ({ ...prev, myBharatPortalRegistered: e.target.checked }))}
-                className="w-5 h-5 text-primary rounded border-border focus:ring-2 focus:ring-primary/20"
+                className="w-5 h-5 mt-0.5 sm:mt-0 shrink-0 text-primary rounded border-border focus:ring-2 focus:ring-primary/20"
               />
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <span className="text-sm font-medium text-foreground">Registered on My Bharat Portal</span>
                 <p className="text-xs text-muted-foreground mt-1">Check this if you have registered on the My Bharat Portal</p>
               </div>
             </label>
             {formData.myBharatPortalRegistered && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pl-8">
-                <div className="space-y-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pl-3 sm:pl-6 border-l-2 border-primary/20">
+                <div className="space-y-2 min-w-0">
                   <label className="block text-sm font-medium text-foreground">My Bharat Portal ID</label>
                   <input
                     type="text"
                     value={formData.myBharatPortalId || ""}
                     onChange={(e) => setFormData((prev) => ({ ...prev, myBharatPortalId: e.target.value }))}
-                    className="w-full px-4 py-2.5 border border-border rounded-lg bg-input text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                    className="w-full min-w-0 px-3.5 sm:px-4 py-2.5 border border-border rounded-lg bg-input text-foreground text-sm sm:text-base focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                     placeholder="Enter your My Bharat Portal ID"
                   />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2 min-w-0">
                   <label className="block text-sm font-medium text-foreground">Portal Screenshot</label>
-                  <label className="cursor-pointer">
-                    <div className="px-4 py-2.5 border border-border rounded-lg hover:bg-muted transition-colors flex items-center justify-center gap-2 text-sm font-medium">
+                  <label className="cursor-pointer block">
+                    <div className="w-full px-4 py-2.5 border border-border rounded-lg hover:bg-muted transition-colors flex items-center justify-center gap-2 text-sm font-medium">
                       {uploading === "myBharatPortalScreenshot" ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -563,13 +563,13 @@ export default function ProfileCompletionPage() {
 
         {/* Section 3: Social Media Profiles */}
         <div className="pt-6 border-t border-border">
-          <div className="flex items-center gap-2 mb-6">
-            <Link2 className="w-5 h-5 text-primary" />
-            <h2 className="text-xl font-semibold text-foreground">Social Media Profiles</h2>
-            <span className="text-xs bg-red-100 dark:bg-red-950/30 text-red-600 dark:text-red-400 px-2 py-1 rounded-full font-medium">Required</span>
+          <div className="flex flex-wrap items-center gap-2 mb-3 sm:mb-4">
+            <Link2 className="w-5 h-5 text-primary shrink-0" />
+            <h2 className="text-lg sm:text-xl font-semibold text-foreground">Social Media Profiles</h2>
+            <span className="text-xs bg-red-100 dark:bg-red-950/30 text-red-600 dark:text-red-400 px-2.5 py-0.5 rounded-full font-medium">Required</span>
           </div>
-          <p className="text-sm text-muted-foreground mb-6">Please provide your social media profile links. If you don't have an account, please create one as these are mandatory.</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <p className="text-xs sm:text-sm text-muted-foreground mb-5 sm:mb-6">Please provide your social media profile links. If you don't have an account, please create one as these are mandatory.</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <div className="space-y-2">
               <label className="block text-sm font-medium text-foreground">
                 Facebook Profile URL <span className="text-red-500">*</span>

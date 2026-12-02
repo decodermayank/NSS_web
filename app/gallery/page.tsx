@@ -244,7 +244,7 @@ export default function PublicGalleryPage() {
 
           {/* Pagination */}
           {totalItems > 24 && (
-            <div className="flex items-center justify-between pt-6 border-t border-border text-xs text-muted-foreground pb-8">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-border text-xs text-muted-foreground pb-8">
               <span>
                 Showing {(page - 1) * 24 + 1}–{Math.min(page * 24, totalItems)} of {totalItems} photos
               </span>

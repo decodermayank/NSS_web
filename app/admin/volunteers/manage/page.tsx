@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Search, Edit, Save, X, Loader2, AlertCircle } from "lucide-react"
+import { Search, Edit, Save, X, Loader2, AlertCircle, Upload } from "lucide-react"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import AdminHeader from "@/components/admin/AdminHeader"
 
@@ -11,6 +11,7 @@ export default function ManageVolunteersPage() {
   const [loading, setLoading] = useState(false)
   const [editingVolunteer, setEditingVolunteer] = useState<any>(null)
   const [updateLoading, setUpdateLoading] = useState(false)
+  const [uploadingField, setUploadingField] = useState<"photo" | "signature" | null>(null)
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null)
 
   // Use debounce for search
@@ -77,6 +78,8 @@ export default function ManageVolunteersPage() {
             nssEnrollmentYear: app.nssEnrollmentYear || "", // Added
             currentNssYear: app.currentNssYear || app.nssEnrollmentYear || app.enrollment || "",
             myBharatPortalId: app.myBharatPortalId || "", // Added
+            photo: app.photo || "",
+            signature: app.signature || "",
         })
         setMessage(null)
       } else {
@@ -87,6 +90,49 @@ export default function ManageVolunteersPage() {
        setMessage({ type: "error", text: "Error fetching details" })
     } finally {
         setUpdateLoading(false)
+    }
+  }
+
+  const handleFileUpload = async (field: "photo" | "signature", e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ""
+    if (!file || !editingVolunteer) return
+
+    if (!file.type.startsWith("image/")) {
+      setMessage({ type: "error", text: "Please select an image file (PNG, JPG, etc.)" })
+      return
+    }
+
+    setUploadingField(field)
+    setMessage(null)
+
+    try {
+      const uploadFormData = new FormData()
+      uploadFormData.append("file", file)
+      if (field === "signature") {
+        uploadFormData.append("folder", "nss-uploads/signatures")
+      }
+
+      const res = await fetch("/api/upload/cloudinary", {
+        method: "POST",
+        body: uploadFormData,
+      })
+
+      const data = await res.json()
+      if (data.success && data.url) {
+        setEditingVolunteer((prev: any) => (prev ? { ...prev, [field]: data.url } : prev))
+        setMessage({
+          type: "success",
+          text: `${field === "photo" ? "Photo" : "Signature"} uploaded. Click "Save Changes" to apply.`,
+        })
+      } else {
+        setMessage({ type: "error", text: data.message || `Failed to upload ${field}` })
+      }
+    } catch (error) {
+      console.error(`Error uploading ${field}:`, error)
+      setMessage({ type: "error", text: `Failed to upload ${field}. Please try again.` })
+    } finally {
+      setUploadingField(null)
     }
   }
 
@@ -426,6 +472,90 @@ export default function ManageVolunteersPage() {
                             className="w-full px-3 py-2 border border-border rounded-lg"
                         />
                     </div>
+
+                    <div className="col-span-full border-t border-border mt-4 pt-4">
+                        <h4 className="font-semibold mb-3">Photo & Signature</h4>
+                    </div>
+
+                    <div>
+                        <label className="text-sm font-medium mb-2 block">Volunteer Photo</label>
+                        <div className="flex items-center gap-4">
+                            <div className="w-20 h-24 rounded-lg border border-border bg-muted/30 flex items-center justify-center overflow-hidden shrink-0">
+                                {editingVolunteer.photo ? (
+                                    <img
+                                        src={editingVolunteer.photo}
+                                        alt="Volunteer Photo"
+                                        className="w-full h-full object-cover"
+                                    />
+                                ) : (
+                                    <span className="text-xs text-muted-foreground text-center px-1">No photo</span>
+                                )}
+                            </div>
+                            <div className="space-y-2">
+                                <label className={`inline-flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-lg cursor-pointer hover:bg-muted transition-colors ${uploadingField === "photo" ? "opacity-60 pointer-events-none" : ""}`}>
+                                    {uploadingField === "photo" ? (
+                                        <>
+                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                            Uploading...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Upload className="w-4 h-4" />
+                                            {editingVolunteer.photo ? "Change Photo" : "Upload Photo"}
+                                        </>
+                                    )}
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={(e) => handleFileUpload("photo", e)}
+                                        disabled={uploadingField !== null}
+                                        className="hidden"
+                                    />
+                                </label>
+                                <p className="text-xs text-muted-foreground">PNG, JPG up to 10MB</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="text-sm font-medium mb-2 block">Volunteer Signature</label>
+                        <div className="flex items-center gap-4">
+                            <div className="w-36 h-20 rounded-lg border border-border bg-white flex items-center justify-center overflow-hidden shrink-0 p-1">
+                                {editingVolunteer.signature ? (
+                                    <img
+                                        src={editingVolunteer.signature}
+                                        alt="Volunteer Signature"
+                                        className="max-w-full max-h-full object-contain"
+                                    />
+                                ) : (
+                                    <span className="text-xs text-muted-foreground text-center px-1">No signature</span>
+                                )}
+                            </div>
+                            <div className="space-y-2">
+                                <label className={`inline-flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-lg cursor-pointer hover:bg-muted transition-colors ${uploadingField === "signature" ? "opacity-60 pointer-events-none" : ""}`}>
+                                    {uploadingField === "signature" ? (
+                                        <>
+                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                            Uploading...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Upload className="w-4 h-4" />
+                                            {editingVolunteer.signature ? "Change Signature" : "Upload Signature"}
+                                        </>
+                                    )}
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={(e) => handleFileUpload("signature", e)}
+                                        disabled={uploadingField !== null}
+                                        className="hidden"
+                                    />
+                                </label>
+                                <p className="text-xs text-muted-foreground">PNG, JPG up to 10MB</p>
+                            </div>
+                        </div>
+                    </div>
                  </div>
 
                  {message && (
@@ -446,8 +576,8 @@ export default function ManageVolunteersPage() {
                  </button>
                  <button
                     onClick={handleUpdate}
-                    disabled={updateLoading}
-                    className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
+                    disabled={updateLoading || uploadingField !== null}
+                    className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2 disabled:opacity-50"
                  >
                     {updateLoading ? (
                         <>

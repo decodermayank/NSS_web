@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import {
@@ -709,9 +710,11 @@ export default function EventsPage() {
       )}
 
       {/* ── Attendance Modal (Mobile & Desktop) ── */}
-      {showModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 animate-in fade-in">
-          <div className="bg-card rounded-2xl border border-border p-5 sm:p-6 max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl space-y-4">
+      {showModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4 animate-in fade-in">
+            <div className="bg-card rounded-2xl border border-border p-5 sm:p-6 max-w-md w-full max-h-[90dvh] overflow-y-auto shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
                 <Camera className="w-5 h-5 text-primary" />
@@ -901,13 +904,16 @@ export default function EventsPage() {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* ── Registration / Decline Modal ── */}
-      {showRegistrationModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 animate-in fade-in">
-          <div className="bg-card rounded-2xl border border-border p-5 sm:p-6 max-w-md w-full shadow-2xl space-y-4">
+      {showRegistrationModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4 animate-in fade-in">
+            <div className="bg-card rounded-2xl border border-border p-5 sm:p-6 max-w-md w-full max-h-[90dvh] overflow-y-auto shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <h2 className="text-base sm:text-lg font-bold text-foreground">
                 {registrationAction === "register" ? "Confirm Registration" : "Decline Event"}
@@ -1049,8 +1055,9 @@ export default function EventsPage() {
               </div>
             )}
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </div>
   )
 }

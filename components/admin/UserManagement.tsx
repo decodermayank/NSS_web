@@ -1,8 +1,14 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { PERMISSION_CATEGORIES, getPermissionsByCategory } from "@/lib/permissions"
-import { Loader2, UserPlus, Pencil, Trash2, X, Shield, Users } from "lucide-react"
+import {
+  PERMISSION_CATEGORIES,
+  HIERARCHY_ROLES,
+  getPermissionsByCategory,
+  getDefaultPermissionsForHierarchy,
+  getHierarchyRoleMeta,
+} from "@/lib/permissions"
+import { Loader2, UserPlus, Pencil, Trash2, X, Shield, RotateCcw, Check } from "lucide-react"
 
 interface User {
   _id: string
@@ -17,22 +23,37 @@ interface User {
   assignedUnits?: string[]
 }
 
+interface UserFormState {
+  name: string
+  email: string
+  role: "admin" | "sub-admin" | "user" | "volunteer"
+  hierarchy: string
+  permissions: string[]
+  password: string
+  assignedUnits: string[]
+}
+
+const INITIAL_FORM_STATE: UserFormState = {
+  name: "",
+  email: "",
+  role: "sub-admin",
+  hierarchy: "",
+  permissions: [],
+  password: "",
+  assignedUnits: [],
+}
+
+const UNITS = ["1", "2", "3", "4", "5", "6"]
+
 export default function UserManagement() {
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
   const [creating, setCreating] = useState(false)
+  const [updating, setUpdating] = useState(false)
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    role: "sub-admin" as "admin" | "sub-admin" | "user" | "volunteer",
-    hierarchy: "",
-    permissions: [] as string[],
-    password: "",
-    assignedUnits: [] as string[],
-  })
+  const [formData, setFormData] = useState<UserFormState>(INITIAL_FORM_STATE)
   const [searchQuery, setSearchQuery] = useState("")
   const [searchResults, setSearchResults] = useState<any[]>([])
   const [showSearchResults, setShowSearchResults] = useState(false)
@@ -43,6 +64,13 @@ export default function UserManagement() {
   useEffect(() => {
     fetchUsers()
   }, [])
+
+  const resetForm = () => {
+    setFormData(INITIAL_FORM_STATE)
+    setSearchQuery("")
+    setShowSearchResults(false)
+    setSearchResults([])
+  }
 
   const searchVolunteers = async (query: string) => {
     if (!query || query.trim().length < 2) {
@@ -104,25 +132,37 @@ export default function UserManagement() {
     }
   }
 
+  const handleHierarchyChange = (newHierarchy: string, applyDefaults: boolean) => {
+    const meta = getHierarchyRoleMeta(newHierarchy)
+    setFormData((prev) => {
+      const nextPermissions = applyDefaults
+        ? getDefaultPermissionsForHierarchy(newHierarchy)
+        : prev.permissions
+      const nextUnits =
+        applyDefaults && meta?.scope === "all-units" ? [] : prev.assignedUnits
+      return {
+        ...prev,
+        hierarchy: newHierarchy,
+        permissions: nextPermissions,
+        assignedUnits: nextUnits,
+      }
+    })
+  }
+
   const handleCreateUser = async () => {
     if (creating) return
     setCreating(true)
     try {
       const response = await fetch("/api/admin/users", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...formData, role: "sub-admin" }),
       })
 
       const data = await response.json()
       if (data.success) {
         setShowCreateModal(false)
-        setFormData({ name: "", email: "", role: "sub-admin", hierarchy: "", permissions: [], password: "", assignedUnits: [] })
-        setSearchQuery("")
-        setShowSearchResults(false)
-        setSearchResults([])
+        resetForm()
         fetchUsers()
         alert("Sub-Admin created successfully! Email sent with login credentials.")
       } else {
@@ -137,14 +177,12 @@ export default function UserManagement() {
   }
 
   const handleUpdateUser = async () => {
-    if (!selectedUser) return
-
+    if (!selectedUser || updating) return
+    setUpdating(true)
     try {
       const response = await fetch(`/api/admin/users/${selectedUser._id}`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       })
 
@@ -152,10 +190,7 @@ export default function UserManagement() {
       if (data.success) {
         setShowEditModal(false)
         setSelectedUser(null)
-        setFormData({ name: "", email: "", role: "sub-admin", hierarchy: "", permissions: [], password: "", assignedUnits: [] })
-        setSearchQuery("")
-        setShowSearchResults(false)
-        setSearchResults([])
+        resetForm()
         fetchUsers()
       } else {
         alert("Error updating user: " + data.message)
@@ -163,6 +198,8 @@ export default function UserManagement() {
     } catch (error) {
       console.error("Error updating user:", error)
       alert("Error updating user")
+    } finally {
+      setUpdating(false)
     }
   }
 
@@ -192,27 +229,41 @@ export default function UserManagement() {
       name: user.name,
       email: user.email,
       role: user.role,
-      hierarchy: (user as any).hierarchy || "",
+      hierarchy: user.hierarchy || "",
       permissions: user.permissions || [],
       password: "",
-      assignedUnits: (user as any).assignedUnits || [],
+      assignedUnits: user.assignedUnits || [],
     })
     setSearchQuery(user.name)
     setShowEditModal(true)
   }
 
   const handlePermissionChange = (permission: string, checked: boolean) => {
-    if (checked) {
-      setFormData((prev) => ({
+    setFormData((prev) => ({
+      ...prev,
+      permissions: checked
+        ? [...prev.permissions, permission]
+        : prev.permissions.filter((p) => p !== permission),
+    }))
+  }
+
+  const toggleCategoryPermissions = (categoryKeys: string[], allSelected: boolean) => {
+    setFormData((prev) => {
+      const remaining = prev.permissions.filter((p) => !categoryKeys.includes(p))
+      return {
         ...prev,
-        permissions: [...prev.permissions, permission],
-      }))
-    } else {
-      setFormData((prev) => ({
-        ...prev,
-        permissions: prev.permissions.filter((p) => p !== permission),
-      }))
-    }
+        permissions: allSelected ? remaining : [...remaining, ...categoryKeys],
+      }
+    })
+  }
+
+  const toggleUnit = (unit: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      assignedUnits: prev.assignedUnits.includes(unit)
+        ? prev.assignedUnits.filter((u) => u !== unit)
+        : [...prev.assignedUnits, unit],
+    }))
   }
 
   const getRoleBadge = (role: string) => {
@@ -225,17 +276,26 @@ export default function UserManagement() {
 
     return (
       <span
-        className={`px-2 py-1 text-xs font-medium rounded-full border ${roleStyles[role as keyof typeof roleStyles] || roleStyles.user}`}
+        className={`px-2.5 py-0.5 text-xs font-medium rounded-full border ${roleStyles[role as keyof typeof roleStyles] || roleStyles.user}`}
       >
         {role.charAt(0).toUpperCase() + role.slice(1).replace("-", " ")}
       </span>
     )
   }
 
-  const permissionsByCategory = getPermissionsByCategory()
+  const getHierarchyBadge = (hierarchy?: string) => {
+    if (!hierarchy) return null
+    const meta = getHierarchyRoleMeta(hierarchy)
+    const label = meta ? meta.label : hierarchy.replace("-", " ")
+    return (
+      <span className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 capitalize">
+        {label}
+      </span>
+    )
+  }
 
-  // Users are already filtered by API (excluding role "user")
-  const acceptedUsers = users
+  const permissionsByCategory = getPermissionsByCategory()
+  const selectedHierarchyMeta = getHierarchyRoleMeta(formData.hierarchy)
 
   if (loading) {
     return (
@@ -245,11 +305,123 @@ export default function UserManagement() {
     )
   }
 
+  const renderUnitsAndPermissions = (isEdit: boolean) => (
+    <>
+      {/* Step 3: Assigned Units */}
+      <div className="rounded-xl border border-border bg-muted/20 p-4">
+        <div className="flex items-center justify-between mb-2">
+          <label className="text-sm font-semibold text-foreground">Assigned Units</label>
+          <span className="text-xs font-medium text-muted-foreground">
+            {formData.assignedUnits.length === 0
+              ? "All Units (Unrestricted)"
+              : `${formData.assignedUnits.length} unit(s) selected`}
+          </span>
+        </div>
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          {UNITS.map((unit) => {
+            const active = formData.assignedUnits.includes(unit)
+            return (
+              <button
+                key={unit}
+                type="button"
+                onClick={() => toggleUnit(unit)}
+                className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
+                  active
+                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                    : "bg-background text-foreground border-border hover:bg-muted"
+                }`}
+              >
+                {active && <Check className="w-3.5 h-3.5" />}
+                Unit {unit}
+              </button>
+            )
+          })}
+        </div>
+        <p className="text-xs text-muted-foreground mt-2">
+          {selectedHierarchyMeta?.scope === "all-units"
+            ? `${selectedHierarchyMeta.label} can view data across all units by default. Leave empty for All Units.`
+            : "Select specific units this position manages. Leave empty for all units."}
+        </p>
+      </div>
+
+      {/* Step 4: Permissions */}
+      <div className="rounded-xl border border-border bg-muted/20 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <label className="text-sm font-semibold text-foreground">Permissions</label>
+            <p className="text-xs text-muted-foreground">
+              {formData.permissions.length} permission(s) enabled — customize anytime
+            </p>
+          </div>
+          {formData.hierarchy && (
+            <button
+              type="button"
+              onClick={() =>
+                setFormData((prev) => ({
+                  ...prev,
+                  permissions: getDefaultPermissionsForHierarchy(prev.hierarchy),
+                }))
+              }
+              className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-border bg-background hover:bg-muted text-foreground transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              {isEdit ? "Apply Position Defaults" : "Reset to Defaults"}
+            </button>
+          )}
+        </div>
+
+        <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+          {Object.entries(permissionsByCategory).map(([category, permissions]) => {
+            const categoryKeys = permissions.map((p) => p.key)
+            const selectedCount = categoryKeys.filter((k) => formData.permissions.includes(k)).length
+            const allSelected = selectedCount === categoryKeys.length
+
+            return (
+              <div key={category} className="rounded-lg border border-border bg-card p-3">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-foreground">
+                    {PERMISSION_CATEGORIES[category as keyof typeof PERMISSION_CATEGORIES]}
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => toggleCategoryPermissions(categoryKeys, allSelected)}
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    {allSelected ? "Clear" : "Select all"} ({selectedCount}/{categoryKeys.length})
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  {permissions.map(({ key, description }) => (
+                    <label
+                      key={key}
+                      className="flex items-start gap-2 text-xs text-foreground cursor-pointer rounded px-1.5 py-1 hover:bg-muted/50"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={formData.permissions.includes(key)}
+                        onChange={(e) => handlePermissionChange(key, e.target.checked)}
+                        className="mt-0.5 rounded border-border"
+                      />
+                      <span>{description}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </>
+  )
+
   return (
     <>
       <div className="flex justify-end items-center mb-6">
         <button
-          onClick={() => setShowCreateModal(true)}
+          onClick={() => {
+            resetForm()
+            setShowCreateModal(true)
+          }}
           className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 shadow-xs font-medium text-sm transition-colors"
         >
           <UserPlus className="w-4 h-4" />
@@ -267,7 +439,7 @@ export default function UserManagement() {
                   User
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Role
+                  Role & Position
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   Permissions
@@ -281,7 +453,7 @@ export default function UserManagement() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {acceptedUsers.map((user) => (
+              {users.map((user) => (
                 <tr key={user._id} className="hover:bg-muted/30 transition-colors">
                   <td className="px-6 py-4">
                     <div>
@@ -289,12 +461,17 @@ export default function UserManagement() {
                       <div className="text-xs text-muted-foreground">{user.email}</div>
                     </div>
                   </td>
-                  <td className="px-6 py-4">{getRoleBadge(user.role)}</td>
+                  <td className="px-6 py-4">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {getRoleBadge(user.role)}
+                      {getHierarchyBadge(user.hierarchy)}
+                    </div>
+                  </td>
                   <td className="px-6 py-4">
                     <div className="text-sm text-foreground">{user.permissions.length} permissions</div>
-                    {(user as any).assignedUnits && (user as any).assignedUnits.length > 0 && (
+                    {user.assignedUnits && user.assignedUnits.length > 0 && (
                       <div className="text-xs text-muted-foreground mt-0.5">
-                        Units: {(user as any).assignedUnits.join(", ")}
+                        Units: {user.assignedUnits.join(", ")}
                       </div>
                     )}
                   </td>
@@ -328,202 +505,155 @@ export default function UserManagement() {
         </div>
       </div>
 
-      {/* Create User Modal */}
+      {/* Create Sub-Admin Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 animate-in fade-in">
-          <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto smooth-modal">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-foreground">Create Sub-Admin</h3>
+          <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto smooth-modal">
+            <div className="flex items-center justify-between pb-4 mb-5 border-b border-border">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                  <Shield className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-foreground">Create Sub-Admin Account</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Choose a position first to auto-fill default permissions, then customize as needed.
+                  </p>
+                </div>
+              </div>
               <button
                 onClick={() => {
                   setShowCreateModal(false)
-                  setFormData({ name: "", email: "", role: "sub-admin", hierarchy: "", permissions: [], password: "", assignedUnits: [] })
-                  setSearchQuery("")
-                  setShowSearchResults(false)
-                  setSearchResults([])
+                  resetForm()
                 }}
-                className="text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted"
+                className="text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="relative">
-                  <label className="block text-sm font-medium text-foreground mb-2">Name</label>
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => handleSearchChange(e.target.value)}
-                    onFocus={() => {
-                      if (searchResults.length > 0) setShowSearchResults(true)
-                    }}
-                    onBlur={() => {
-                      setTimeout(() => setShowSearchResults(false), 200)
-                    }}
-                    className="w-full px-3 py-2 border border-border rounded-md bg-input text-foreground"
-                    placeholder="Type name to search volunteers..."
-                  />
-                  {showSearchResults && searchResults.length > 0 && (
-                    <div className="absolute z-50 w-full mt-1 bg-card border border-border rounded-md shadow-lg max-h-60 overflow-y-auto">
-                      {searchResults.map((volunteer) => (
-                        <button
-                          key={volunteer._id}
-                          type="button"
-                          onClick={() => selectVolunteer(volunteer)}
-                          className="w-full text-left px-4 py-2 hover:bg-muted transition-colors border-b border-border last:border-b-0"
-                        >
-                          <div className="font-medium text-foreground">{volunteer.name}</div>
-                          <div className="text-sm text-muted-foreground">{volunteer.email}</div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  {searching && (
-                    <div className="absolute right-3 top-9 text-muted-foreground">
-                      <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                    </div>
-                  )}
+            <div className="space-y-5">
+              {/* Step 1: Position / Hierarchy Role */}
+              <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-sm font-semibold text-foreground">
+                    1. Select Position / Hierarchy Role <span className="text-destructive">*</span>
+                  </label>
+                  <span className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+                    Role: Sub-Admin
+                  </span>
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">Email</label>
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
-                    className="w-full px-3 py-2 border border-border rounded-md bg-input text-foreground"
-                    placeholder="Email will auto-fill when you select a volunteer"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Hierarchy/Role</label>
                 <select
                   value={formData.hierarchy}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, hierarchy: e.target.value }))}
-                  className="w-full px-3 py-2 border border-border rounded-md bg-input text-foreground"
+                  onChange={(e) => handleHierarchyChange(e.target.value, true)}
+                  className="w-full px-3 py-2.5 border border-border rounded-lg bg-background text-foreground text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/30"
                 >
-                  <option value="">Select role</option>
-                  <option value="convener">Convener</option>
-                  <option value="co-convener">Co-Convener</option>
-                  <option value="president">President</option>
-                  <option value="vice-president">Vice President</option>
-                  <option value="secretary">Secretary</option>
-                  <option value="treasurer">Treasurer</option>
-                  <option value="coordinator">Coordinator</option>
-                  <option value="member">Member</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Role</label>
-                <select
-                  value={formData.role}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, role: e.target.value as any }))}
-                  className="w-full px-3 py-2 border border-border rounded-md bg-input text-foreground"
-                >
-                  <option value="sub-admin">Sub-Admin</option>
-                  <option value="user">User</option>
-                  <option value="volunteer">Volunteer</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  Password (Optional - leave blank to auto-generate)
-                </label>
-                <input
-                  type="password"
-                  value={formData.password}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
-                  className="w-full px-3 py-2 border border-border rounded-md bg-input text-foreground"
-                  placeholder="Enter password (min 6 chars) or leave blank"
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  If left blank, a temporary password will be generated and sent via email
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Assigned Units</label>
-                <div className="space-y-2 border border-border rounded-md p-3 max-h-40 overflow-y-auto">
-                  {["1", "2", "3", "4", "5", "6"].map((unit) => (
-                    <label key={unit} className="flex items-center">
-                      <input
-                        type="checkbox"
-                        checked={formData.assignedUnits.includes(unit)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setFormData((prev) => ({
-                              ...prev,
-                              assignedUnits: [...prev.assignedUnits, unit],
-                            }))
-                          } else {
-                            setFormData((prev) => ({
-                              ...prev,
-                              assignedUnits: prev.assignedUnits.filter((u) => u !== unit),
-                            }))
-                          }
-                        }}
-                        className="mr-2"
-                      />
-                      <span className="text-sm text-foreground">Unit {unit}</span>
-                    </label>
+                  <option value="">Choose position (President, Convener, Program Officer, Mentor...)</option>
+                  {HIERARCHY_ROLES.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
                   ))}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Select units this sub-admin can manage. Leave empty for all units.
-                </p>
+                </select>
+                {selectedHierarchyMeta && (
+                  <p className="text-xs text-primary font-medium mt-2">
+                    Default Access: {selectedHierarchyMeta.summary}
+                  </p>
+                )}
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Permissions</label>
-                <div className="space-y-4 max-h-60 overflow-y-auto border border-border rounded-md p-4">
-                  {Object.entries(permissionsByCategory).map(([category, permissions]) => (
-                    <div key={category}>
-                      <h4 className="font-medium text-foreground mb-2">
-                        {PERMISSION_CATEGORIES[category as keyof typeof PERMISSION_CATEGORIES]}
-                      </h4>
-                      <div className="space-y-2 ml-4">
-                        {permissions.map(({ key, description }) => (
-                          <label key={key} className="flex items-center">
-                            <input
-                              type="checkbox"
-                              checked={formData.permissions.includes(key)}
-                              onChange={(e) => handlePermissionChange(key, e.target.checked)}
-                              className="mr-2"
-                            />
-                            <span className="text-sm text-foreground">{description}</span>
-                          </label>
+              {/* Step 2: Account Details */}
+              <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-4">
+                <div className="text-sm font-semibold text-foreground">2. Account Details</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="relative">
+                    <label className="block text-xs font-medium text-foreground mb-1.5">
+                      Name <span className="text-destructive">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => handleSearchChange(e.target.value)}
+                      onFocus={() => {
+                        if (searchResults.length > 0) setShowSearchResults(true)
+                      }}
+                      onBlur={() => {
+                        setTimeout(() => setShowSearchResults(false), 200)
+                      }}
+                      className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground text-sm"
+                      placeholder="Search existing volunteer or enter name..."
+                    />
+                    {showSearchResults && searchResults.length > 0 && (
+                      <div className="absolute z-50 w-full mt-1 bg-card border border-border rounded-lg shadow-lg max-h-52 overflow-y-auto">
+                        {searchResults.map((volunteer) => (
+                          <button
+                            key={volunteer._id}
+                            type="button"
+                            onClick={() => selectVolunteer(volunteer)}
+                            className="w-full text-left px-3 py-2 hover:bg-muted transition-colors border-b border-border last:border-b-0"
+                          >
+                            <div className="text-sm font-medium text-foreground">{volunteer.name}</div>
+                            <div className="text-xs text-muted-foreground">{volunteer.email}</div>
+                          </button>
                         ))}
                       </div>
-                    </div>
-                  ))}
+                    )}
+                    {searching && (
+                      <div className="absolute right-3 top-8 text-muted-foreground">
+                        <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-foreground mb-1.5">
+                      Email <span className="text-destructive">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+                      className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground text-sm"
+                      placeholder="name@example.com"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-foreground mb-1.5">
+                    Password (Optional — leave blank to auto-generate)
+                  </label>
+                  <input
+                    type="password"
+                    value={formData.password}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
+                    className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground text-sm"
+                    placeholder="Enter password (min 6 chars) or leave blank"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    If left blank, a temporary password is generated and emailed (user will be asked to change it on first login).
+                  </p>
                 </div>
               </div>
+
+              {renderUnitsAndPermissions(false)}
             </div>
 
-            <div className="flex justify-end space-x-3 mt-6">
+            <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-border">
               <button
                 onClick={() => {
                   setShowCreateModal(false)
-                  setFormData({ name: "", email: "", role: "sub-admin", hierarchy: "", permissions: [], password: "", assignedUnits: [] })
-        setSearchQuery("")
-        setShowSearchResults(false)
-        setSearchResults([])
+                  resetForm()
                 }}
-                className="px-4 py-2 text-sm font-medium text-foreground border border-border rounded-md hover:bg-muted"
+                className="px-4 py-2 text-sm font-medium text-foreground border border-border rounded-lg hover:bg-muted"
               >
                 Cancel
               </button>
               <button
                 onClick={handleCreateUser}
-                disabled={!formData.name || !formData.email || creating}
-                className="px-4 py-2 text-sm font-medium bg-primary text-primary-foreground rounded-md hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={!formData.name || !formData.email || !formData.hierarchy || creating}
+                className="px-5 py-2 text-sm font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {creating ? "Creating..." : "Create User"}
+                {creating ? "Creating..." : "Create Sub-Admin"}
               </button>
             </div>
           </div>
@@ -533,162 +663,107 @@ export default function UserManagement() {
       {/* Edit User Modal */}
       {showEditModal && selectedUser && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 animate-in fade-in">
-          <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto smooth-modal">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-foreground">Edit User</h3>
+          <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto smooth-modal">
+            <div className="flex items-center justify-between pb-4 mb-5 border-b border-border">
+              <div>
+                <h3 className="text-lg font-semibold text-foreground">Edit User</h3>
+                <p className="text-xs text-muted-foreground">
+                  Update position, unit assignment, and permissions.
+                </p>
+              </div>
               <button
                 onClick={() => {
                   setShowEditModal(false)
                   setSelectedUser(null)
-                  setFormData({ name: "", email: "", role: "sub-admin", hierarchy: "", permissions: [], password: "", assignedUnits: [] })
-                  setSearchQuery("")
-                  setShowSearchResults(false)
-                  setSearchResults([])
+                  resetForm()
                 }}
-                className="text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted"
+                className="text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">Name</label>
-                  <input
-                    type="text"
-                    value={formData.name}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                    className="w-full px-3 py-2 border border-border rounded-md bg-input text-foreground"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">Email</label>
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
-                    className="w-full px-3 py-2 border border-border rounded-md bg-input text-foreground"
-                    disabled={selectedUser.role === "admin"}
-                  />
-                </div>
-              </div>
-
-                  {selectedUser.role !== "admin" && (
-                <>
+            <div className="space-y-5">
+              <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">Role</label>
-                    <select
-                      value={formData.role}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, role: e.target.value as any }))}
-                      className="w-full px-3 py-2 border border-border rounded-md bg-input text-foreground"
-                    >
-                      <option value="sub-admin">Sub-Admin</option>
-                      <option value="user">User</option>
-                      <option value="volunteer">Volunteer (Demote)</option>
-                    </select>
+                    <label className="block text-xs font-medium text-foreground mb-1.5">Name</label>
+                    <input
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                      className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground text-sm"
+                    />
                   </div>
+                  <div>
+                    <label className="block text-xs font-medium text-foreground mb-1.5">Email</label>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+                      className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground text-sm"
+                      disabled={selectedUser.role === "admin"}
+                    />
+                  </div>
+                </div>
 
-                  {formData.role !== "volunteer" && (
-                    <>
+                {selectedUser.role !== "admin" && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-medium text-foreground mb-1.5">Access Role</label>
+                      <select
+                        value={formData.role}
+                        onChange={(e) => setFormData((prev) => ({ ...prev, role: e.target.value as any }))}
+                        className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground text-sm"
+                      >
+                        <option value="sub-admin">Sub-Admin</option>
+                        <option value="volunteer">Volunteer (Demote)</option>
+                      </select>
+                    </div>
+
+                    {formData.role !== "volunteer" && (
                       <div>
-                        <label className="block text-sm font-medium text-foreground mb-2">Hierarchy/Role</label>
+                        <label className="block text-xs font-medium text-foreground mb-1.5">
+                          Position / Hierarchy Role
+                        </label>
                         <select
                           value={formData.hierarchy}
-                          onChange={(e) => setFormData((prev) => ({ ...prev, hierarchy: e.target.value }))}
-                          className="w-full px-3 py-2 border border-border rounded-md bg-input text-foreground"
+                          onChange={(e) => handleHierarchyChange(e.target.value, false)}
+                          className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground text-sm"
                         >
-                          <option value="">Select role</option>
-                          <option value="convener">Convener</option>
-                          <option value="co-convener">Co-Convener</option>
-                          <option value="president">President</option>
-                          <option value="vice-president">Vice President</option>
-                          <option value="secretary">Secretary</option>
-                          <option value="treasurer">Treasurer</option>
-                          <option value="coordinator">Coordinator</option>
-                          <option value="member">Member</option>
+                          <option value="">Select position</option>
+                          {HIERARCHY_ROLES.map((item) => (
+                            <option key={item.value} value={item.value}>
+                              {item.label}
+                            </option>
+                          ))}
                         </select>
                       </div>
+                    )}
+                  </div>
+                )}
+              </div>
 
-                      <div>
-                        <label className="block text-sm font-medium text-foreground mb-2">Assigned Units</label>
-                        <div className="space-y-2 border border-border rounded-md p-3 max-h-40 overflow-y-auto">
-                          {["1", "2", "3", "4", "5", "6"].map((unit) => (
-                            <label key={unit} className="flex items-center">
-                              <input
-                                type="checkbox"
-                                checked={formData.assignedUnits.includes(unit)}
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    setFormData((prev) => ({
-                                      ...prev,
-                                      assignedUnits: [...prev.assignedUnits, unit],
-                                    }))
-                                  } else {
-                                    setFormData((prev) => ({
-                                      ...prev,
-                                      assignedUnits: prev.assignedUnits.filter((u) => u !== unit),
-                                    }))
-                                  }
-                                }}
-                                className="mr-2"
-                              />
-                              <span className="text-sm text-foreground">Unit {unit}</span>
-                            </label>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-foreground mb-2">Permissions</label>
-                        <div className="space-y-4 max-h-60 overflow-y-auto border border-border rounded-md p-4">
-                          {Object.entries(permissionsByCategory).map(([category, permissions]) => (
-                            <div key={category}>
-                              <h4 className="font-medium text-foreground mb-2">
-                                {PERMISSION_CATEGORIES[category as keyof typeof PERMISSION_CATEGORIES]}
-                              </h4>
-                              <div className="space-y-2 ml-4">
-                                {permissions.map(({ key, description }) => (
-                                  <label key={key} className="flex items-center">
-                                    <input
-                                      type="checkbox"
-                                      checked={formData.permissions.includes(key)}
-                                      onChange={(e) => handlePermissionChange(key, e.target.checked)}
-                                      className="mr-2"
-                                    />
-                                    <span className="text-sm text-foreground">{description}</span>
-                                  </label>
-                                ))}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </>
-              )}
+              {selectedUser.role !== "admin" && formData.role !== "volunteer" && renderUnitsAndPermissions(true)}
             </div>
 
-            <div className="flex justify-end space-x-3 mt-6">
+            <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-border">
               <button
                 onClick={() => {
                   setShowEditModal(false)
                   setSelectedUser(null)
-                  setFormData({ name: "", email: "", role: "sub-admin", hierarchy: "", permissions: [], password: "", assignedUnits: [] })
-        setSearchQuery("")
-        setShowSearchResults(false)
-        setSearchResults([])
+                  resetForm()
                 }}
-                className="px-4 py-2 text-sm font-medium text-foreground border border-border rounded-md hover:bg-muted"
+                className="px-4 py-2 text-sm font-medium text-foreground border border-border rounded-lg hover:bg-muted"
               >
                 Cancel
               </button>
               <button
                 onClick={handleUpdateUser}
-                className="px-4 py-2 text-sm font-medium bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
+                disabled={updating}
+                className="px-5 py-2 text-sm font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50"
               >
-                Update User
+                {updating ? "Updating..." : "Update User"}
               </button>
             </div>
           </div>

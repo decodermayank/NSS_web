@@ -5,6 +5,7 @@ export interface IUser extends Document {
   email: string
   password: string
   role: "admin" | "sub-admin" | "user" | "volunteer"
+  hierarchy?: "president" | "vice-president" | "convener" | "co-convener" | "member" | "program-officer" | "mentor" | ""
   permissions?: string[]
   mustChangePassword?: boolean
   assignedUnits?: string[] // Array of unit numbers like ["1", "2", "3"]
@@ -45,7 +46,7 @@ const UserSchema = new Schema<IUser>(
     },
     hierarchy: {
       type: String,
-      enum: ["convener", "co-convener", "member", ""],
+      enum: ["president", "vice-president", "convener", "co-convener", "member", "program-officer", "mentor", ""],
       default: "",
     },
     mustChangePassword: {
@@ -92,5 +93,13 @@ const UserSchema = new Schema<IUser>(
     timestamps: true,
   },
 )
+
+if (mongoose.models.User) {
+  const hierarchyPath = mongoose.models.User.schema.path("hierarchy") as any
+  const enumValues: string[] | undefined = hierarchyPath?.enumValues
+  if (!Array.isArray(enumValues) || !enumValues.includes("program-officer")) {
+    delete mongoose.models.User
+  }
+}
 
 export default mongoose.models.User || mongoose.model<IUser>("User", UserSchema)

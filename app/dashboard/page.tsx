@@ -1062,12 +1062,12 @@ export default function VolunteerDashboard() {
               </Link>
 
               <Link
-                href="/dashboard/grievances"
+                href="/dashboard/reports"
                 className="flex items-center justify-between p-2.5 rounded-xl hover:bg-muted/60 transition-colors border border-border/40 text-xs font-medium"
               >
                 <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-amber-600" />
-                  <span>Help & Grievances</span>
+                  <FileText className="w-4 h-4 text-fuchsia-600" />
+                  <span>Reports & Issues</span>
                 </div>
                 <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
               </Link>
@@ -1085,9 +1085,11 @@ export default function VolunteerDashboard() {
       </div>
 
       {/* ── Notifications Modal Overlay ── */}
-      {showNotifications && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
-          <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl">
+      {showNotifications &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
+            <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 max-w-lg w-full max-h-[85dvh] flex flex-col shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
                 <Bell className="w-5 h-5 text-primary" />
@@ -1138,8 +1140,9 @@ export default function VolunteerDashboard() {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* ── Aadhaar Update Modal (portaled to body for true viewport centering) ── */}
       {showAadharModal &&

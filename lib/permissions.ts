@@ -114,6 +114,149 @@ export const DEFAULT_PERMISSIONS = {
   user: [] as PermissionKey[],
 }
 
+export type HierarchyRoleKey =
+  | "president"
+  | "vice-president"
+  | "convener"
+  | "co-convener"
+  | "member"
+  | "program-officer"
+  | "mentor"
+
+export interface HierarchyRoleMeta {
+  value: HierarchyRoleKey
+  label: string
+  scope: "all-units" | "unit-specific"
+  summary: string
+  defaultPermissions: PermissionKey[]
+}
+
+const PRESIDENT_VP_PERMISSIONS: PermissionKey[] = [
+  "applications.view",
+  "applications.stats",
+  "applications.export",
+  "volunteers.view",
+  "projects.view",
+  "events.view",
+  "events.create",
+  "events.edit",
+  "events.manage",
+  "announcements.view",
+  "announcements.create",
+  "reports.view",
+  "reports.generate",
+  "social.view",
+]
+
+const CONVENER_VIEW_PERMISSIONS: PermissionKey[] = [
+  "applications.view",
+  "applications.stats",
+  "volunteers.view",
+  "projects.view",
+  "events.view",
+  "announcements.view",
+  "reports.view",
+  "social.view",
+]
+
+const MEMBER_PERMISSIONS: PermissionKey[] = [
+  "volunteers.view",
+  "projects.view",
+  "events.view",
+  "announcements.view",
+]
+
+const OFFICER_MENTOR_PERMISSIONS: PermissionKey[] = [
+  "applications.view",
+  "applications.review",
+  "applications.edit",
+  "applications.stats",
+  "applications.export",
+  "volunteers.view",
+  "volunteers.edit",
+  "volunteers.approve",
+  "volunteers.reject",
+  "volunteers.idcard",
+  "projects.view",
+  "projects.create",
+  "projects.edit",
+  "projects.assign",
+  "events.view",
+  "events.create",
+  "events.edit",
+  "events.manage",
+  "announcements.view",
+  "announcements.create",
+  "announcements.edit",
+  "reports.view",
+  "reports.generate",
+  "reports.export",
+  "email.view",
+  "email.send",
+  "social.view",
+]
+
+export const HIERARCHY_ROLES: HierarchyRoleMeta[] = [
+  {
+    value: "president",
+    label: "President",
+    scope: "all-units",
+    summary: "All Units • View data across any unit & create events",
+    defaultPermissions: PRESIDENT_VP_PERMISSIONS,
+  },
+  {
+    value: "vice-president",
+    label: "Vice President",
+    scope: "all-units",
+    summary: "All Units • View data across any unit & create events",
+    defaultPermissions: PRESIDENT_VP_PERMISSIONS,
+  },
+  {
+    value: "convener",
+    label: "Convener",
+    scope: "unit-specific",
+    summary: "Assigned Units • View data of their assigned units",
+    defaultPermissions: CONVENER_VIEW_PERMISSIONS,
+  },
+  {
+    value: "co-convener",
+    label: "Co-Convener",
+    scope: "unit-specific",
+    summary: "Assigned Units • View data of their assigned units",
+    defaultPermissions: CONVENER_VIEW_PERMISSIONS,
+  },
+  {
+    value: "member",
+    label: "Member",
+    scope: "unit-specific",
+    summary: "Assigned Units • Basic view access for their unit",
+    defaultPermissions: MEMBER_PERMISSIONS,
+  },
+  {
+    value: "program-officer",
+    label: "Program Officer",
+    scope: "unit-specific",
+    summary: "Assigned Units • View & edit unit data + create events",
+    defaultPermissions: OFFICER_MENTOR_PERMISSIONS,
+  },
+  {
+    value: "mentor",
+    label: "Mentor",
+    scope: "unit-specific",
+    summary: "Assigned Units • View & edit unit data + create events",
+    defaultPermissions: OFFICER_MENTOR_PERMISSIONS,
+  },
+]
+
+export function getHierarchyRoleMeta(hierarchy?: string): HierarchyRoleMeta | undefined {
+  return HIERARCHY_ROLES.find((h) => h.value === hierarchy)
+}
+
+export function getDefaultPermissionsForHierarchy(hierarchy?: string): PermissionKey[] {
+  const meta = getHierarchyRoleMeta(hierarchy)
+  return meta ? [...meta.defaultPermissions] : []
+}
+
 // Helper function to check if user has permission
 export function hasPermission(userPermissions: string[], requiredPermission: PermissionKey): boolean {
   return userPermissions.includes(requiredPermission) || userPermissions.includes("system.admin")
