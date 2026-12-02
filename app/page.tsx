@@ -18,6 +18,7 @@ import Footer from "@/components/footer"
 import PublicNavbar from "@/components/public-navbar"
 import dbConnect from "@/lib/mongodb"
 import Gallery from "@/models/Gallery"
+import Leadership from "@/models/Leadership"
 
 async function getFeaturedGallery() {
   try {
@@ -33,8 +34,54 @@ async function getFeaturedGallery() {
   }
 }
 
+const UNIT_COLORS: Record<string, string> = {
+  "Unit 1": "from-blue-600 to-indigo-600",
+  "Unit 2": "from-indigo-600 to-purple-600",
+  "Unit 3": "from-purple-600 to-blue-600",
+  "Unit 4": "from-emerald-600 to-teal-600",
+  "Unit 5": "from-teal-600 to-emerald-600",
+  "Unit 6": "from-blue-600 to-cyan-600",
+}
+
+const DEFAULT_UNITS = [
+  { unit: "Unit 1", po: "Dr. Gaurav Kumar", color: UNIT_COLORS["Unit 1"] },
+  { unit: "Unit 2", po: "Dr. Bhaswati Banerjee", color: UNIT_COLORS["Unit 2"] },
+  { unit: "Unit 3", po: "Dr. Rahul Kapoor", color: UNIT_COLORS["Unit 3"] },
+  { unit: "Unit 4", po: "Dr. Rakesh Kumar", color: UNIT_COLORS["Unit 4"] },
+  { unit: "Unit 5", po: "Dr. Shrutee Kanwar", color: UNIT_COLORS["Unit 5"] },
+  { unit: "Unit 6", po: "Dr. Samar Raqshin", color: UNIT_COLORS["Unit 6"] },
+]
+
+async function getLeadershipOverview() {
+  try {
+    await dbConnect()
+    const members = (await Leadership.find({ isActive: true })
+      .select("name category unitNo order")
+      .sort({ order: 1, createdAt: 1 })
+      .lean()) as any[]
+
+    const coordinator = members.find((m) => m.category === "coordinator")
+    const coordinatorName = coordinator?.name || "Dr. Nagendra Singh"
+
+    const unitCards = DEFAULT_UNITS.map((def) => {
+      const officer = members.find((m) => m.category === "officer" && m.unitNo === def.unit)
+      return {
+        ...def,
+        po: officer?.name || def.po,
+      }
+    })
+
+    return { coordinatorName, unitCards }
+  } catch {
+    return { coordinatorName: "Dr. Nagendra Singh", unitCards: DEFAULT_UNITS }
+  }
+}
+
 export default async function HomePage() {
-  const galleryItems = await getFeaturedGallery()
+  const [galleryItems, leadership] = await Promise.all([
+    getFeaturedGallery(),
+    getLeadershipOverview(),
+  ])
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
@@ -293,7 +340,7 @@ export default async function HomePage() {
                 6 NSS Units
               </h2>
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium mt-1">
-                Guided by NSS Program Coordinator Dr. Nagendra Singh and 6 Unit Program Officers.
+                Guided by NSS Program Coordinator {leadership.coordinatorName} and 6 Unit Program Officers.
               </p>
             </div>
             <Link
@@ -306,14 +353,7 @@ export default async function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {[
-              { unit: "Unit 1", po: "Dr. Gaurav Kumar", color: "from-blue-600 to-indigo-600" },
-              { unit: "Unit 2", po: "Dr. Bhaswati Banerjee", color: "from-indigo-600 to-purple-600" },
-              { unit: "Unit 3", po: "Dr. Rahul Kapoor", color: "from-purple-600 to-blue-600" },
-              { unit: "Unit 4", po: "Dr. Rakesh Kumar", color: "from-emerald-600 to-teal-600" },
-              { unit: "Unit 5", po: "Dr. Shrutee Kanwar", color: "from-teal-600 to-emerald-600" },
-              { unit: "Unit 6", po: "Dr. Samar Raqshin", color: "from-blue-600 to-cyan-600" },
-            ].map((item) => (
+            {leadership.unitCards.map((item) => (
               <div
                 key={item.unit}
                 className="relative bg-slate-50/70 dark:bg-muted/40 rounded-2xl p-5 border border-slate-200/80 dark:border-border/60 hover:border-primary/50 transition-all hover:-translate-y-0.5 group overflow-hidden"

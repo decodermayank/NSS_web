@@ -1,4 +1,4 @@
-import { PDFDocument, rgb } from "pdf-lib"
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib"
 import * as fs from "fs"
 import * as path from "path"
 import { toDataURL } from "qrcode"
@@ -16,7 +16,6 @@ interface IDCardData {
   // Institution Info
   institutionName: string
   schoolName?: string
-  departmentName: string
   enrollment?: string
   institutionalIdCard?: string
   formNo?: string
@@ -30,9 +29,14 @@ interface IDCardData {
   hostelAddress?: string
   homeAddress?: string
   
-  // Coordinator Info
+  // Coordinator & Program Officer Info
   coordinatorName?: string
+  coordinatorSign?: string
+  programOfficerName?: string
+  programOfficerSign?: string
+  unitNo?: string
   volunteerId?: string
+  dateOfIssue?: string
 }
 
 function loadLocalFile(relPath: string) {
@@ -65,7 +69,7 @@ async function generateQRCode(data: string): Promise<Buffer> {
     const qrCodeDataUrl = await toDataURL(data, {
       errorCorrectionLevel: 'M',
       type: 'image/png',
-      width: 200,
+      width: 600,
       margin: 1,
       color: {
         dark: '#000000',
@@ -82,143 +86,257 @@ async function generateQRCode(data: string): Promise<Buffer> {
 
 export async function generateVolunteerIDCard(data: IDCardData): Promise<Uint8Array> {
   const pdfDoc = await PDFDocument.create()
-  
-  // Standard ID card size: 85.6mm x 53.98mm = 324 x 204 points (at 72 DPI)
-  const cardWidth = 324
-  const cardHeight = 204
-  
+
+  // Classic crisp official ID card typography
+  const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica)
+  const fontMedium = await pdfDoc.embedFont(StandardFonts.Helvetica)
+  const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold)
+
+  // Standard CR80 ID card size: 85.6mm x 54mm (~3.375in x 2.125in) in PDF points (72 DPI)
+  const MM_TO_PT = 72 / 25.4
+  const cardWidth = 85.6 * MM_TO_PT // ~242.65 pt
+  const cardHeight = 54 * MM_TO_PT  // ~153.07 pt
+
+  // Cohesive color palette
+  const navy = rgb(0.06, 0.19, 0.44)
+  const crimson = rgb(0.82, 0.18, 0.22)
+  const cardBg = rgb(0.985, 0.988, 0.995)
+  const labelColor = rgb(0.35, 0.4, 0.48)
+  const valueColor = rgb(0.09, 0.11, 0.15)
+  const dividerColor = rgb(0.84, 0.87, 0.92)
+
+  const truncate = (text: string, maxLen: number) =>
+    text.length > maxLen ? text.substring(0, maxLen - 3) + "..." : text
+
+  const toTitleCase = (text: string) =>
+    text
+      .trim()
+      .toLowerCase()
+      .replace(/(^|[\s.(])([a-z])/g, (match) => match.toUpperCase())
+
+  const formatShortSchoolName = (school?: string): string => {
+    if (!school) return "-"
+    const normalized = school.trim()
+    const lower = normalized.toLowerCase()
+
+    if (lower.includes("soict") || lower.includes("information & communication")) {
+      return "School of ICT"
+    }
+    if (lower.includes("(soe)") || lower.includes("school of engineering")) {
+      return "School of Engineering"
+    }
+    if (lower.includes("(som)") || lower.includes("school of management")) {
+      return "School of Management"
+    }
+    if (lower.includes("sohss") || lower.includes("humanities")) {
+      return "School of Humanities"
+    }
+    if (lower.includes("(sol)") || lower.includes("school of law")) {
+      return "School of Law"
+    }
+    if (lower.includes("sobsc") || lower.includes("buddhist")) {
+      return "School of Buddhist Studies"
+    }
+    if (lower.includes("(sob)") || lower.includes("biotech")) {
+      return "School of Biotech"
+    }
+    if (lower.includes("sovssd") || lower.includes("vocational")) {
+      return "School of Vocational Studies"
+    }
+    if (lower.includes("soed") || lower.includes("school of education")) {
+      return "School of Education"
+    }
+
+    return normalized.replace(/\s*\([^)]*\)\s*$/, "").trim() || "-"
+  }
+
+  const normalizedUnit = data.unitNo
+    ? String(data.unitNo).replace(/^unit\s*/i, "").trim()
+    : ""
+
+  const unitProgramOfficers: Record<string, string> = {
+    "1": "Dr. Gaurav Kumar",
+    "2": "Dr. Bhaswati Banerjee",
+    "3": "Dr. Rahul Kapoor",
+    "4": "Dr. Rakesh Kumar (Y)",
+    "5": "Dr. Shrutee Kanwar",
+    "6": "Dr. Samar Raqshin",
+  }
+
+  const programOfficerDisplayName =
+    data.programOfficerName || (normalizedUnit ? unitProgramOfficers[normalizedUnit] : "") || ""
+
   // FRONT SIDE
   const frontPage = pdfDoc.addPage([cardWidth, cardHeight])
-  
+
   // Load logos
   let collegeLogo: any = null
   let nssLogo: any = null
   let myBharatLogo: any = null
-  
-  try { collegeLogo = await pdfDoc.embedPng(loadLocalFile("public/1.png")) } catch {}
+
+  try { collegeLogo = await pdfDoc.embedPng(loadLocalFile("public/gbu-logo-full.png")) } catch {
+    try { collegeLogo = await pdfDoc.embedPng(loadLocalFile("public/1.png")) } catch {}
+  }
   try { nssLogo = await pdfDoc.embedPng(loadLocalFile("public/nssLogo.png")) } catch {}
   try { myBharatLogo = await pdfDoc.embedPng(loadLocalFile("public/myBharatLogo.png")) } catch {}
-  
-  // Background with gradient effect
+
+  // Background
   frontPage.drawRectangle({
     x: 0,
     y: 0,
     width: cardWidth,
     height: cardHeight,
-    color: rgb(0.98, 0.98, 0.99),
+    color: cardBg,
   })
-  
-  // Top border with gradient effect
+
+  // Top header bar (white) + thin navy divider
+  const headerH = 24
   frontPage.drawRectangle({
     x: 0,
-    y: cardHeight - 35,
+    y: cardHeight - headerH,
     width: cardWidth,
-    height: 35,
-    color: rgb(0.08, 0.25, 0.55),
+    height: headerH,
+    color: rgb(1, 1, 1),
   })
-  
-  // Logo section at top
-  const logoSize = 28
-  const logoSpacing = 60
-  const logoStartX = 50
-  const logoY = cardHeight - 32
-  
+  frontPage.drawRectangle({
+    x: 0,
+    y: cardHeight - headerH - 0.8,
+    width: cardWidth,
+    height: 0.8,
+    color: navy,
+  })
+
+  // Logos balanced inside white header
+  const logoSize = 18
+  const logoY = cardHeight - headerH + (headerH - logoSize) / 2
+
   if (collegeLogo) {
-    frontPage.drawImage(collegeLogo, { 
-      x: logoStartX, 
-      y: logoY, 
-      width: logoSize, 
-      height: logoSize 
+    const collegeW = (collegeLogo.width / collegeLogo.height) * logoSize
+    frontPage.drawImage(collegeLogo, {
+      x: 10,
+      y: logoY,
+      width: collegeW,
+      height: logoSize,
     })
   }
-  
+
   if (nssLogo) {
-    frontPage.drawImage(nssLogo, { 
-      x: logoStartX + logoSize + logoSpacing, 
-      y: logoY, 
-      width: logoSize, 
-      height: logoSize 
+    frontPage.drawImage(nssLogo, {
+      x: 134,
+      y: logoY,
+      width: logoSize,
+      height: logoSize,
     })
   }
-  
+
   if (myBharatLogo) {
-    frontPage.drawImage(myBharatLogo, { 
-      x: logoStartX + (logoSize + logoSpacing) * 2, 
-      y: logoY, 
-      width: logoSize+10, 
-      height: logoSize 
+    frontPage.drawImage(myBharatLogo, {
+      x: cardWidth - (logoSize + 8) - 10,
+      y: logoY,
+      width: logoSize + 8,
+      height: logoSize,
     })
   }
-  
-  // Title text BELOW logos
-  frontPage.drawText("NSS VOLUNTEER", {
-    x: 100,
-    y: logoY - 16,
-    size: 11,
-    color: rgb(0, 0, 1),
+
+  // Centered title below header
+  const line1 = "NSS VOLUNTEER"
+  const line2 = "IDENTITY CARD"
+  const line1Size = 6.6
+  const line2Size = 5.5
+  const line1W = fontBold.widthOfTextAtSize(line1, line1Size)
+  const line2W = fontMedium.widthOfTextAtSize(line2, line2Size)
+
+  const badgeW = Math.max(line1W, line2W) + 14
+  const badgeH = 16
+  const badgeX = (cardWidth - badgeW) / 2
+  const badgeY = cardHeight - 43.5
+
+  frontPage.drawRectangle({
+    x: badgeX,
+    y: badgeY,
+    width: badgeW,
+    height: badgeH,
+    color: rgb(0.95, 0.97, 1),
+    borderWidth: 0.5,
+    borderColor: rgb(0.82, 0.86, 0.93),
   })
 
-  frontPage.drawText("E- IDENTITY CARD", {
-    x: 110,
-    y: logoY - 30,
-    size: 9,
-    color: rgb(0, 0, 0.95),
+  frontPage.drawText(line1, {
+    x: (cardWidth - line1W) / 2,
+    y: badgeY + 8.8,
+    size: line1Size,
+    font: fontBold,
+    color: navy,
   })
 
-  // Serial Number (Year + Form Number) - Below title, right aligned
+  frontPage.drawText(line2, {
+    x: (cardWidth - line2W) / 2,
+    y: badgeY + 2.2,
+    size: line2Size,
+    font: fontMedium,
+    color: labelColor,
+  })
+
+  // Serial Number on top-right corner as usual
   if (data.formNo) {
-    const currentYear = new Date().getFullYear()
-    const yearShort = currentYear.toString().slice(-2) // Last 2 digits of year (e.g., 2025 -> 25)
+    const yearShort = new Date().getFullYear().toString().slice(-2)
     const serialNumber = `${yearShort}${data.formNo}`
-    
-    // Serial number box with border
-    const serialBoxX = cardWidth - 80
-    const serialBoxY = logoY - 18
-    const serialBoxW = 70
-    const serialBoxH = 11
-    
+    const serialBoxW = 54
+    const serialBoxH = 10
+    const serialBoxX = cardWidth - serialBoxW - 8
+    const serialBoxY = cardHeight - 40
+
     frontPage.drawRectangle({
       x: serialBoxX,
       y: serialBoxY,
       width: serialBoxW,
       height: serialBoxH,
-      borderWidth: 1,
-      borderColor: rgb(0.08, 0.25, 0.55),
+      borderWidth: 0.6,
+      borderColor: navy,
       color: rgb(1, 1, 1),
     })
-    
+
     frontPage.drawText("S. No:", {
-      x: serialBoxX + 5,
-      y: serialBoxY + 2,
-      size: 9,
-      color: rgb(0.4, 0.4, 0.4),
+      x: serialBoxX + 3,
+      y: serialBoxY + 2.6,
+      size: 5.2,
+      font: fontBold,
+      color: labelColor,
     })
-    
+
     frontPage.drawText(serialNumber, {
-      x: serialBoxX + 30,
-      y: serialBoxY + 2,
-      size: 9,
-      color: rgb(0.08, 0.25, 0.55),
+      x: serialBoxX + 20,
+      y: serialBoxY + 2.6,
+      size: 5.6,
+      font: fontBold,
+      color: navy,
     })
   }
-  
-  // Photo area (right side, properly positioned)
-  const photoX = cardWidth - 80
-  const photoY = cardHeight - 140
-  const photoW = 65
-  const photoH = 70
-  
-  // Photo border with shadow effect
+
+  // Subtle divider under title
+  frontPage.drawLine({
+    start: { x: 9, y: cardHeight - 49 },
+    end: { x: cardWidth - 9, y: cardHeight - 49 },
+    thickness: 0.5,
+    color: dividerColor,
+  })
+
+  // Photo area (right side)
+  const photoW = 46
+  const photoH = 52
+  const photoX = cardWidth - photoW - 10
+  const photoY = cardHeight - 106
+
   frontPage.drawRectangle({
-    x: photoX - 3,
-    y: photoY - 3,
-    width: photoW + 6,
-    height: photoH + 6,
-    borderWidth: 2,
-    borderColor: rgb(0.08, 0.25, 0.55),
+    x: photoX - 1.5,
+    y: photoY - 1.5,
+    width: photoW + 3,
+    height: photoH + 3,
+    borderWidth: 1.2,
+    borderColor: navy,
     color: rgb(1, 1, 1),
   })
-  
+
   if (data.photo) {
     try {
       const buf = await imageToBuffer(data.photo)
@@ -240,184 +358,81 @@ export async function generateVolunteerIDCard(data: IDCardData): Promise<Uint8Ar
       console.error("Photo embedding error:", e)
     }
   }
-  
-  // Content area (left side, below header)
-  let currentY = cardHeight - 78
-   frontPage.drawText("Name:", {
-    x: 10,
-    y: currentY,
-    size: 10,
-    color: rgb(0.5, 0, 0.5),
-  })
-  // Name (main, large, bold effect)
-  const nameText = data.name.length > 30 ? data.name.substring(0, 27).toUpperCase() + "..." : data.name.toUpperCase()
-  frontPage.drawText(nameText, {
-    x: 60,
-    y: currentY,
-    size: 10,
-    color: rgb(0.08, 0.08, 0.08),
-  })
-  
-  // Institution Name
-  currentY -= 22
-  frontPage.drawText("Institution:", {
-    x: 10,
-    y: currentY,
-    size: 10,
-    color: rgb(0.5, 0, 0.5),
-  })
-  const instText = (data.institutionName || "").length > 35 
-    ? (data.institutionName || "").substring(0, 32) + "..." 
-    : (data.institutionName || "")
-  frontPage.drawText(instText, {
-    x: 60,
-    y: currentY ,
-    size: 10,
-    color: rgb(0.1, 0.1, 0.1),
-  })
-  
-  // School Name (if available)
-  if (data.schoolName) {
-    currentY -= 22
-    frontPage.drawText("School:", {
-      x: 10,
+
+  // Volunteer details (left column)
+  const labelX = 10
+  const valueX = 62
+  const rowStep = 12.5
+  let currentY = cardHeight - 60
+
+  const drawField = (
+    label: string,
+    value: string,
+    opts?: { bold?: boolean; color?: ReturnType<typeof rgb>; size?: number; maxLen?: number }
+  ) => {
+    const valSize = opts?.size ?? 6.2
+    const valFont = opts?.bold ? fontBold : fontMedium
+    const valColor = opts?.color ?? valueColor
+    const displayVal = truncate(value, opts?.maxLen ?? 28)
+
+    frontPage.drawText(`${label}:`, {
+      x: labelX,
       y: currentY,
-      size: 10,
-      color: rgb(0.5, 0, 0.5),
+      size: 5.7,
+      font: fontBold,
+      color: labelColor,
     })
-    const schoolText = data.schoolName.length > 35 
-      ? data.schoolName.substring(0, 32) + "..." 
-      : data.schoolName
-    frontPage.drawText(schoolText, {
-      x: 50,
+    frontPage.drawText(displayVal, {
+      x: valueX,
       y: currentY,
-      size: 10,
-      color: rgb(0.1, 0.1, 0.1),
+      size: valSize,
+      font: valFont,
+      color: valColor,
     })
+    currentY -= rowStep
   }
-  
-  // Department
-  currentY -= (data.schoolName ? 22 : 15)
-  frontPage.drawText("Department:", {
-    x: 10,
+
+  drawField("Name", toTitleCase(data.name), { bold: true, color: navy, size: 6.7, maxLen: 26 })
+  drawField("School", formatShortSchoolName(data.schoolName), { maxLen: 30 })
+  drawField("Roll No", data.institutionalIdCard || "-", { maxLen: 24 })
+  drawField("Project", data.projectName || "-", { maxLen: 28 })
+  drawField("Mobile No", data.mobileNo || "-", { maxLen: 20 })
+
+  const unitText = normalizedUnit ? `Unit ${normalizedUnit}` : "-"
+  frontPage.drawText("Unit:", {
+    x: labelX,
     y: currentY,
-    size: 10,
-    color: rgb(0.5, 0, 0.5),
+    size: 5.7,
+    font: fontBold,
+    color: labelColor,
   })
-  const deptText = data.departmentName.length > 35 
-    ? data.departmentName.substring(0, 32) + "..." 
-    : data.departmentName
-  frontPage.drawText(deptText, {
-    x: 68,
+  frontPage.drawText(unitText, {
+    x: valueX,
     y: currentY,
-    size: 10,
-    color: rgb(0.1, 0.1, 0.1),
+    size: 6.2,
+    font: fontBold,
+    color: navy,
   })
-  
-  // Roll Number / Enrollment
-  if (data.institutionalIdCard) {
-    currentY -= 22
-    frontPage.drawText("Roll No:", {
-      x: 10,
-      y: currentY,
-      size: 10,
-      color: rgb(0.5, 0, 0.5),
-    })
-    frontPage.drawText(data.institutionalIdCard, {
-      x: 60,
-      y: currentY,
-      size: 10,
-      color: rgb(0.1, 0.1, 0.1),
-    })
-  }
-  
-  // Project Name
-  if (data.projectName) {
-    currentY -= 22
-    frontPage.drawText("Project:", {
-      x: 10,
-      y: currentY,
-      size: 10,
-      color: rgb(0.5, 0, 0.5),
-    })
-    const projText = data.projectName.length > 35 
-      ? data.projectName.substring(0, 32) + "..." 
-      : data.projectName
-    frontPage.drawText(projText, {
-      x: 60,
-      y: currentY,
-      size: 10,
-      color: rgb(0.1, 0.1, 0.1),
-    })
-  }
-  
-  // Role
-  currentY -= 24
-  frontPage.drawText("Role:", {
-    x: 10,
+
+  frontPage.drawText("Blood Group:", {
+    x: 102,
     y: currentY,
-    size: 10,
-    color: rgb(0.5, 0, 0.5),
+    size: 5.7,
+    font: fontBold,
+    color: labelColor,
   })
-  frontPage.drawText(data.role || "Volunteer", {
-    x: 60,
+  frontPage.drawText(data.bloodGroup ? data.bloodGroup.toUpperCase() : "-", {
+    x: 145,
     y: currentY,
-    size: 10,
-    color: rgb(0.08, 0.25, 0.55),
+    size: 6.2,
+    font: fontMedium,
+    color: valueColor,
   })
-  
-  // // Bottom section - Blood Group and Address
-  const bottomSectionY = 35
-  
-  // // Blood Group (left bottom)
-  // if (data.bloodGroup) {
-  //   frontPage.drawRectangle({
-  //     x: 12,
-  //     y: bottomSectionY - 18,
-  //     width: 85,
-  //     height: 18,
-  //     borderWidth: 1,
-  //     borderColor: rgb(0.8, 0.2, 0.2),
-  //     color: rgb(1, 0.95, 0.95),
-  //   })
-  //   frontPage.drawText(`Blood Group: ${data.bloodGroup.toUpperCase()}`, {
-  //     x: 18,
-  //     y: bottomSectionY - 11,
-  //     size: 8,
-  //     color: rgb(0.8, 0.2, 0.2),
-  //   })
-  // }
-  
-  // // Address (left bottom, below blood group if exists)
-  // const addressText = data.addressType === "hostler" 
-  //   ? (data.hostelAddress || "")
-  //   : data.addressType === "dayscholar"
-  //   ? (data.homeAddress || "")
-  //   : ""
-  
-  // if (addressText) {
-  //   const addrStartY = data.bloodGroup ? bottomSectionY - 35 : bottomSectionY - 18
-  //   const maxAddrLen = 42
-  //   const addrLines = addressText.length > maxAddrLen 
-  //     ? [
-  //         addressText.substring(0, maxAddrLen),
-  //         addressText.substring(maxAddrLen, maxAddrLen * 2)
-  //       ].filter(l => l.length > 0)
-  //     : [addressText]
-    
-  //   addrLines.forEach((line, idx) => {
-  //     if (line) {
-  //       frontPage.drawText(line, {
-  //         x: 12,
-  //         y: addrStartY - (idx * 12),
-  //         size: 6.5,
-  //         color: rgb(0.3, 0.3, 0.3),
-  //       })
-  //     }
-  //   })
-  // }
-  
-  // Signature (bottom right)
+  currentY -= rowStep
+
+  drawField("Program Officer", toTitleCase(programOfficerDisplayName || "-"), { bold: true, color: navy, maxLen: 26 })
+
+  // Volunteer Signature (bottom right)
   if (data.signature) {
     try {
       const buf = await imageToBuffer(data.signature)
@@ -428,219 +443,313 @@ export async function generateVolunteerIDCard(data: IDCardData): Promise<Uint8Ar
         } catch {
           sigImg = await pdfDoc.embedJpg(buf)
         }
-        const sigW = 60
-        const sigH = 18
-        const sigX = cardWidth - sigW - 20
-        const sigY = bottomSectionY - 8
-        
+        const sigW = 46
+        const sigH = 14
+        const sigX = cardWidth - sigW - 10
+        const sigY = 17
+
         frontPage.drawRectangle({
-          x: sigX - 1,
-          y: sigY - 1,
-          width: sigW + 2,
-          height: sigH + 2,
-          borderWidth: 1,
-          borderColor: rgb(0.7, 0.7, 0.7),
-        })
-        
-        frontPage.drawImage(sigImg, {
           x: sigX,
           y: sigY,
           width: sigW,
           height: sigH,
+          borderWidth: 0.5,
+          borderColor: dividerColor,
+          color: rgb(1, 1, 1),
         })
-        
-        frontPage.drawText("Signature", {
-          x: sigX+10,
-          y: sigY - 12,
-          size: 8,
-          color: rgb(0.4, 0.4, 0.4),
+
+        frontPage.drawImage(sigImg, {
+          x: sigX + 1,
+          y: sigY + 1,
+          width: sigW - 2,
+          height: sigH - 2,
+        })
+
+        const sigLabel = "Volunteer Signature"
+        const sigLabelW = fontMedium.widthOfTextAtSize(sigLabel, 4.8)
+        frontPage.drawText(sigLabel, {
+          x: sigX + (sigW - sigLabelW) / 2,
+          y: 9.5,
+          size: 4.8,
+          font: fontMedium,
+          color: labelColor,
         })
       }
     } catch (e) {
       console.error("Signature embedding error:", e)
     }
   }
-  
-  // Border around entire card
+
+  // Border around entire front card
   frontPage.drawRectangle({
     x: 0,
     y: 0,
     width: cardWidth,
     height: cardHeight,
-    borderWidth: 2,
-    borderColor: rgb(0.08, 0.25, 0.55),
+    borderWidth: 1.5,
+    borderColor: navy,
   })
-  
+
   // BACK SIDE
   const backPage = pdfDoc.addPage([cardWidth, cardHeight])
-  
+
   // Background
   backPage.drawRectangle({
     x: 0,
     y: 0,
     width: cardWidth,
     height: cardHeight,
-    color: rgb(0.98, 0.98, 0.99),
+    color: cardBg,
   })
-  
-  // Header with gradient
+
+  // Back Header (white) + thin navy divider
+  const backHeaderH = 22
   backPage.drawRectangle({
     x: 0,
-    y: cardHeight - 40,
+    y: cardHeight - backHeaderH,
     width: cardWidth,
-    height: 40,
-    color: rgb(0.08, 0.25, 0.55),
-  })
-  
-  backPage.drawText("GUIDELINES & INFORMATION", {
-    x: 80,
-    y: cardHeight - 25,
-    size: 10,
+    height: backHeaderH,
     color: rgb(1, 1, 1),
   })
-  
-  // Content area below header
-  const contentStartY = cardHeight - 55
-  
+  backPage.drawRectangle({
+    x: 0,
+    y: cardHeight - backHeaderH - 0.8,
+    width: cardWidth,
+    height: 0.8,
+    color: navy,
+  })
+
+  const backTitle = "GUIDELINES & INFORMATION"
+  const backTitleW = fontBold.widthOfTextAtSize(backTitle, 7.2)
+  backPage.drawText(backTitle, {
+    x: (cardWidth - backTitleW) / 2,
+    y: cardHeight - 14,
+    size: 7.2,
+    font: fontBold,
+    color: navy,
+  })
+
   // Guidelines text (left side)
   const guidelines = [
     "1. This ID card is the property of the institution.",
-    "2. Must be carried during NSS activities.",
-    "3. Not transferable to any person.",
-    "4. Report loss/damage immediately.",
-    "5. Valid for current academic year only.",
+    "2. Must be carried during all NSS activities.",
+    "3. Non-transferable to any other person.",
+    "4. Report loss or damage immediately.",
+    "5. Valid for the current academic year only.",
   ]
-  
-  let guideY = contentStartY - 10
+
+  let guideY = cardHeight - 36
   guidelines.forEach((guideline) => {
     backPage.drawText(guideline, {
-      x: 12,
+      x: 10,
       y: guideY,
-      size: 7,
-      color: rgb(0.1, 0.1, 0.1),
+      size: 5.5,
+      font: fontRegular,
+      color: valueColor,
     })
-    guideY -= 16
+    guideY -= 10.5
   })
-  
-  // QR Code section (right side, aligned with guidelines)
-  const qrSize = 70
-  const qrX = cardWidth - qrSize - 12
-  const qrY = contentStartY
-  
+
+  if (data.dateOfIssue) {
+    backPage.drawText("Date of Issue:", {
+      x: 10,
+      y: 50,
+      size: 5.8,
+      font: fontBold,
+      color: navy,
+    })
+    backPage.drawText(data.dateOfIssue, {
+      x: 53,
+      y: 50,
+      size: 5.8,
+      font: fontBold,
+      color: valueColor,
+    })
+  }
+
+  // QR Code section (right side)
+  const qrSize = 50
+  const qrX = cardWidth - qrSize - 10
+  const qrTopY = cardHeight - 30
+
   try {
-    // Generate QR code with volunteer information as URL
     const volunteerData = {
       name: data.name,
       email: data.email || "",
       mobile: data.mobileNo || "",
       institution: data.institutionName,
-      department: data.departmentName,
       rollNo: data.institutionalIdCard || "",
       project: data.projectName || "",
       role: data.role || "Volunteer",
       id: data.volunteerId || "",
     }
-    
-    // Create URL with encoded JSON data
+
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"
     const encodedData = encodeURIComponent(JSON.stringify(volunteerData))
     const qrUrl = `${baseUrl}/qr/${encodedData}`
-    
+
     const qrBuffer = await generateQRCode(qrUrl)
     const qrImage = await pdfDoc.embedPng(qrBuffer)
-    
-    // QR code border
+
     backPage.drawRectangle({
-      x: qrX - 2,
-      y: qrY - qrSize ,
-      width: qrSize + 2,
-      height: qrSize + 2,
-      borderWidth: 2,
-      borderColor: rgb(0.08, 0.25, 0.55),
+      x: qrX - 1.5,
+      y: qrTopY - qrSize - 1.5,
+      width: qrSize + 3,
+      height: qrSize + 3,
+      borderWidth: 1.2,
+      borderColor: navy,
       color: rgb(1, 1, 1),
     })
-    
+
     backPage.drawImage(qrImage, {
       x: qrX,
-      y: qrY - qrSize+2,
-      width: qrSize-2,
-      height: qrSize-2,
+      y: qrTopY - qrSize,
+      width: qrSize,
+      height: qrSize,
     })
-    
-    // backPage.drawText("Scan for Details", {
-    //   x: qrX + 8,
-    //   y: qrY - qrSize - 12,
-    //   size: 6.5,
-    //   color: rgb(0.4, 0.4, 0.4),
-    // })
+
+    const scanText = "Scan to Verify"
+    const scanW = fontMedium.widthOfTextAtSize(scanText, 5)
+    backPage.drawText(scanText, {
+      x: qrX + (qrSize - scanW) / 2,
+      y: qrTopY - qrSize - 8.5,
+      size: 5,
+      font: fontMedium,
+      color: labelColor,
+    })
   } catch (error) {
     console.error("QR Code generation error:", error)
   }
-  
-  // Coordinator section (bottom)
+
+  // Coordinator & Unit Program Officer section (compact bottom bar)
   backPage.drawLine({
-    start: { x: 12, y: 65 },
-    end: { x: cardWidth - 12, y: 65 },
-    thickness: 1.5,
-    color: rgb(0.08, 0.25, 0.55),
+    start: { x: 10, y: 38 },
+    end: { x: cardWidth - 10, y: 38 },
+    thickness: 0.7,
+    color: navy,
   })
-  
-  backPage.drawText("Project Coordinator", {
-    x: 20,
-    y: 35,
-    size: 8,
-    color: rgb(0.5, 0, 0.5),
+
+  backPage.drawLine({
+    start: { x: cardWidth / 2, y: 6 },
+    end: { x: cardWidth / 2, y: 34 },
+    thickness: 0.5,
+    color: dividerColor,
   })
-  
-  if (data.coordinatorName) {
-    backPage.drawText(data.coordinatorName.toUpperCase(), {
-      x: 25,
-      y: 20,
-      size: 10,
-      color: rgb(0.08, 0.08, 0.08),
+
+  const coordinatorDisplayName = data.coordinatorName || "Dr. Nagendra Singh"
+
+  const embedSignature = async (paths: string[], explicitSrc?: string) => {
+    if (explicitSrc) {
+      const buf = await imageToBuffer(explicitSrc)
+      if (buf) {
+        try {
+          return await pdfDoc.embedPng(buf)
+        } catch {
+          try {
+            return await pdfDoc.embedJpg(buf)
+          } catch {}
+        }
+      }
+    }
+    for (const relPath of paths) {
+      try {
+        const fullPath = path.join(process.cwd(), relPath)
+        if (!fs.existsSync(fullPath)) continue
+        const buf = fs.readFileSync(fullPath)
+        if (relPath.toLowerCase().endsWith(".png")) {
+          return await pdfDoc.embedPng(buf)
+        }
+        return await pdfDoc.embedJpg(buf)
+      } catch {}
+    }
+    return null
+  }
+
+  const drawFittedSignature = (img: any, x: number, y: number, maxW: number, maxH: number) => {
+    const scale = Math.min(maxW / img.width, maxH / img.height)
+    const w = img.width * scale
+    const h = img.height * scale
+    backPage.drawImage(img, {
+      x,
+      y: y + (maxH - h) / 2,
+      width: w,
+      height: h,
     })
   }
-  
-  // Coordinator signature
-  let coordSign: any = null
-  try {
-    coordSign = await pdfDoc.embedPng(loadLocalFile("public/coordinatorSign.png"))
-  } catch {}
-  
+
+  // Left: Program Officer (signature above label & name, without unit number)
+  const leftX = 14
+  const poSignPaths = normalizedUnit
+    ? [
+        `public/signatures/unit-${normalizedUnit}.png`,
+        `public/signatures/unit-${normalizedUnit}.jpg`,
+        `public/signatures/unit-${normalizedUnit}.jpeg`,
+        `public/signatures/unit${normalizedUnit}.png`,
+        `public/signatures/unit${normalizedUnit}.jpg`,
+      ]
+    : []
+
+  const poSign = await embedSignature(poSignPaths, data.programOfficerSign)
+
+  if (poSign) {
+    drawFittedSignature(poSign, leftX, 21, 36, 13)
+  }
+
+  if (programOfficerDisplayName) {
+    backPage.drawText(toTitleCase(programOfficerDisplayName), {
+      x: leftX,
+      y: 14,
+      size: 5.6,
+      font: fontBold,
+      color: valueColor,
+    })
+  }
+
+  backPage.drawText("Program Officer", {
+    x: leftX,
+    y: 7,
+    size: 5.2,
+    font: fontBold,
+    color: navy,
+  })
+
+  // Right: Program Coordinator (signature -> name -> post)
+  const rightX = cardWidth / 2 + 12
+  const coordSign = await embedSignature(
+    ["public/coordinatorSign.png", "public/coordinatorSign.jpg", "public/coordinatorSign.jpeg"],
+    data.coordinatorSign
+  )
+
   if (coordSign) {
-    backPage.drawImage(coordSign, {
-      x: cardWidth - 75,
-      y: 28,
-      width: 65,
-      height: 28,
-    })
+    drawFittedSignature(coordSign, rightX, 21, 36, 13)
   }
-  
-  backPage.drawText("Signature", {
-    x: cardWidth - 65,
-    y: 20,
-    size: 8,
-    color: rgb(0.4, 0.4, 0.4),
+
+  backPage.drawText(toTitleCase(coordinatorDisplayName), {
+    x: rightX,
+    y: 14,
+    size: 5.6,
+    font: fontBold,
+    color: valueColor,
   })
-  
-  // Watermark (subtle)
-  backPage.drawText("NSS", {
-    x: cardWidth / 2 - 18,
-    y: cardHeight / 2 - 8,
-    size: 42,
-    color: rgb(0.96, 0.96, 0.96),
+
+  backPage.drawText("Program Coordinator", {
+    x: rightX,
+    y: 7,
+    size: 5.2,
+    font: fontBold,
+    color: navy,
   })
-  
-  // Border around entire card
+
+  // Border around entire back card
   backPage.drawRectangle({
     x: 0,
     y: 0,
     width: cardWidth,
     height: cardHeight,
-    borderWidth: 2,
-    borderColor: rgb(0.08, 0.25, 0.55),
+    borderWidth: 1.5,
+    borderColor: navy,
   })
-  
+
   const pdfBytes = await pdfDoc.save()
   return pdfBytes
 }

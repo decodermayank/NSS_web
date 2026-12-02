@@ -1,6 +1,8 @@
 import { PDFDocument, rgb } from "pdf-lib"
 import fs from "fs"
 import path from "path"
+import dbConnect from "@/lib/mongodb"
+import Leadership from "@/models/Leadership"
 
 interface SpecialCampDetails {
   villageName?: string
@@ -23,8 +25,6 @@ interface FormData {
   dateOfBirth?: string
   mobileNo?: string
   emailId?: string
-  departmentName?: string
-  courseName?: string
   classSemester?: string
   bloodGroup?: string
   gender?: string
@@ -37,6 +37,9 @@ interface FormData {
   highSchoolCertificate?: any
 
   nssEnrollmentYear?: string
+  currentNssYear?: string
+  joinedAcademicYear?: string
+  currentAcademicSession?: string
   attendedSpecialCamp?: boolean
   specialCampDetails?: SpecialCampDetails
   myBharatPortalRegistered?: boolean
@@ -47,6 +50,7 @@ interface FormData {
   addressType?: "hostler" | "dayscholar" | string
   hostelAddress?: string
   homeAddress?: string
+  coordinatorSign?: string
 }
 
 const localFileCache = new Map<string, Buffer>()
@@ -69,6 +73,7 @@ function formatEnrollment(enrollment?: string) {
   if (!enrollment) return ""
   if (enrollment === "first-year") return "First Year"
   if (enrollment === "second-year") return "Second Year"
+  if (enrollment === "completed") return "Completed (2 Years)"
   return enrollment
 }
 
@@ -124,6 +129,39 @@ function drawField(page: any, label: string, value?: string, x = 55, y = 0, labe
 export async function generateNSSApplicationPDF(formData: FormData) {
   const pdfDoc = await PDFDocument.create()
 
+  // Resolve latest Program Officer & Coordinator from Admin Who's Who (Leadership)
+  let resolvedOfficerName = formData.programOfficerName
+  let resolvedCoordinatorSign = formData.coordinatorSign
+  try {
+    await dbConnect()
+    const rawUnit = formData.unitNo ? String(formData.unitNo).replace(/^unit\s*/i, "").trim() : ""
+    const unitLabel = rawUnit ? `Unit ${rawUnit}` : ""
+
+    const [coordinatorDoc, officerDoc] = await Promise.all([
+      Leadership.findOne({ category: "coordinator", isActive: true })
+        .sort({ order: 1, createdAt: 1 })
+        .lean() as Promise<any>,
+      rawUnit
+        ? (Leadership.findOne({
+            category: "officer",
+            unitNo: { $in: [unitLabel, rawUnit] },
+            isActive: true,
+          })
+            .sort({ order: 1, createdAt: 1 })
+            .lean() as Promise<any>)
+        : Promise.resolve(null),
+    ])
+
+    if (officerDoc?.name) {
+      resolvedOfficerName = officerDoc.name
+    }
+    if (!resolvedCoordinatorSign && coordinatorDoc?.signature) {
+      resolvedCoordinatorSign = coordinatorDoc.signature
+    }
+  } catch {
+    // Fallback to formData & local files
+  }
+
   // Pre-load signature buffer once so we don't fetch or convert twice
   const signatureBuffer = formData.signature ? await imageToBuffer(formData.signature) : null
 
@@ -147,7 +185,7 @@ export async function generateNSSApplicationPDF(formData: FormData) {
   page1.drawText("Gautam Buddha University", { x: 160, y: 740, size: 24, color: rgb(0.08, 0.08, 0.2) })
   page1.drawText("National Service Scheme (NSS)", { x: 170, y: 717, size: 18, color: rgb(0.08, 0.08, 0.2) })
   page1.drawText("VOLUNTEER REGISTRATION FORM", { x: 185, y: 696, size: 12, color: rgb(0, 0, 0) })
-  page1.drawText(`Academic Year: 2025-26 | Form No: ${formData.formNo || "N/A"}`, { x: 55, y: 680, size: 10, color: rgb(0.35, 0.35, 0.35) })
+  page1.drawText(`Academic Year: ${formData.currentAcademicSession || "2025-26"} | Form No: ${formData.formNo || "N/A"}`, { x: 55, y: 680, size: 10, color: rgb(0.35, 0.35, 0.35) })
 
   // Institution details
   y = 650
@@ -155,9 +193,13 @@ export async function generateNSSApplicationPDF(formData: FormData) {
   y -= 32
   y = drawField(page1, "Institution Name", formData.institutionName, 55, y, 130, 360)
   y = drawField(page1, "School Name", formData.schoolName, 55, y, 130, 360)
-  y = drawField(page1, "Programme Coordinator", formData.programOfficerName, 55, y, 130, 360)
+  y = drawField(page1, "Program Officer", resolvedOfficerName, 55, y, 130, 360)
   y = drawField(page1, "Unit Number", formData.unitNo, 55, y, 130, 360)
-  y = drawField(page1, "Enrollment", formatEnrollment(formData.enrollment), 55, y, 130, 360)
+  const effectiveYear = formData.currentNssYear || formData.enrollment
+  const enrollmentLabel = formData.currentAcademicSession
+    ? `${formatEnrollment(effectiveYear)} (${formData.currentAcademicSession})`
+    : formatEnrollment(effectiveYear)
+  y = drawField(page1, "Current NSS Year", enrollmentLabel, 55, y, 130, 360)
 
   // Personal details - reserve right column area for photo & signature so left column won't overlap
   y -= 10
@@ -211,17 +253,15 @@ export async function generateNSSApplicationPDF(formData: FormData) {
   y = drawField(page1, "Date of Birth", formatDate(formData.dateOfBirth), 55, y, 90, 300)
   y = drawField(page1, "Mobile Number", formData.mobileNo, 55, y, 90, 300)
   y = drawField(page1, "Email ID", formData.emailId, 55, y, 90, 300)
-  y = drawField(page1, "Department", formData.departmentName, 55, y, 90, 300)
-  y = drawField(page1, "Course Name", formData.courseName, 55, y, 90, 300)
   y = drawField(page1, "Class/Semester", formData.classSemester, 55, y, 90, 300)
   y = drawField(page1, "Blood Group", formData.bloodGroup, 55, y, 90, 300)
   y = drawField(page1, "Gender", formatGender(formData.gender), 55, y, 90, 300)
   y = drawField(page1, "Category", formData.category?.toUpperCase(), 55, y, 90, 300)
   y = drawField(page1, "Institution I-Card No.", formData.institutionalIdCard, 55, y, 90, 300)
-  if (formData.aadharNumber) {
-    const formattedAadhar = String(formData.aadharNumber).replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim()
-    y = drawField(page1, "Aadhaar Number", formattedAadhar, 55, y, 90, 300)
-  }
+  const formattedAadhar = formData.aadharNumber
+    ? String(formData.aadharNumber).replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim()
+    : ""
+  y = drawField(page1, "Aadhaar Number", formattedAadhar, 55, y, 90, 300)
 
   // Ensure left column does not collide with photo/signature area.
   // If left column has reached into the reserved right-column vertical space, move Y below signature area.
@@ -260,7 +300,30 @@ export async function generateNSSApplicationPDF(formData: FormData) {
   y2 -= 10
   drawHeaderLine(page2, "NSS Enrollment Details", y2)
   y2 -= 28
-  y2 = drawField(page2, "NSS Enrollment Year", formatEnrollment(formData.nssEnrollmentYear), 55, y2, 140, 360)
+  y2 = drawField(
+    page2,
+    "NSS Enrollment Year",
+    formData.joinedAcademicYear
+      ? `${formatEnrollment(formData.nssEnrollmentYear)} (Joined ${formData.joinedAcademicYear})`
+      : formatEnrollment(formData.nssEnrollmentYear),
+    55,
+    y2,
+    140,
+    360
+  )
+  if (formData.currentNssYear) {
+    y2 = drawField(
+      page2,
+      "Current NSS Year",
+      formData.currentAcademicSession
+        ? `${formatEnrollment(formData.currentNssYear)} (${formData.currentAcademicSession})`
+        : formatEnrollment(formData.currentNssYear),
+      55,
+      y2,
+      140,
+      360
+    )
+  }
   y2 = drawField(page2, "Attended 7-Day Camp", formData.attendedSpecialCamp ? "Yes" : "No", 55, y2, 140, 360)
 
   if (formData.attendedSpecialCamp && formData.specialCampDetails) {
@@ -331,9 +394,11 @@ export async function generateNSSApplicationPDF(formData: FormData) {
   const coordX = 380, coordY = volY, coordW = 140, coordH = 40
   page2.drawRectangle({ x: coordX, y: coordY, width: coordW, height: coordH, borderWidth: 1, borderColor: rgb(0.6, 0.6, 0.6) })
   
-  // Try to load and embed coordinator signature (cached)
+  // Try to load and embed coordinator signature (Admin DB -> local file fallback)
   try {
-    const coordBuf = loadLocalFile("public/coordinatorSign.png")
+    const coordBuf =
+      (resolvedCoordinatorSign ? await imageToBuffer(resolvedCoordinatorSign) : null) ||
+      loadLocalFile("public/coordinatorSign.png")
     if (coordBuf) {
       try {
         const coordImg = await pdfDoc.embedPng(coordBuf)

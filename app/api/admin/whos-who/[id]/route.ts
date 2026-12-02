@@ -34,6 +34,7 @@ export async function PATCH(request: NextRequest, context: any) {
       "email",
       "phone",
       "photo",
+      "signature",
       "bio",
       "order",
       "isActive",
