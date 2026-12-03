@@ -268,7 +268,7 @@ export default function MeetingAttendancePage() {
 
         {/* Filters */}
         <div className="flex gap-3 sm:gap-4 p-3.5 sm:p-4 bg-card rounded-xl border border-border items-center flex-wrap shadow-xs">
-                    <div className="flex-1 min-w-[300px]">
+                    <div className="flex-1 min-w-0 sm:min-w-[300px]">
                         <label className="text-xs font-semibold uppercase text-gray-500 mb-1 block">Search Volunteer</label>
                         <div className="relative">
                             <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
@@ -295,7 +295,7 @@ export default function MeetingAttendancePage() {
                 </div>
 
             {/* Actions */}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
                 <button 
                     onClick={() => handleUpdateStatus("attended")}
                     disabled={selectedIds.length === 0 || updating}
@@ -312,7 +312,7 @@ export default function MeetingAttendancePage() {
                 </button>
             </div>
 
-            <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs">
+            <div className="bg-card border border-border rounded-xl overflow-x-auto shadow-xs">
                 <table className="w-full">
                     <thead className="bg-gray-50 border-b">
                         <tr>

@@ -420,7 +420,7 @@ export default function AdminWhosWhoPage() {
               </div>
 
               {/* Card Footer Actions */}
-              <div className="px-5 py-3 bg-slate-50 dark:bg-muted/30 border-t border-slate-100 dark:border-border/50 flex items-center justify-between">
+              <div className="px-5 py-3 bg-slate-50 dark:bg-muted/30 border-t border-slate-100 dark:border-border/50 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-[11px] text-slate-500 font-mono">
                     #{member.order}
@@ -498,7 +498,7 @@ export default function AdminWhosWhoPage() {
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Faculty / Officer Photo
                 </label>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <div className="w-20 h-20 rounded-full border-2 border-slate-200 dark:border-border overflow-hidden bg-slate-100 dark:bg-muted flex items-center justify-center shrink-0">
                     {formData.photo ? (
                       <img
@@ -554,7 +554,7 @@ export default function AdminWhosWhoPage() {
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   Official Signature (Used on Volunteer ID Cards)
                 </label>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <div className="w-28 h-14 rounded-xl border-2 border-slate-200 dark:border-border overflow-hidden bg-white flex items-center justify-center shrink-0 p-1">
                     {formData.signature ? (
                       <img

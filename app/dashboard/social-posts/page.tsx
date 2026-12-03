@@ -254,7 +254,7 @@ export default function SocialPostsPage() {
                   {/* Progress */}
                   {likedPlatforms.length > 0 && (
                     <div className="mt-3 pt-3 border-t border-border">
-                      <div className="flex items-center justify-between text-xs mb-2">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs mb-2">
                         <span className="text-muted-foreground">Progress</span>
                         <span className="font-semibold text-foreground">
                           {likedPlatforms.length}/{availableMainPlatforms.length} platforms • {likedPlatforms.length * 2} points earned

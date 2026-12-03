@@ -159,7 +159,7 @@ const Footer = () => {
             <br />
             <strong>Email:</strong>{" "}
             <a
-              href="mailto:info@gbu.ac.in"
+              href="mailto:nss@gbu.ac.in"
               className="hover:text-orange-500"
             >
               nss@gbu.ac.in

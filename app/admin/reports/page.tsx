@@ -432,7 +432,7 @@ export default function AdminReportsPage() {
 
               <div className="p-6 space-y-6">
                 {/* Report Info */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-muted-foreground">User</label>
                     <p className="text-foreground font-medium">{selectedReport.userId?.name || "Unknown"}</p>
@@ -488,7 +488,7 @@ export default function AdminReportsPage() {
                 <div className="border-t border-border pt-6 space-y-4">
                   <h3 className="font-semibold text-foreground">Admin Actions</h3>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-foreground mb-2">Status</label>
                       <select
@@ -575,7 +575,7 @@ export default function AdminReportsPage() {
                             reply.isAdmin ? "bg-blue-50 border border-blue-200" : "bg-gray-50 border border-gray-200"
                           }`}
                         >
-                          <div className="flex items-center justify-between mb-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                             <span className="font-medium text-foreground">
                               {reply.userId?.name || "User"}
                               {reply.isAdmin && (

@@ -589,8 +589,8 @@ export default function AttendanceReviewPage() {
       {selectedRecord && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4">
           <div className="bg-card rounded-2xl border border-border shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto smooth-modal">
-            <div className="flex items-start justify-between p-5 sm:p-6 border-b border-border">
-              <div>
+            <div className="flex flex-wrap items-start justify-between gap-2 p-5 sm:p-6 border-b border-border">
+              <div className="min-w-0">
                 <p className="text-xs font-semibold text-muted-foreground mb-1 uppercase tracking-wider">Attendance Review</p>
                 <h2 className="text-xl sm:text-2xl font-bold text-foreground">{selectedRecord.eventId?.title || "Event"}</h2>
                 <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">

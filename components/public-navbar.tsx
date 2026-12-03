@@ -28,23 +28,23 @@ export default function PublicNavbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">
           {/* Logos & University Title */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-3 shrink-0 group">
+          <Link href="/" className="flex items-center gap-1.5 sm:gap-3 shrink-0 min-w-0 group">
             <img
               src="/1.png"
               alt="GBU Logo"
-              className="w-9 h-9 sm:w-11 sm:h-11 object-contain rounded-full shadow-xs bg-white p-0.5 border border-slate-200/80 shrink-0"
+              className="w-8 h-8 sm:w-11 sm:h-11 object-contain rounded-full shadow-xs bg-white p-0.5 border border-slate-200/80 shrink-0"
             />
             <img
               src="/nssLogo.png"
               alt="NSS Logo"
-              className="w-9 h-9 sm:w-11 sm:h-11 object-contain rounded-full shadow-xs bg-white p-0.5 border border-slate-200/80 shrink-0"
+              className="w-8 h-8 sm:w-11 sm:h-11 object-contain rounded-full shadow-xs bg-white p-0.5 border border-slate-200/80 shrink-0"
             />
             <img
               src="/myBharatLogo.png"
               alt="My Bharat Logo"
               className="h-8 sm:h-10 w-auto object-contain hidden sm:block shrink-0"
             />
-            <div className="hidden md:block pl-2.5 border-l border-slate-200 dark:border-border">
+            <div className="hidden lg:block pl-2.5 border-l border-slate-200 dark:border-border">
               <span className="font-bold text-sm block leading-tight text-slate-900 dark:text-white">
                 National Service Scheme
               </span>
@@ -62,7 +62,7 @@ export default function PublicNavbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition-colors ${
+                  className={`text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
                     active
                       ? "text-primary bg-primary/10"
                       : "text-slate-700 dark:text-slate-200 hover:text-primary hover:bg-slate-100 dark:hover:bg-muted"
@@ -74,7 +74,7 @@ export default function PublicNavbar() {
             })}
             <Link
               href="/login"
-              className="text-xs sm:text-sm font-bold px-4 py-2 bg-primary text-primary-foreground rounded-lg shadow-sm hover:bg-primary/90 transition-all active:scale-95 ml-2"
+              className="text-xs sm:text-sm font-bold px-4 py-2 bg-primary text-primary-foreground rounded-lg shadow-sm hover:bg-primary/90 transition-all active:scale-95 ml-2 whitespace-nowrap"
             >
               Login
             </Link>

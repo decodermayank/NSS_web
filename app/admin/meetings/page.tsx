@@ -879,7 +879,7 @@ export default function MeetingsPage() {
         {/* Cancel Modal */}
         {showCancelModal && selectedMeeting && (
           <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
-            <div className="bg-card rounded-2xl border border-border max-w-md w-full p-5 sm:p-6 shadow-2xl smooth-modal">
+            <div className="bg-card rounded-2xl border border-border max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl smooth-modal">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-foreground">Cancel Meeting</h2>
                 <button

@@ -369,7 +369,7 @@ export default function EventsPage() {
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-2 mt-5 pt-4 border-t border-border">
+        <div className="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-border">
           <button
             onClick={() => setActiveTab("available")}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${

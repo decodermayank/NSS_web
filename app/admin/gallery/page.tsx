@@ -845,7 +845,7 @@ export default function AdminGalleryPage() {
 
         {/* Pagination */}
         {totalItems > 24 && (
-          <div className="flex items-center justify-between pt-4 border-t border-border text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-border text-xs text-muted-foreground">
             <span>
               Showing {(page - 1) * 24 + 1}–{Math.min(page * 24, totalItems)} of {totalItems} photos
             </span>
@@ -944,7 +944,7 @@ export default function AdminGalleryPage() {
 
               {/* ── SECTION 1: EVENT / BATCH DETAILS ─────────────────────── */}
               <div className="bg-muted/30 border border-border rounded-2xl p-4 space-y-3.5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-primary" />
                     Event / Batch Information
@@ -1231,7 +1231,7 @@ export default function AdminGalleryPage() {
               </div>
 
               {/* ── FOOTER ACTIONS ─────────────────────────────────────────── */}
-              <div className="pt-3 flex items-center justify-between gap-2 border-t border-border shrink-0">
+              <div className="pt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border shrink-0">
                 <button
                   type="button"
                   onClick={() => {

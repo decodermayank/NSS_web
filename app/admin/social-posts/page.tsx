@@ -210,7 +210,7 @@ export default function SocialPostsPage() {
       <AdminHeader title="Social Media Posts" subtitle="Manage NSS social media posts for volunteers" />
 
       <div className="p-3 sm:p-5 md:p-6 space-y-4 sm:space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setShowStats(!showStats)}
@@ -267,7 +267,7 @@ export default function SocialPostsPage() {
                   className="bg-card rounded-xl border border-border p-6 hover:shadow-lg transition-all duration-300"
                 >
                   {/* Platform Badges */}
-                  <div className="flex items-center justify-between mb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div className="flex items-center gap-2 flex-wrap">
                       {availablePlatforms.map((platform) => {
                         const PlatformIcon = platformIcons[platform] || Share2
@@ -339,7 +339,7 @@ export default function SocialPostsPage() {
                           {post.viewCount || 0}
                         </button>
                       </div>
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 text-sm">
                           <Users className="w-4 h-4 text-muted-foreground" />
                           <span className="text-muted-foreground">Total Volunteers</span>
@@ -665,13 +665,13 @@ export default function SocialPostsPage() {
                           <div className="flex-1">
                             <p className="font-semibold text-foreground">{viewer.name}</p>
                             <p className="text-sm text-muted-foreground mt-1">{viewer.email}</p>
-                            <div className="flex items-center gap-4 mt-2">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
                               <span className="text-xs text-muted-foreground">Unit: {viewer.unitNo}</span>
                               <span className="text-xs text-muted-foreground">
                                 Viewed: {new Date(viewer.viewedAt).toLocaleString()}
                               </span>
                             </div>
-                            <div className="mt-2 flex items-center gap-4">
+                            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
                               <div className="flex items-center gap-2">
                                 <span className="text-xs text-muted-foreground">Platforms Clicked:</span>
                                 <span className="text-xs font-medium text-foreground">{viewer.clickedPlatforms.length}</span>

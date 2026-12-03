@@ -293,7 +293,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
                   <div className="w-24 h-28 sm:w-28 sm:h-32 border border-gray-400 bg-gray-50 flex items-center justify-center">
                     {formData.photo ? (
                       <img
-                        src={typeof formData.photo === "string" ? formData.photo : "/placeholder.svg"}
+                        src={typeof formData.photo === "string" ? formData.photo : "/placeholder-user.jpg"}
                         alt="Student Photo"
                         className="w-full h-full object-cover"
                       />
@@ -308,7 +308,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
                   <div className="w-24 h-10 sm:w-28 sm:h-12 border border-gray-400 bg-gray-50 flex items-center justify-center mb-2">
                     {formData.signature ? (
                       <img
-                        src={typeof formData.signature === "string" ? formData.signature : "/placeholder.svg"}
+                        src={typeof formData.signature === "string" ? formData.signature : "/placeholder-logo.svg"}
                         alt="Student Signature"
                         className="w-full h-full object-contain"
                       />
@@ -489,7 +489,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
               <div className="space-y-2">
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center gap-2">
                   <span>Student Photo:</span>
                   <span className={formData.photo ? "text-emerald-600 font-medium" : "text-destructive font-medium"}>
                     {formData.photo ? (
@@ -499,7 +499,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
                     )}
                   </span>
                 </div>
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center gap-2">
                   <span>Student Signature:</span>
                   <span className={formData.signature ? "text-emerald-600 font-medium" : "text-destructive font-medium"}>
                     {formData.signature ? (
@@ -509,7 +509,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
                     )}
                   </span>
                 </div>
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center gap-2">
                   <span>High School Certificate:</span>
                   <span className={formData.highSchoolCertificate ? "text-emerald-600 font-medium" : "text-destructive font-medium"}>
                     {formData.highSchoolCertificate ? (
@@ -522,7 +522,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
               </div>
               <div className="space-y-2">
                 {formData.myBharatPortalRegistered && (
-                  <div className="flex justify-between items-center">
+                  <div className="flex justify-between items-center gap-2">
                     <span>Portal Screenshot:</span>
                     <span className={formData.myBharatPortalScreenshot ? "text-emerald-600 font-medium" : "text-destructive font-medium"}>
                       {formData.myBharatPortalScreenshot ? (
@@ -534,7 +534,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
                   </div>
                 )}
                 {formData.attendedSpecialCamp && (
-                  <div className="flex justify-between items-center">
+                  <div className="flex justify-between items-center gap-2">
                     <span>Camp Proof:</span>
                     <span className={formData.specialCampDetails?.proof ? "text-emerald-600 font-medium" : "text-destructive font-medium"}>
                       {formData.specialCampDetails?.proof ? (
@@ -546,7 +546,7 @@ export default function Step5Preview({ formData, onPrevious, onSubmit, isSubmitt
                   </div>
                 )}
                 {formData.attendedELP && (
-                  <div className="flex justify-between items-center">
+                  <div className="flex justify-between items-center gap-2">
                     <span>ELP Proof:</span>
                     <span className={formData.elpProof ? "text-emerald-600 font-medium" : "text-destructive font-medium"}>
                       {formData.elpProof ? (

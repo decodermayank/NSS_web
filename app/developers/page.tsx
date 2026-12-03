@@ -13,6 +13,7 @@ import {
   Layers,
 } from "lucide-react"
 import PublicNavbar from "@/components/public-navbar"
+import Footer from "@/components/footer"
 
 type DeveloperRoleType = "Lead" | "Member" | "Thread" | "Advisor" | "Contributor"
 
@@ -129,7 +130,7 @@ export default function DevelopersPage() {
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300 text-xs font-semibold mb-3">
             GBU NSS • Technical Cell
           </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             Development Team
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium max-w-xl mx-auto mt-2">
@@ -199,8 +200,8 @@ export default function DevelopersPage() {
                     <span className="font-semibold text-slate-800 dark:text-slate-200">{dev.school}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500 dark:text-muted-foreground font-medium">Department</span>
-                    <span className="font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[200px]" title={dev.department}>{dev.department}</span>
+                    <span className="text-slate-500 dark:text-muted-foreground font-medium shrink-0">Department</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200 truncate min-w-0 flex-1 text-right" title={dev.department}>{dev.department}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-slate-500 dark:text-muted-foreground font-medium">Batch</span>
@@ -223,7 +224,7 @@ export default function DevelopersPage() {
               </div>
 
               {/* Social Links */}
-              <div className="flex items-center justify-center gap-2.5 pt-4 border-t border-slate-200/80 dark:border-border">
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-4 border-t border-slate-200/80 dark:border-border">
                 {dev.email && (
                   <a
                     href={`mailto:${dev.email}`}
@@ -371,6 +372,7 @@ export default function DevelopersPage() {
           </p>
         </div>
       </main>
+      <Footer />
     </div>
   )
 }

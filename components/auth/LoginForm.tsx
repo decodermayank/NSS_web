@@ -207,17 +207,17 @@ export default function LoginForm() {
 
       <div className="max-w-md w-full space-y-4 sm:space-y-6 md:space-y-8 relative z-10 my-auto">
         <div className="text-center">
-          <div className="flex items-center justify-center gap-3 sm:gap-6 mb-4 sm:mb-6">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white shadow-md border border-slate-200/70 p-1 flex items-center justify-center shrink-0">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-6 mb-4 sm:mb-6">
+            <div className="w-12 h-12 sm:w-20 sm:h-20 rounded-full bg-white shadow-md border border-slate-200/70 p-1 flex items-center justify-center shrink-0">
               <img src="/1.png" alt="GBU Logo" className="w-full h-full object-contain rounded-full" />
             </div>
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white shadow-md border border-slate-200/70 p-1 flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 sm:w-20 sm:h-20 rounded-full bg-white shadow-md border border-slate-200/70 p-1 flex items-center justify-center shrink-0">
               <img src="/nssLogo.png" alt="NSS Logo" className="w-full h-full object-contain rounded-full" />
             </div>
             <img
               src="/myBharatLogo.png"
               alt="My Bharat Logo"
-              className="h-14 sm:h-18 w-auto max-w-[125px] sm:max-w-[160px] object-contain drop-shadow-sm shrink-0"
+              className="h-11 sm:h-18 w-auto max-w-[100px] sm:max-w-[160px] object-contain drop-shadow-sm shrink-0"
             />
           </div>
 
@@ -352,7 +352,7 @@ export default function LoginForm() {
             </form>
           ) : (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="font-semibold text-sm text-foreground">{formData.loginAs === "admin" ? "Admin / Convener Password Reset" : "Volunteer Password Reset"}</h4>
                 <button type="button" onClick={closeForgot} className="text-xs text-muted-foreground hover:text-foreground">
                   Back to Login

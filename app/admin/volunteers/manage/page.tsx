@@ -202,10 +202,10 @@ export default function ManageVolunteersPage() {
            ) : searchResults.length > 0 ? (
              <div className="divide-y divide-border">
                {searchResults.map((vol) => (
-                 <div key={vol._id} className="p-4 flex items-center justify-between hover:bg-muted/50 transition-colors">
-                   <div>
-                     <p className="font-medium">{vol.name}</p>
-                     <p className="text-sm text-muted-foreground">{vol.email}</p>
+                 <div key={vol._id} className="p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-muted/50 transition-colors">
+                   <div className="min-w-0">
+                     <p className="font-medium truncate">{vol.name}</p>
+                     <p className="text-sm text-muted-foreground break-all">{vol.email}</p>
                    </div>
                    <button
                      onClick={() => handleEditClick(vol)}
@@ -479,7 +479,7 @@ export default function ManageVolunteersPage() {
 
                     <div>
                         <label className="text-sm font-medium mb-2 block">Volunteer Photo</label>
-                        <div className="flex items-center gap-4">
+                        <div className="flex flex-wrap items-center gap-4">
                             <div className="w-20 h-24 rounded-lg border border-border bg-muted/30 flex items-center justify-center overflow-hidden shrink-0">
                                 {editingVolunteer.photo ? (
                                     <img
@@ -519,7 +519,7 @@ export default function ManageVolunteersPage() {
 
                     <div>
                         <label className="text-sm font-medium mb-2 block">Volunteer Signature</label>
-                        <div className="flex items-center gap-4">
+                        <div className="flex flex-wrap items-center gap-4">
                             <div className="w-36 h-20 rounded-lg border border-border bg-white flex items-center justify-center overflow-hidden shrink-0 p-1">
                                 {editingVolunteer.signature ? (
                                     <img

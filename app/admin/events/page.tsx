@@ -1418,7 +1418,7 @@ export default function EventsPage() {
                 </form>
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 p-3.5 sm:p-5 border-t border-border sticky bottom-0 bg-card rounded-b-2xl">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 p-3.5 sm:p-5 border-t border-border sticky bottom-0 bg-card rounded-b-2xl">
                 <button
                   type="button"
                   onClick={() => {
@@ -1868,7 +1868,7 @@ export default function EventsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3.5 border-t border-border bg-card">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 border-t border-border bg-card">
                 <a
                   href={photoModalParticipant.photo || photoModalParticipant.endPhoto || photoModalParticipant.startPhoto}
                   target="_blank"
@@ -1908,7 +1908,7 @@ export default function EventsPage() {
         {/* Edit Attendance Modal */}
         {editingParticipant && (
           <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-60 p-3 sm:p-4">
-            <div className="bg-card rounded-2xl border border-border max-w-md w-full shadow-2xl flex flex-col overflow-hidden">
+            <div className="bg-card rounded-2xl border border-border max-w-md w-full max-h-[90vh] shadow-2xl flex flex-col overflow-hidden">
               <div className="flex items-center justify-between p-4 border-b border-border bg-card">
                 <div>
                   <h3 className="font-bold text-foreground text-sm flex items-center gap-1.5">
@@ -2225,7 +2225,7 @@ export default function EventsPage() {
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 p-3.5 sm:p-5 border-t border-border sticky bottom-0 bg-card rounded-b-2xl">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 p-3.5 sm:p-5 border-t border-border sticky bottom-0 bg-card rounded-b-2xl">
                 <button
                   type="button"
                   onClick={() => {

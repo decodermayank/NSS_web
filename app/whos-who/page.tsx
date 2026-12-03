@@ -218,7 +218,7 @@ export default function WhosWhoPage() {
       <section className="relative overflow-hidden bg-white dark:bg-card border-b border-slate-200/80 dark:border-border/60 py-10 sm:py-14 px-4 text-center">
         <div className="absolute inset-0 opacity-40 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
         <div className="max-w-3xl mx-auto relative z-10 space-y-2">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             NSS Leadership & Administration
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium">
@@ -265,7 +265,7 @@ export default function WhosWhoPage() {
                   {dean.email && (
                     <a
                       href={`mailto:${dean.email}`}
-                      className="mt-4 inline-flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-semibold px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 transition-colors"
+                      className="mt-4 inline-flex items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-semibold px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 transition-colors max-w-full break-all"
                     >
                       <Mail className="w-3.5 h-3.5" />
                       {dean.email}
@@ -312,7 +312,7 @@ export default function WhosWhoPage() {
                 {coordinator.email && (
                   <a
                     href={`mailto:${coordinator.email}`}
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 transition-colors"
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 transition-colors max-w-full break-all"
                   >
                     <Mail className="w-3.5 h-3.5" />
                     {coordinator.email}

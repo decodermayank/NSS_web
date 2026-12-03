@@ -254,7 +254,7 @@ export default function AnnouncementsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
                 {getTypeBadge(announcement.type)}
                 {announcement.sendEmail && (
                   <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-medium flex items-center gap-1">
@@ -279,7 +279,7 @@ export default function AnnouncementsPage() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-border">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border">
                 <div className="flex items-center gap-4">
                   <p className="text-xs text-muted-foreground">
                     {new Date(announcement.createdAt).toLocaleDateString()}

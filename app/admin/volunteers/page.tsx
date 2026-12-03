@@ -1890,7 +1890,7 @@ export default function VolunteersPage() {
                 {/* Tasks Tab */}
                 {activeTab === "tasks" && (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-xl font-semibold text-foreground">Assigned Tasks</h3>
                       <button
                         onClick={() => setShowTaskForm(!showTaskForm)}
@@ -1989,7 +1989,7 @@ export default function VolunteersPage() {
                           <div key={task._id} className="bg-muted/50 rounded-lg p-4">
                             <div className="flex items-start justify-between mb-2">
                               <div className="flex-1">
-                                <div className="flex items-center gap-2 mb-1">
+                                <div className="flex flex-wrap items-center gap-2 mb-1">
                                   <h4 className="font-semibold text-foreground">{task.title}</h4>
                                   <span
                                     className={`px-2 py-0.5 rounded-full text-xs font-medium ${
@@ -2498,7 +2498,7 @@ export default function VolunteersPage() {
         {/* Remove Volunteer Confirmation Modal */}
         {showRemoveModal && removeTarget && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[60] p-4 transition-all duration-200">
-            <div className="bg-card rounded-2xl border border-border max-w-md w-full p-6 shadow-2xl smooth-modal">
+            <div className="bg-card rounded-2xl border border-border max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl smooth-modal">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 bg-red-100 dark:bg-red-950/50 rounded-full flex items-center justify-center">
                   <AlertTriangle className="w-5 h-5 text-red-600" />
@@ -2667,7 +2667,7 @@ export default function VolunteersPage() {
                               {groupKeys.filter(k => exportFields.includes(k)).length}/{groupKeys.length}
                             </span>
                           </div>
-                          <div className="grid grid-cols-2 gap-x-4 gap-y-1 p-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 p-3">
                             {group.fields.map((field) => (
                               <label
                                 key={field.key}
