@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 import dbConnect from "@/lib/mongodb"
 import User from "@/models/User"
+import NSSApplication from "@/models/NSSApplication"
 
 export async function GET(request: NextRequest) {
   try {
@@ -17,7 +18,14 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: false, message: "User not found" }, { status: 404 })
     }
 
-    return NextResponse.json({ success: true, user })
+    const volunteerApp = await NSSApplication.findOne({
+      $or: [{ userId: session.user.id }, { emailId: user.email }],
+      status: { $nin: ["removed", "rejected"] },
+    })
+      .select("_id")
+      .lean()
+
+    return NextResponse.json({ success: true, user, isVolunteer: Boolean(volunteerApp) })
   } catch (error) {
     console.error("Error fetching profile:", error)
     return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 })

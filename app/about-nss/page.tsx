@@ -53,19 +53,19 @@ export default function AboutNSSPage() {
           </div>
 
           {/* Main Title */}
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
+          <h1 className="text-2xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
             National Service Scheme <span className="text-primary">(NSS)</span>
           </h1>
 
           {/* Hindi Title & University */}
-          <div className="flex items-center justify-center gap-2 flex-wrap text-base sm:text-lg font-bold text-slate-700 dark:text-slate-300">
+          <div className="flex items-center justify-center gap-2 flex-wrap text-sm sm:text-lg font-bold text-slate-700 dark:text-slate-300 px-2">
             <span>राष्ट्रीय सेवा योजना</span>
             <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
             <span>गौतम बुद्ध विश्वविद्यालय</span>
           </div>
 
           {/* Official Motto Ribbon */}
-          <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-300 text-xs sm:text-sm font-extrabold tracking-wider uppercase">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-300 text-xs sm:text-sm font-extrabold tracking-wider uppercase max-w-full">
             <span>"NOT ME BUT YOU"</span>
             <span>•</span>
             <span>स्वयं से पहले आप</span>
@@ -99,8 +99,8 @@ export default function AboutNSSPage() {
       {/* Main Content Area */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 flex-1 w-full space-y-12 sm:space-y-16">
         {/* Key Quick Fact Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
-          <div className="relative bg-white dark:bg-card rounded-2xl p-5 border border-slate-200/90 dark:border-border/60 shadow-xs text-center overflow-hidden hover:shadow-md transition-shadow">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
+          <div className="relative bg-white dark:bg-card rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 dark:border-border/60 shadow-xs text-center overflow-hidden hover:shadow-md transition-shadow">
             <div className="absolute top-0 left-0 right-0 h-1 bg-blue-600"></div>
             <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-primary flex items-center justify-center mx-auto mb-2 border border-blue-200/60 dark:border-blue-900">
               <Calendar className="w-5 h-5" />
@@ -111,23 +111,23 @@ export default function AboutNSSPage() {
             </span>
           </div>
 
-          <div className="relative bg-white dark:bg-card rounded-2xl p-5 border border-slate-200/90 dark:border-border/60 shadow-xs text-center overflow-hidden hover:shadow-md transition-shadow">
+          <div className="relative bg-white dark:bg-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 dark:border-border/60 shadow-xs text-center overflow-hidden hover:shadow-md transition-shadow">
             <div className="absolute top-0 left-0 right-0 h-1 bg-amber-500"></div>
             <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-2 border border-amber-200/60 dark:border-amber-900">
               <Sun className="w-5 h-5" />
             </div>
-            <span className="block text-2xl font-black text-slate-900 dark:text-white">Konark Wheel</span>
+            <span className="block text-lg sm:text-2xl font-black text-slate-900 dark:text-white">Konark Wheel</span>
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium leading-tight">
               Symbol of Continuous Social Progress
             </span>
           </div>
 
-          <div className="relative bg-white dark:bg-card rounded-2xl p-5 border border-slate-200/90 dark:border-border/60 shadow-xs text-center overflow-hidden hover:shadow-md transition-shadow">
+          <div className="relative bg-white dark:bg-card rounded-2xl p-4 sm:p-5 border border-slate-200/90 dark:border-border/60 shadow-xs text-center overflow-hidden hover:shadow-md transition-shadow">
             <div className="absolute top-0 left-0 right-0 h-1 bg-emerald-500"></div>
             <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-2 border border-emerald-200/60 dark:border-emerald-900">
               <Award className="w-5 h-5" />
             </div>
-            <span className="block text-2xl font-black text-slate-900 dark:text-white">240 Hours</span>
+            <span className="block text-lg sm:text-2xl font-black text-slate-900 dark:text-white">240 Hours</span>
             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium leading-tight">
               Community Service over 2 Academic Years
             </span>

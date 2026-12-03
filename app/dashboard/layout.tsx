@@ -37,88 +37,73 @@ export default function VolunteerDashboardLayout({
     }
   }, [mobileOpen])
 
+  const userId = (session?.user as any)?.id
+  const userRole = (session?.user as any)?.role
+
   useEffect(() => {
-    // Immediate logging to track lifecycle
-    console.log("Layout Effect Run. Status:", status, "Session User:", session?.user);
-
     if (status === "loading") return
-    
-    // Handle unauthenticated state immediately to prevent hanging
-    if (status === "unauthenticated" || !session) {
-      console.log("User unauthenticated in Layout, stopping profile check.");
-      setCheckingProfile(false);
-      return;
-    }
 
-    const user = session?.user as any
-    // Extra safety
-    if (!user) {
-       console.log("Authenticated but no user object, stopping check.");
-       setCheckingProfile(false);
-       return;
-    }
-    
-    // Allow access to profile page always
-    if (pathname === "/dashboard/profile") {
+    if (status === "unauthenticated" || !userId) {
       setCheckingProfile(false)
       return
     }
-    
+
+    // Allow admins, sub-admins, and profile page to render immediately without mandatory onboarding redirects
+    if (pathname === "/dashboard/profile" || userRole === "admin" || userRole === "sub-admin") {
+      setCheckingProfile(false)
+      return
+    }
+
+    let cancelled = false
+
     // Check profile completion for other pages
     const checkProfile = async () => {
-      console.log("Checking profile for user:", user);
-      
-      if (!user || !user.id) {
-         setCheckingProfile(false)
-         return
-      }
-
       try {
-        console.log("Fetching profile completion status...");
         const res = await fetch("/api/volunteer/profile")
         const data = await res.json()
-        console.log("Profile data received:", data);
-        
-        if (data.success) { 
-             if (data.completion && data.completion.percent < 100) {
-                 console.log("Profile incomplete, redirecting to /dashboard/profile");
-                 router.push("/dashboard/profile")
-                 return
-             }
-             
-             if (data.completion && data.completion.percent === 100) {
-                 console.log("Profile complete. Checking projects...");
-                 const projectRes = await fetch("/api/volunteer/projects")
-                 const projectData = await projectRes.json()
-                 
-                 // If no project selected and not on projects page, redirect to projects
-                 if (!projectData.selectedProject && pathname !== "/dashboard/projects") {
-                   console.log("No project selected, redirecting to /dashboard/projects");
-                   router.push("/dashboard/projects")
-                   return
-                 }
-             }
+        if (cancelled) return
+
+        if (data.success) {
+          if (data.completion && data.completion.percent < 100) {
+            router.replace("/dashboard/profile")
+            return
+          }
+
+          if (data.completion && data.completion.percent === 100) {
+            const projectRes = await fetch("/api/volunteer/projects")
+            const projectData = await projectRes.json()
+            if (cancelled) return
+
+            // If no project selected and not on projects page, redirect to projects
+            if (!projectData.selectedProject && pathname !== "/dashboard/projects") {
+              router.replace("/dashboard/projects")
+              return
+            }
+          }
         }
       } catch (error) {
         console.error("Error checking profile:", error)
       } finally {
-        console.log("Finished checking profile, setting checkingProfile = false");
-        setCheckingProfile(false)
+        if (!cancelled) {
+          setCheckingProfile(false)
+        }
       }
     }
-    
-    // Safety timeout - IF profile check hangs, force show dashboard after 5s
+
+    // Safety timeout - if profile check hangs, force show dashboard after 5s
     const timer = setTimeout(() => {
-        if (checkingProfile) {
-            console.warn("Profile check timed out, forcing dashboard render.");
-            setCheckingProfile(false);
-        }
-    }, 5000); // 5 seconds timeout
+      if (!cancelled) {
+        setCheckingProfile(false)
+      }
+    }, 5000)
 
     checkProfile()
-    
-    return () => clearTimeout(timer);
-  }, [session, status, pathname, router])
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [userId, userRole, status, pathname, router])
 
   const getVolunteerPageTitle = (path: string) => {
     if (path === "/dashboard") return "Dashboard"

@@ -573,20 +573,39 @@ export async function generateVolunteerIDCard(data: IDCardData): Promise<Uint8Ar
   const qrTopY = cardHeight - 30
 
   try {
-    const volunteerData = {
-      name: data.name,
-      email: data.email || "",
-      mobile: data.mobileNo || "",
-      institution: data.institutionName,
-      rollNo: data.institutionalIdCard || "",
-      project: data.projectName || "",
-      role: data.role || "Volunteer",
-      id: data.volunteerId || "",
-    }
+    const rawUnit = data.unitNo
+      ? String(data.unitNo)
+          .replace(/^unit\s*/i, "")
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+      : ""
+    const unitSegment = rawUnit ? `unit-${rawUnit}` : "unit-nss"
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"
-    const encodedData = encodeURIComponent(JSON.stringify(volunteerData))
-    const qrUrl = `${baseUrl}/qr/${encodedData}`
+    const nameSlug = (data.name || "volunteer")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "volunteer"
+
+    const yearShort = new Date().getFullYear().toString().slice(-2)
+    const serialNumber = data.formNo ? `${yearShort}${data.formNo}`.trim() : ""
+    const idSegment = serialNumber || (data.volunteerId || "").trim()
+    const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000").replace(/\/+$/, "")
+
+    const qrUrl = idSegment
+      ? `${baseUrl}/${unitSegment}/${encodeURIComponent(idSegment)}/${nameSlug}`
+      : `${baseUrl}/qr/${encodeURIComponent(
+          JSON.stringify({
+            name: data.name,
+            institution: data.institutionName,
+            rollNo: data.institutionalIdCard || "",
+            project: data.projectName || "",
+            role: data.role || "Volunteer",
+            id: "",
+          })
+        )}`
 
     const qrBuffer = await generateQRCode(qrUrl)
     const qrImage = await pdfDoc.embedPng(qrBuffer)
@@ -623,15 +642,15 @@ export async function generateVolunteerIDCard(data: IDCardData): Promise<Uint8Ar
 
   // Coordinator & Unit Program Officer section (compact bottom bar)
   backPage.drawLine({
-    start: { x: 10, y: 38 },
-    end: { x: cardWidth - 10, y: 38 },
+    start: { x: 10, y: 42 },
+    end: { x: cardWidth - 10, y: 42 },
     thickness: 0.7,
     color: navy,
   })
 
   backPage.drawLine({
     start: { x: cardWidth / 2, y: 6 },
-    end: { x: cardWidth / 2, y: 34 },
+    end: { x: cardWidth / 2, y: 38 },
     thickness: 0.5,
     color: dividerColor,
   })
@@ -692,7 +711,7 @@ export async function generateVolunteerIDCard(data: IDCardData): Promise<Uint8Ar
   const poSign = await embedSignature(poSignPaths, data.programOfficerSign)
 
   if (poSign) {
-    drawFittedSignature(poSign, leftX, 21, 36, 13)
+    drawFittedSignature(poSign, leftX, 21.5, 48, 17)
   }
 
   if (programOfficerDisplayName) {
@@ -721,7 +740,7 @@ export async function generateVolunteerIDCard(data: IDCardData): Promise<Uint8Ar
   )
 
   if (coordSign) {
-    drawFittedSignature(coordSign, rightX, 21, 36, 13)
+    drawFittedSignature(coordSign, rightX, 21.5, 48, 17)
   }
 
   backPage.drawText(toTitleCase(coordinatorDisplayName), {

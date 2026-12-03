@@ -81,8 +81,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: "Name, email, and role are required" }, { status: 400 })
     }
 
+    const normalizedEmail = String(email).trim().toLowerCase()
+
     // Check if user already exists
-    const existingUser = await User.findOne({ email })
+    const existingUser = await User.findOne({ email: normalizedEmail })
     
     if (existingUser) {
       // Update existing user (Promotion/Role Change)
@@ -125,6 +127,14 @@ export async function POST(request: NextRequest) {
       })
     }
 
+    // Only allow creating sub-admin (or admin) accounts directly from admin portal
+    if (role === "volunteer" || role === "user") {
+      return NextResponse.json(
+        { success: false, message: "Direct creation of volunteer/user accounts from the admin portal is disabled." },
+        { status: 400 }
+      )
+    }
+
     // Use provided password or generate temporary
     let finalPassword: string
     let mustChangePassword = false
@@ -139,8 +149,8 @@ export async function POST(request: NextRequest) {
 
     // Create user
     const user = new User({
-      name,
-      email,
+      name: String(name).trim(),
+      email: normalizedEmail,
       password: hashedPassword,
       role,
       hierarchy: hierarchy || undefined,
@@ -175,8 +185,14 @@ export async function POST(request: NextRequest) {
         assignedUnits: user.assignedUnits,
       },
     })
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error creating user:", error)
-    return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 })
+    if (error?.name === "ValidationError") {
+      return NextResponse.json({ success: false, message: error.message }, { status: 400 })
+    }
+    if (error?.code === 11000) {
+      return NextResponse.json({ success: false, message: "A user with this email already exists." }, { status: 409 })
+    }
+    return NextResponse.json({ success: false, message: error?.message || "Internal server error" }, { status: 500 })
   }
 }

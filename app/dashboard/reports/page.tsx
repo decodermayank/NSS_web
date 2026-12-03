@@ -507,7 +507,7 @@ export default function VolunteerReportsPage() {
                         <div className="space-y-3">
                           {report.replies.map((reply: any, idx: number) => (
                             <div key={idx} className={`p-3 rounded-lg ${reply.isAdmin ? "bg-blue-50 border border-blue-200" : "bg-gray-50 border border-gray-200"}`}>
-                              <div className="flex items-center justify-between mb-1">
+                              <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                                 <span className="font-medium text-foreground">
                                   {reply.userId?.name || "User"}
                                   {reply.isAdmin && <span className="ml-2 text-xs bg-blue-500 text-white px-2 py-0.5 rounded">Admin</span>}

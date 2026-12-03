@@ -343,10 +343,12 @@ export default function AdminHeader({ title, subtitle, action }: AdminHeaderProp
                       Profile
                     </button>
                   </Link>
-                  <button className="flex items-center w-full gap-2.5 px-3 py-2.5 text-sm rounded-xl transition-all duration-150 hover:bg-slate-50 active:scale-[0.98]" style={{ color: "#334155" }}>
-                    <Settings className="w-4 h-4 flex-shrink-0" style={{ color: "#64748b" }} />
-                    Settings
-                  </button>
+                  <Link href="/admin/social-links" onClick={() => setShowUserMenu(false)}>
+                    <button className="flex items-center w-full gap-2.5 px-3 py-2.5 text-sm rounded-xl transition-all duration-150 hover:bg-slate-50 active:scale-[0.98]" style={{ color: "#334155" }}>
+                      <Settings className="w-4 h-4 flex-shrink-0" style={{ color: "#64748b" }} />
+                      Settings
+                    </button>
+                  </Link>
                 </div>
 
                 <div className="p-1.5" style={{ borderTop: "1px solid #f0f4f8" }}>

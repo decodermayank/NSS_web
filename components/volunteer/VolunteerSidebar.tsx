@@ -79,12 +79,6 @@ const sidebarItems: SidebarItem[] = [
     icon: <Calendar className="w-5 h-5 text-blue-500" />,
   },
   {
-    id: "grievances",
-    label: "Grievances",
-    href: "/dashboard/grievances",
-    icon: <FileText className="w-5 h-5 text-orange-500" />,
-  },
-  {
     id: "reports",
     label: "Reports & Issues",
     href: "/dashboard/reports",
@@ -134,10 +128,21 @@ export default function VolunteerSidebar({ mobileOpen: controlledMobileOpen, onC
   const items = [...sidebarItems]
 
   if (user?.role === "admin" || user?.role === "sub-admin") {
+    const hierarchyLabels: Record<string, string> = {
+      president: "President Access",
+      "vice-president": "Vice President Access",
+      convener: "Convener Access",
+      "co-convener": "Co-Convener Access",
+      member: "Member Access",
+      "program-officer": "Program Officer Access",
+      mentor: "Mentor Access",
+    }
     let label = "Admin Access"
-    if (user?.hierarchy === "convener") label = "Convener Access"
-    else if (user?.hierarchy === "co-convener") label = "Co-Convener Access"
-    else if (user?.role === "sub-admin") label = "Sub-Admin Access"
+    if (user?.hierarchy && hierarchyLabels[user.hierarchy]) {
+      label = hierarchyLabels[user.hierarchy]
+    } else if (user?.role === "sub-admin") {
+      label = "Sub-Admin Access"
+    }
 
     items.push({
       id: "admin-access",
@@ -206,34 +211,51 @@ export default function VolunteerSidebar({ mobileOpen: controlledMobileOpen, onC
           <ul className="space-y-1.5 sm:space-y-2">
             {items.map((item) => {
               const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname?.startsWith(item.href))
+              const linkClass = `group flex items-center px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-all duration-200 ${
+                isActive
+                  ? "bg-gradient-to-r from-primary to-secondary text-white shadow-md shadow-primary/25"
+                  : "text-foreground hover:bg-muted/80 hover:translate-x-1"
+              }`
+              const linkBody = (
+                <>
+                  <span
+                    className={`flex-shrink-0 transition-transform duration-200 ${
+                      isActive ? "scale-110" : "group-hover:scale-110"
+                    }`}
+                  >
+                    {item.icon}
+                  </span>
+                  {!collapsed && (
+                    <span className="ml-3 sm:ml-4 text-xs sm:text-sm font-semibold transition-all duration-200">
+                      {item.label}
+                    </span>
+                  )}
+                  {!collapsed && isActive && (
+                    <div className="ml-auto w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                  )}
+                </>
+              )
               return (
                 <li key={item.id}>
-                  <Link
-                    href={item.href}
-                    onClick={effectiveOnClose}
-                    className={`group flex items-center px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl transition-all duration-200 ${
-                      isActive
-                        ? "bg-gradient-to-r from-primary to-secondary text-white shadow-md shadow-primary/25"
-                        : "text-foreground hover:bg-muted/80 hover:translate-x-1"
-                    }`}
-                    title={collapsed ? item.label : undefined}
-                  >
-                    <span
-                      className={`flex-shrink-0 transition-transform duration-200 ${
-                        isActive ? "scale-110" : "group-hover:scale-110"
-                      }`}
+                  {item.id === "admin-access" ? (
+                    <a
+                      href={item.href}
+                      onClick={effectiveOnClose}
+                      className={linkClass}
+                      title={collapsed ? item.label : undefined}
                     >
-                      {item.icon}
-                    </span>
-                    {!collapsed && (
-                      <span className="ml-3 sm:ml-4 text-xs sm:text-sm font-semibold transition-all duration-200">
-                        {item.label}
-                      </span>
-                    )}
-                    {!collapsed && isActive && (
-                      <div className="ml-auto w-2 h-2 bg-white rounded-full animate-pulse"></div>
-                    )}
-                  </Link>
+                      {linkBody}
+                    </a>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      onClick={effectiveOnClose}
+                      className={linkClass}
+                      title={collapsed ? item.label : undefined}
+                    >
+                      {linkBody}
+                    </Link>
+                  )}
                 </li>
               )
             })}

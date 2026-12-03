@@ -53,36 +53,36 @@ const Footer = () => {
 
   return (
     <footer
-      className="bg-[#0e1626] text-white px-6 md:px-20 py-10"
+      className="bg-[#0e1626] text-white px-4 sm:px-6 md:px-12 lg:px-20 py-10"
       role="contentinfo"
       aria-label="Footer"
     >
-      <div className="max-w-screen-xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-28">
+      <div className="max-w-screen-xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12 lg:gap-20">
         {/* Logo and About */}
         <div>
-          <div className="flex gap-5">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-5">
             <Link href="/" className="flex items-center" aria-label="GBU Home">
               <img
                 src="/1.png"
                 alt="GBU Logo"
-                className="h-13 w-auto"
+                className="h-11 sm:h-13 w-auto"
               />
             </Link>
             <Link href="/" className="flex items-center" aria-label="GBU Home">
               <img
                 src="/nssLogo.png"
-                alt="GBU Logo"
-                className="h-11 w-auto"
+                alt="NSS Logo"
+                className="h-10 sm:h-11 w-auto"
               />
             </Link>
             <Link href="/" className="flex items-center" aria-label="GBU Home">
               <img
                 src="/myBharatLogo.png"
-                alt="GBU Logo"
-                className="h-12 w-auto"
+                alt="My Bharat Logo"
+                className="h-10 sm:h-12 w-auto"
               />
             </Link>
-            </div>
+          </div>
           <p className="text-gray-400 text-sm mt-4">
             Gautam Buddha University, Greater Noida, is committed to providing
             world-class education and fostering innovation for a better
@@ -159,7 +159,7 @@ const Footer = () => {
             <br />
             <strong>Email:</strong>{" "}
             <a
-              href="mailto:info@gbu.ac.in"
+              href="mailto:nss@gbu.ac.in"
               className="hover:text-orange-500"
             >
               nss@gbu.ac.in
@@ -177,8 +177,8 @@ const Footer = () => {
       </div>
 
       {/* Bottom Line */}
-      <div className="mt-6 border-t border-gray-700 pt-4 text-sm text-gray-400">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+      <div className="mt-8 border-t border-gray-700 pt-5 text-sm text-gray-400">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
           <p>© 2025 Gautam Buddha University. All rights reserved.</p>
           
           <div>
@@ -189,7 +189,7 @@ const Footer = () => {
               </Link>{" "}
             </p>
           </div>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap justify-center gap-4">
             {["Privacy Policy", "Terms of Use", "Sitemap"].map((link) => (
               <a
                 key={link}

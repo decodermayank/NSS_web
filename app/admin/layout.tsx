@@ -22,10 +22,9 @@ export default function AdminLayout({
   const [mobileOpen, setMobileOpen] = useState(false)
   const [hasPageHeader, setHasPageHeader] = useState(false)
 
-  // Close mobile drawer on route change & reset page header indicator
+  // Close mobile drawer on route change
   useEffect(() => {
     setMobileOpen(false)
-    setHasPageHeader(false)
   }, [pathname])
 
   // Prevent body scroll when mobile drawer is open

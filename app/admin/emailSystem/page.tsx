@@ -1690,7 +1690,7 @@ export default function EmailSystemPage() {
                   <CardContent className="space-y-4 sm:space-y-5 p-4 sm:p-6 pt-0 sm:pt-0">
                     {/* Live Quota Progress Bar */}
                     <div className="p-3.5 sm:p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 rounded-xl space-y-2.5 sm:space-y-3">
-                      <div className="flex items-center justify-between text-xs font-semibold">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-semibold">
                         <span className="text-slate-800">Today's Dispatch Quota</span>
                         <span className="text-blue-700">
                           {stats.sentToday} / {stats.dailyLimit} emails sent ({Math.round((stats.sentToday / stats.dailyLimit) * 100)}%)
@@ -1700,7 +1700,7 @@ export default function EmailSystemPage() {
                         value={(stats.sentToday / stats.dailyLimit) * 100}
                         className="h-2.5 bg-blue-100"
                       />
-                      <div className="flex items-center justify-between text-[10px] sm:text-[11px] text-slate-500">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 text-[10px] sm:text-[11px] text-slate-500">
                         <span>Safe headroom: {stats.remainingToday} emails available today</span>
                         <span>Resets every 24 hours rolling</span>
                       </div>

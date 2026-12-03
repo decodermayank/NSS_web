@@ -28,6 +28,7 @@ import {
   UserX,
   ChevronDown,
   X,
+  ArrowLeftRight,
 } from "lucide-react"
 
 interface SidebarItem {
@@ -98,7 +99,6 @@ const groupedSidebar: {
       { id: "announcements", label: "Announcements", href: "/admin/announcements", icon: <Megaphone className="w-4 h-4" />, permission: "announcements.view" },
       { id: "gallery", label: "Media Gallery", href: "/admin/gallery", icon: <ImageIcon className="w-4 h-4" /> },
       { id: "social-posts", label: "Social Media Posts", href: "/admin/social-posts", icon: <Share2 className="w-4 h-4" />, permission: "social.view" },
-      { id: "grievances", label: "Grievances", href: "/admin/grievances", icon: <FileText className="w-4 h-4" />, permission: "volunteers.view" },
       { id: "reports", label: "Reports & Issues", href: "/admin/reports", icon: <FileText className="w-4 h-4" />, permission: "volunteers.view" },
     ],
   },
@@ -120,10 +120,27 @@ export default function AdminSidebar({ mobileOpen = false, onClose }: AdminSideb
   // Desktop-only: collapsed/expanded toggle
   const [collapsed, setCollapsed] = useState(false)
   const [activeGroup, setActiveGroup] = useState<string>("group-overview")
+  const [isVolunteer, setIsVolunteer] = useState(false)
   const { data: session } = useSession()
   const user = session?.user as any
   const userRole = user?.role
   const userPermissions = user?.permissions || []
+
+  useEffect(() => {
+    if (!user?.id) return
+    let cancelled = false
+    fetch("/api/admin/profile")
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && data?.success) {
+          setIsVolunteer(Boolean(data.isVolunteer))
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
 
   // Auto-expand the group whose child is currently active
   useEffect(() => {
@@ -155,8 +172,8 @@ export default function AdminSidebar({ mobileOpen = false, onClose }: AdminSideb
     setActiveGroup((prev) => (prev === groupId ? "" : groupId))
   }
 
-  // ── Shared nav content (used in both desktop sidebar and mobile drawer) ──
-  const NavContent = ({ isMobile = false }: { isMobile?: boolean }) => (
+  // ── Shared nav content (rendered as plain function to avoid remounting on state changes) ──
+  const renderNavContent = (isMobile = false) => (
     <>
       {/* Logo header */}
       <div
@@ -347,8 +364,21 @@ export default function AdminSidebar({ mobileOpen = false, onClose }: AdminSideb
         })}
       </nav>
 
-      {/* User card */}
-      <div className="p-3 border-t border-slate-100">
+      {/* User card & Role Switcher */}
+      <div className="p-3 border-t border-slate-100 space-y-2">
+        {isVolunteer && (
+          <a
+            href="/dashboard"
+            onClick={() => onClose?.()}
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 active:scale-[0.98] ${
+              collapsed && !isMobile ? "justify-center px-2" : ""
+            }`}
+            title={collapsed && !isMobile ? "Switch to Volunteer View" : undefined}
+          >
+            <ArrowLeftRight className="w-4 h-4 flex-shrink-0 text-emerald-600" />
+            {(!collapsed || isMobile) && <span>Switch to Volunteer View</span>}
+          </a>
+        )}
         <Link
           href="/admin/profile"
           onClick={isMobile ? onClose : undefined}
@@ -402,7 +432,7 @@ export default function AdminSidebar({ mobileOpen = false, onClose }: AdminSideb
         }`}
         style={{ boxShadow: "2px 0 16px rgba(15,31,61,0.06)" }}
       >
-        <NavContent isMobile={false} />
+        {renderNavContent(false)}
       </aside>
 
       {/* ════════════════════════════════════
@@ -427,7 +457,7 @@ export default function AdminSidebar({ mobileOpen = false, onClose }: AdminSideb
         style={{ boxShadow: "4px 0 32px rgba(15,31,61,0.15)" }}
         aria-label="Mobile navigation"
       >
-        <NavContent isMobile={true} />
+        {renderNavContent(true)}
       </aside>
     </>
   )

@@ -80,6 +80,12 @@ export async function PATCH(request: NextRequest) {
       appUpdate.nssYearOverride = true
     }
     if (updateData.myBharatPortalId) appUpdate.myBharatPortalId = updateData.myBharatPortalId
+    if (typeof updateData.photo === "string" && updateData.photo.trim()) {
+      appUpdate.photo = updateData.photo.trim()
+    }
+    if (typeof updateData.signature === "string" && updateData.signature.trim()) {
+      appUpdate.signature = updateData.signature.trim()
+    }
     if (typeof updateData.aadharNumber === "string") {
       const cleanAadhar = updateData.aadharNumber.replace(/\D/g, "")
       if (cleanAadhar) {

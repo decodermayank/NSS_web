@@ -445,7 +445,7 @@ export default function VolunteerDashboard() {
               </span>
               <span className="text-xs text-muted-foreground font-medium">hrs</span>
             </div>
-            <div className="mt-2.5 pt-2.5 border-t border-border/60 flex items-center justify-between text-[11px] text-muted-foreground">
+            <div className="mt-2.5 pt-2.5 border-t border-border/60 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-muted-foreground">
               <span>Verified Credit</span>
               {pendingEventHours > 0 && (
                 <span className="text-amber-600 dark:text-amber-400 font-semibold">
@@ -473,7 +473,7 @@ export default function VolunteerDashboard() {
               </span>
               <span className="text-xs text-muted-foreground font-medium">attended</span>
             </div>
-            <div className="mt-2.5 pt-2.5 border-t border-border/60 flex items-center justify-between text-[11px]">
+            <div className="mt-2.5 pt-2.5 border-t border-border/60 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
               <span className="text-muted-foreground">Registered: {eventStats?.registered ?? 0}</span>
               <Link href="/dashboard/events" className="text-primary hover:underline font-semibold">
                 View &rarr;
@@ -499,7 +499,7 @@ export default function VolunteerDashboard() {
               </span>
               <span className="text-xs text-muted-foreground font-medium">completed</span>
             </div>
-            <div className="mt-2.5 pt-2.5 border-t border-border/60 flex items-center justify-between text-[11px]">
+            <div className="mt-2.5 pt-2.5 border-t border-border/60 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
               <span className="text-muted-foreground">Pending: {taskStats?.pending ?? 0}</span>
               <Link href="/dashboard/tasks" className="text-primary hover:underline font-semibold">
                 Tasks &rarr;
@@ -525,7 +525,7 @@ export default function VolunteerDashboard() {
               </span>
               <span className="text-xs text-muted-foreground font-medium">pts</span>
             </div>
-            <div className="mt-2.5 pt-2.5 border-t border-border/60 flex items-center justify-between text-[11px]">
+            <div className="mt-2.5 pt-2.5 border-t border-border/60 flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
               <span className="text-muted-foreground">
                 {missingPostsCount > 0 ? `${missingPostsCount} posts open` : "All posts done"}
               </span>
@@ -714,7 +714,7 @@ export default function VolunteerDashboard() {
 
           {/* Upcoming Events Showcase */}
           <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 shadow-xs">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
                   <Calendar className="w-5 h-5" />
@@ -796,7 +796,7 @@ export default function VolunteerDashboard() {
 
           {/* Social Media & Engagement Hub */}
           <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 shadow-xs">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
                   <Share2 className="w-5 h-5" />
@@ -1062,12 +1062,12 @@ export default function VolunteerDashboard() {
               </Link>
 
               <Link
-                href="/dashboard/grievances"
+                href="/dashboard/reports"
                 className="flex items-center justify-between p-2.5 rounded-xl hover:bg-muted/60 transition-colors border border-border/40 text-xs font-medium"
               >
                 <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-amber-600" />
-                  <span>Help & Grievances</span>
+                  <FileText className="w-4 h-4 text-fuchsia-600" />
+                  <span>Reports & Issues</span>
                 </div>
                 <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
               </Link>
@@ -1085,9 +1085,11 @@ export default function VolunteerDashboard() {
       </div>
 
       {/* ── Notifications Modal Overlay ── */}
-      {showNotifications && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
-          <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl">
+      {showNotifications &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
+            <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 max-w-lg w-full max-h-[85dvh] flex flex-col shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
                 <Bell className="w-5 h-5 text-primary" />
@@ -1138,15 +1140,16 @@ export default function VolunteerDashboard() {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* ── Aadhaar Update Modal (portaled to body for true viewport centering) ── */}
       {showAadharModal &&
         typeof document !== "undefined" &&
         createPortal(
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-            <div className="bg-card border border-border rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl space-y-4">
+            <div className="bg-card border border-border rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-xl space-y-4">
               <div className="flex items-start justify-between gap-3 pb-3 border-b border-border">
                 <div className="flex items-center gap-2.5">
                   <div className="p-2 rounded-xl bg-amber-500/15 text-amber-600 shrink-0">
@@ -1311,6 +1314,8 @@ function OfficialNssLinks() {
           key={i.key}
           href={i.url || "#"}
           target={i.url ? "_blank" : undefined}
+          rel={i.url ? "noopener noreferrer" : undefined}
+          onClick={!i.url ? (e) => e.preventDefault() : undefined}
           className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-xs border border-border ${i.bg} ${i.url
               ? "opacity-100 hover:scale-105 active:scale-95 transition-transform"
               : "opacity-40 cursor-not-allowed"

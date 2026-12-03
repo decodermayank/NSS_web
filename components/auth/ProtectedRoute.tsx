@@ -46,7 +46,7 @@ export default function ProtectedRoute({
         const requiredRoleIndex = allowedRoles.indexOf(requiredRole)
         const userRoleIndex = allowedRoles.indexOf(userRole)
 
-        if (userRoleIndex > requiredRoleIndex) {
+        if (userRoleIndex === -1 || userRoleIndex > requiredRoleIndex) {
           router.push("/unauthorized")
           return
         }
@@ -85,8 +85,8 @@ export default function ProtectedRoute({
   if (requiredRole) {
     const userRole = session.user.role
     if (requiredRole === "volunteer") {
-      // For volunteer route, user must be volunteer
-      if (userRole !== "volunteer" && userRole !== "user") {
+      // For volunteer route, allow volunteer, user, sub-admin, and admin
+      if (userRole !== "volunteer" && userRole !== "user" && userRole !== "sub-admin" && userRole !== "admin") {
         return null // Will redirect
       }
     } else {
@@ -94,7 +94,7 @@ export default function ProtectedRoute({
       const requiredRoleIndex = allowedRoles.indexOf(requiredRole)
       const userRoleIndex = allowedRoles.indexOf(userRole)
 
-      if (userRoleIndex > requiredRoleIndex) {
+      if (userRoleIndex === -1 || userRoleIndex > requiredRoleIndex) {
         return null // Will redirect
       }
     }

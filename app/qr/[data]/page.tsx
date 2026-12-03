@@ -50,7 +50,7 @@ export default function QRScanResultPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 px-4">
         <div className="text-center">
           <Loader2 className="animate-spin w-12 h-12 text-primary mx-auto mb-4" />
           <p className="text-muted-foreground">Loading volunteer information...</p>
@@ -61,7 +61,7 @@ export default function QRScanResultPage() {
 
   if (error || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 px-4">
         <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle className="text-red-600">Error</CardTitle>
@@ -95,9 +95,9 @@ export default function QRScanResultPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="flex items-start gap-3 p-4 bg-muted/50 rounded-lg">
                 <Mail className="w-5 h-5 text-primary mt-0.5" />
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm text-muted-foreground">Email</p>
-                  <p className="font-medium text-foreground">{data.email || "N/A"}</p>
+                  <p className="font-medium text-foreground break-all">{data.email || "N/A"}</p>
                 </div>
               </div>
 

@@ -151,7 +151,7 @@ export default function VolunteerMeetingsPage() {
               className="bg-card rounded-2xl border border-border p-4 sm:p-5 flex flex-col justify-between shadow-xs hover:shadow-md transition-all gap-4"
             >
               <div>
-                <div className="flex justify-between items-start mb-3">
+                <div className="flex flex-wrap justify-between items-start gap-2 mb-3">
                   <span className="bg-primary/10 text-primary px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider">
                     {meeting.status}
                   </span>

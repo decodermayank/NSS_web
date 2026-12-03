@@ -110,12 +110,12 @@ export default async function HomePage() {
           </div>
 
           {/* Main Title - Uniform Color for National Service Scheme */}
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1] mb-3">
+          <h1 className="text-3xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1] mb-3">
             National Service Scheme
           </h1>
 
           {/* Hindi Title & University */}
-          <div className="flex items-center justify-center gap-2 flex-wrap text-base sm:text-xl font-bold text-slate-700 dark:text-slate-300 mb-3">
+          <div className="flex items-center justify-center gap-2 flex-wrap text-sm sm:text-xl font-bold text-slate-700 dark:text-slate-300 mb-3 px-2">
             <span>राष्ट्रीय सेवा योजना</span>
             <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
             <span>गौतम बुद्ध विश्वविद्यालय</span>
