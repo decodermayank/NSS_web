@@ -123,9 +123,12 @@ export default function VolunteerDashboard() {
       const announcementsData = await announcementsRes.json()
       const socialPostsData = await socialPostsRes.json()
 
+      const currentRole = (session?.user as any)?.role
+      const isRegularVolunteer = currentRole === "volunteer" || currentRole === "user"
+
       if (profileData.success) {
         setCompletion(profileData.completion)
-        if (profileData.completion.percent < 100) {
+        if (isRegularVolunteer && profileData.completion.percent < 100) {
           router.push("/dashboard/profile")
           return
         }
@@ -151,7 +154,7 @@ export default function VolunteerDashboard() {
       if (projectData.success) {
         if (projectData.selectedProject) {
           setSelectedProject(projectData.selectedProject)
-        } else if (profileData.completion?.percent === 100) {
+        } else if (isRegularVolunteer && profileData.completion?.percent === 100) {
           router.push("/dashboard/projects")
           return
         }
@@ -193,7 +196,7 @@ export default function VolunteerDashboard() {
       router.replace("/login")
       return
     }
-    if (user.role !== "volunteer" && user.role !== "user") {
+    if (!["volunteer", "user", "sub-admin", "admin"].includes(user.role)) {
       router.replace("/")
       return
     }

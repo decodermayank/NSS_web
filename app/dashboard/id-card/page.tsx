@@ -29,7 +29,7 @@ export default function VolunteerIDCardPage() {
       return
     }
 
-    if (user.role !== "volunteer" && user.role !== "user") {
+    if (!["volunteer", "user", "sub-admin", "admin"].includes(user.role)) {
       router.replace("/")
       return
     }
