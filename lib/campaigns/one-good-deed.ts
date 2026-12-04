@@ -180,7 +180,7 @@ export const PARTICIPATION_STEPS: ParticipationStep[] = [
     step: "03",
     title: "Capture Your Impact",
     description:
-      "Write a short description of what you did and its outcome. Photo/video evidence is optional.",
+      "Write a short description of what you did and its outcome. After clicking a photo, upload it on Instagram by mentioning @gbu.nss and share its details in the Google Form.",
   },
   {
     step: "04",
@@ -225,9 +225,9 @@ export const CAMPAIGN_TIMELINE: TimelineItem[] = [
   },
   {
     date: "8 December 2026",
-    activity: "Top 3 Recognition",
+    activity: "Top 3 Recognition & Certificates",
     detail:
-      "Top 3 participants are recognised during the scheduled NSS event (subject to final approval).",
+      "Top 3 participants are recognised and participation certificates are provided to all verified participants (subject to final approval).",
   },
 ]
 

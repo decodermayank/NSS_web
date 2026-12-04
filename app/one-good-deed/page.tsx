@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import {
   ArrowRight,
+  Award,
   BookOpen,
   Calendar,
   CheckCircle2,
@@ -12,6 +13,7 @@ import {
   HeartHandshake,
   Image as ImageIcon,
   Info,
+  Instagram,
   Medal,
   PawPrint,
   ShieldCheck,
@@ -113,6 +115,10 @@ export default function OneGoodDeedPage() {
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-card border border-slate-200 dark:border-border text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs">
                 <Globe className="w-3.5 h-3.5 text-primary shrink-0" />
                 <span>All Colleges &amp; Universities</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-800 dark:text-emerald-200 shadow-2xs">
+                <Award className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>Certificate for All Participants</span>
               </span>
             </div>
 
@@ -314,6 +320,28 @@ export default function OneGoodDeedPage() {
             </div>
           </div>
 
+          {/* Instagram Share Callout */}
+          <div className="flex items-start gap-3 p-4 rounded-2xl bg-pink-50/70 dark:bg-pink-950/25 border border-pink-200/80 dark:border-pink-900/60">
+            <Instagram className="w-5 h-5 text-pink-600 dark:text-pink-400 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="text-xs sm:text-sm font-bold text-pink-950 dark:text-pink-200">
+                Share on Instagram &amp; Mention @gbu.nss
+              </p>
+              <p className="text-xs sm:text-sm text-pink-900/90 dark:text-pink-300/90 leading-relaxed">
+                After clicking a photo of your good deed, upload it on Instagram by mentioning{" "}
+                <a
+                  href="https://www.instagram.com/gbu.nss/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold underline decoration-pink-400 underline-offset-2 hover:text-pink-700 dark:hover:text-pink-200"
+                >
+                  @gbu.nss
+                </a>
+
+              </p>
+            </div>
+          </div>
+
           {/* Privacy & Zero-Cost Note */}
           <div className="flex items-start gap-3 p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/70">
             <ShieldCheck className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
@@ -382,7 +410,7 @@ export default function OneGoodDeedPage() {
               Your Good Deed Deserves Recognition
             </h2>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
-              The Top 3 participants will be recognised during the NSS event scheduled for{" "}
+              Every verified participant receives an official participation certificate, and the Top 3 participants will be recognised on{" "}
               <strong className="text-slate-900 dark:text-white">
                 {ONE_GOOD_DEED_CONFIG.recognitionDate}
               </strong>
@@ -392,6 +420,29 @@ export default function OneGoodDeedPage() {
               </span>
               .
             </p>
+          </div>
+
+          {/* Certificate for All Highlight Card */}
+          <div className="relative overflow-hidden bg-white dark:bg-card rounded-2xl p-4 sm:p-5 border border-emerald-200/90 dark:border-emerald-900/70 shadow-xs">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500" />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-900 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                    Certificate for All Participants
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                    Every student who completes a good deed and submits a valid entry will receive an official e-certificate from NSS Unit 1, GBU.
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center self-start sm:self-center px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold shrink-0">
+                Verified Entries
+              </span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
@@ -486,7 +537,7 @@ export default function OneGoodDeedPage() {
           </div>
 
           {postCampaign.isPublished &&
-          (postCampaign.impactStats.length > 0 || postCampaign.gallery.length > 0) ? (
+            (postCampaign.impactStats.length > 0 || postCampaign.gallery.length > 0) ? (
             <div className="space-y-6">
               {postCampaign.impactStats.length > 0 && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
