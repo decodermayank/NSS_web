@@ -24,14 +24,13 @@ import QRCode from "qrcode"
 export default function PublicEventsPage() {
   const { data: session } = useSession()
   const user = session?.user as any
-  const isLoggedInVolunteer = Boolean(user?.id && user?.role !== "student")
+  const isLoggedInVolunteer = Boolean(user?.id && ["volunteer", "admin", "sub-admin"].includes(user?.role))
 
   const [loading, setLoading] = useState(true)
   const [events, setEvents] = useState<any[]>([])
   const [selectedEvent, setSelectedEvent] = useState<any | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const [volunteerDutyRole, setVolunteerDutyRole] = useState<"participant" | "organizing_crew">("participant")
   const [studentForm, setStudentForm] = useState({
     name: "",
     rollNo: "",
@@ -103,9 +102,7 @@ export default function PublicEventsPage() {
     setSubmitting(true)
     try {
       const payload: any = { eventId: selectedEvent._id }
-      if (isLoggedInVolunteer) {
-        payload.volunteerDutyRole = volunteerDutyRole
-      } else {
+      if (!isLoggedInVolunteer) {
         payload.studentDetails = studentForm
       }
 
@@ -211,8 +208,18 @@ export default function PublicEventsPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {events.map((ev) => (
-              <Card key={ev._id} className="flex flex-col justify-between hover:shadow-md transition-shadow">
-                <CardHeader className="pb-3">
+              <Card key={ev._id} className="overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow">
+                <div>
+                  {ev.posterUrl && (
+                    <div className="aspect-video w-full overflow-hidden bg-slate-100 border-b">
+                      <img
+                        src={ev.posterUrl}
+                        alt={ev.title}
+                        className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                      />
+                    </div>
+                  )}
+                  <CardHeader className="pb-3">
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="secondary" className="capitalize text-xs">
                       {ev.category || "Campus Event"}
@@ -223,7 +230,8 @@ export default function PublicEventsPage() {
                   </div>
                   <CardTitle className="text-lg pt-2">{ev.title}</CardTitle>
                   <CardDescription className="text-xs line-clamp-2">{ev.description}</CardDescription>
-                </CardHeader>
+                  </CardHeader>
+                </div>
                 <CardContent className="space-y-4">
                   <div className="space-y-1.5 text-xs text-slate-600">
                     <div className="flex items-center gap-2">
@@ -323,21 +331,6 @@ export default function PublicEventsPage() {
               <div className="rounded-xl bg-slate-50 border p-3 text-sm">
                 <p className="font-medium text-slate-900">{user?.name}</p>
                 <p className="text-xs text-slate-500">{user?.email}</p>
-              </div>
-              <div className="space-y-1.5">
-                <Label>Participation Role</Label>
-                <Select
-                  value={volunteerDutyRole}
-                  onValueChange={(v) => setVolunteerDutyRole(v as "participant" | "organizing_crew")}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="participant">Participant</SelectItem>
-                    <SelectItem value="organizing_crew">Organizing Crew</SelectItem>
-                  </SelectContent>
-                </Select>
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setSelectedEvent(null)}>

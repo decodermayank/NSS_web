@@ -307,6 +307,7 @@ export async function POST(request: NextRequest) {
       isPublicRegistrationOpen,
       targetAudience,
       xpReward,
+      posterUrl,
     } = body
 
     if (!title || !description || !projectId || !eventDate) {
@@ -355,6 +356,7 @@ export async function POST(request: NextRequest) {
       isPublicRegistrationOpen: Boolean(isPublicRegistrationOpen),
       targetAudience: targetAudience || (isPublicRegistrationOpen ? "open_to_all" : "volunteers_only"),
       xpReward: xpReward !== undefined ? Number(xpReward) : 20,
+      posterUrl: typeof posterUrl === "string" && posterUrl.trim() ? posterUrl.trim() : undefined,
       attendanceExtensionMinutes: attendanceExtensionMinutes ? parseInt(attendanceExtensionMinutes) : 30,
       nssHours: nssHours ? parseFloat(nssHours) : undefined,
     })
@@ -528,6 +530,16 @@ export async function PATCH(request: NextRequest) {
     } else if (updateData.locationCoordinates === null) {
       mongoUpdate.$unset = { locationCoordinates: 1 }
       delete updateData.locationCoordinates
+    }
+
+    if (typeof updateData.posterUrl === "string") {
+      const trimmedPoster = updateData.posterUrl.trim()
+      if (trimmedPoster) {
+        updateData.posterUrl = trimmedPoster
+      } else {
+        mongoUpdate.$unset = { ...(mongoUpdate.$unset || {}), posterUrl: 1 }
+        delete updateData.posterUrl
+      }
     }
 
     // Copy remaining fields into $set

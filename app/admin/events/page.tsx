@@ -34,6 +34,7 @@ import { useSession } from "next-auth/react"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import AdminHeader from "@/components/admin/AdminHeader"
 import EventLocationPicker from "@/components/admin/EventLocationPicker"
+import EventPosterUploader from "@/components/admin/EventPosterUploader"
 
 export default function EventsPage() {
   const [events, setEvents] = useState<any[]>([])
@@ -88,6 +89,7 @@ export default function EventsPage() {
     attendanceExtensionMinutes: "",
     nssHours: "",
     slug: "",
+    posterUrl: "",
     isPublicRegistrationOpen: false,
     targetAudience: "volunteers_only" as "volunteers_only" | "all_students" | "open_to_all",
   })
@@ -397,6 +399,7 @@ export default function EventsPage() {
           : undefined,
         nssHours: formData.nssHours ? parseFloat(formData.nssHours) : undefined,
         slug: formData.slug.trim() || undefined,
+        posterUrl: formData.posterUrl.trim(),
         isPublicRegistrationOpen: formData.isPublicRegistrationOpen,
         targetAudience: formData.targetAudience,
       }
@@ -471,6 +474,7 @@ export default function EventsPage() {
       attendanceExtensionMinutes: event.attendanceExtensionMinutes?.toString() || "",
       nssHours: event.nssHours?.toString() || "",
       slug: event.slug || "",
+      posterUrl: event.posterUrl || "",
       isPublicRegistrationOpen: Boolean(event.isPublicRegistrationOpen),
       targetAudience: event.targetAudience || "volunteers_only",
     })
@@ -1018,7 +1022,15 @@ export default function EventsPage() {
                         </div>
                       </td>
 
-                      {/* Project */}
+                      {/* Event Poster Upload & 16:9 Cropper */}
+                    <div className="md:col-span-2 rounded-xl border border-border bg-muted/10 p-3.5">
+                      <EventPosterUploader
+                        value={formData.posterUrl}
+                        onChange={(url) => setFormData((prev) => ({ ...prev, posterUrl: url }))}
+                      />
+                    </div>
+
+                    {/* Project */}
                       <td className="px-5 py-4 text-xs font-medium text-foreground">
                         <span className="inline-block px-2.5 py-1 rounded-md bg-muted text-foreground border border-border">
                           {event.projectName || "General NSS"}
@@ -1322,6 +1334,14 @@ export default function EventsPage() {
                         rows={3}
                         className="w-full px-3.5 py-2 text-sm border border-border rounded-xl bg-background focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
                         placeholder="Provide details about the event, activities, objectives, and instructions..."
+                      />
+                    </div>
+
+                    {/* Event Poster Upload & 16:9 Cropper */}
+                    <div className="md:col-span-2 rounded-xl border border-border bg-muted/10 p-3.5">
+                      <EventPosterUploader
+                        value={formData.posterUrl}
+                        onChange={(url) => setFormData((prev) => ({ ...prev, posterUrl: url }))}
                       />
                     </div>
 

@@ -76,7 +76,7 @@ type FilterTab = "all" | "events" | "quizzes"
 export default function PublicEventsAndQuizzesPage() {
   const { data: session } = useSession()
   const user = session?.user as any
-  const isLoggedInVolunteer = Boolean(user?.id && user?.role !== "student")
+  const isLoggedInVolunteer = Boolean(user?.id && ["volunteer", "admin", "sub-admin"].includes(user?.role))
 
   const [loading, setLoading] = useState(true)
   const [events, setEvents] = useState<PublicEvent[]>([])
@@ -87,7 +87,6 @@ export default function PublicEventsAndQuizzesPage() {
   // Inline event registration & QR pass state (no page redirect required)
   const [selectedEvent, setSelectedEvent] = useState<PublicEvent | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [volunteerDutyRole, setVolunteerDutyRole] = useState<"participant" | "organizing_crew">("participant")
   const [studentForm, setStudentForm] = useState({
     name: "",
     rollNo: "",
@@ -152,9 +151,7 @@ export default function PublicEventsAndQuizzesPage() {
     setSubmitting(true)
     try {
       const payload: any = { eventId: selectedEvent._id }
-      if (isLoggedInVolunteer) {
-        payload.volunteerDutyRole = volunteerDutyRole
-      } else {
+      if (!isLoggedInVolunteer) {
         payload.studentDetails = studentForm
       }
 
@@ -627,20 +624,9 @@ export default function PublicEventsAndQuizzesPage() {
             </div>
           ) : isLoggedInVolunteer ? (
             <div className="space-y-4 py-2">
-              <div className="space-y-2">
-                <Label>Select Your Event Duty Role</Label>
-                <Select
-                  value={volunteerDutyRole}
-                  onValueChange={(v) => setVolunteerDutyRole(v as "participant" | "organizing_crew")}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="participant">Participant (Attending)</SelectItem>
-                    <SelectItem value="organizing_crew">Organizing Crew / Volunteer Duty</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-900 border p-3 text-sm">
+                <p className="font-medium text-slate-900 dark:text-white">{user?.name}</p>
+                <p className="text-xs text-slate-500">{user?.email}</p>
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setSelectedEvent(null)}>

@@ -25,6 +25,7 @@ export interface IEvent extends Document {
   isPublicRegistrationOpen?: boolean
   xpReward?: number
   category?: string
+  posterUrl?: string
   checklistStatus?: {
     preEvent: boolean
     duringEvent: boolean
@@ -124,6 +125,10 @@ const EventSchema = new Schema<IEvent>(
       type: String,
       trim: true,
       default: "general",
+    },
+    posterUrl: {
+      type: String,
+      trim: true,
     },
     checklistStatus: {
       preEvent: { type: Boolean, default: false },

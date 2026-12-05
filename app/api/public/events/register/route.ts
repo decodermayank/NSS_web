@@ -38,7 +38,9 @@ export async function POST(request: NextRequest) {
     let participantType: "volunteer" | "student" = "student"
     const hasStudentDetails = Boolean(studentDetails && studentDetails.email)
 
-    if (!hasStudentDetails && session?.user?.id && session.user.role !== "student") {
+    const isVolunteerRole = (r?: string) => r === "volunteer" || r === "admin" || r === "sub-admin"
+
+    if (!hasStudentDetails && session?.user?.id && isVolunteerRole(session.user.role)) {
       user = await User.findById(session.user.id)
       participantType = "volunteer"
     } else {
@@ -66,7 +68,7 @@ export async function POST(request: NextRequest) {
           school: String(s.school).trim(),
           semester: s.semester ? String(s.semester).trim() : "",
         })
-      } else if (user.role === "student") {
+      } else if (user.role === "student" || user.role === "user") {
         user.rollNo = String(s.rollNo).trim()
         user.school = String(s.school).trim()
         if (s.semester) user.semester = String(s.semester).trim()
@@ -105,7 +107,7 @@ export async function POST(request: NextRequest) {
         eventId: event._id,
         registrationStatus: "registered",
         participantType,
-        volunteerDutyRole: participantType === "volunteer" ? volunteerDutyRole || "participant" : "participant",
+        volunteerDutyRole: "participant",
         studentDetails: participantType === "student" ? studentDetails : undefined,
         ticketCode,
       })

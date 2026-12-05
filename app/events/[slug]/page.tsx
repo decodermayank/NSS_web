@@ -30,14 +30,13 @@ export default function PublicEventDetailPage() {
   const slug = params?.slug
   const { data: session } = useSession()
   const user = session?.user as any
-  const isLoggedInVolunteer = Boolean(user?.id && user?.role !== "student")
+  const isLoggedInVolunteer = Boolean(user?.id && ["volunteer", "admin", "sub-admin"].includes(user?.role))
 
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [event, setEvent] = useState<any | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const [volunteerDutyRole, setVolunteerDutyRole] = useState<"participant" | "organizing_crew">("participant")
   const [studentForm, setStudentForm] = useState({
     name: "",
     rollNo: "",
@@ -94,9 +93,7 @@ export default function PublicEventDetailPage() {
     setSubmitting(true)
     try {
       const payload: any = { eventId: event._id }
-      if (isLoggedInVolunteer) {
-        payload.volunteerDutyRole = volunteerDutyRole
-      } else {
+      if (!isLoggedInVolunteer) {
         payload.studentDetails = studentForm
       }
 
@@ -198,87 +195,194 @@ export default function PublicEventDetailPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
-            {/* Left: Event Details */}
-            <Card className="lg:col-span-3">
-              <CardHeader className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="outline" className="capitalize">
-                    {event.status}
-                  </Badge>
-                  {event.xpReward ? (
-                    <Badge className="bg-amber-100 text-amber-800 border-amber-200">+{event.xpReward} XP</Badge>
-                  ) : null}
-                  {event.nssHours ? (
-                    <Badge className="bg-blue-50 text-blue-700 border-blue-200">{event.nssHours} NSS Hours</Badge>
-                  ) : null}
-                </div>
-                <CardTitle className="text-xl sm:text-2xl">{event.title}</CardTitle>
-                {(event.projectId?.title || event.projectId?.name) && (
-                  <CardDescription>
-                    Project: {event.projectId?.title || event.projectId?.name}
-                  </CardDescription>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            {/* Left: Poster / Branded Hero + Event Details */}
+            <div className="lg:col-span-7 space-y-6">
+              <Card className="overflow-hidden border-slate-200/80 shadow-sm">
+                {event.posterUrl ? (
+                  <div className="relative aspect-video w-full bg-slate-950 overflow-hidden">
+                    <img
+                      src={event.posterUrl}
+                      alt={event.title}
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+                    <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
+                      <Badge className="bg-white/95 text-slate-900 border-0 shadow-xs capitalize font-semibold">
+                        {event.status}
+                      </Badge>
+                      {event.xpReward ? (
+                        <Badge className="bg-amber-400/95 text-slate-950 border-0 shadow-xs font-semibold">
+                          +{event.xpReward} XP
+                        </Badge>
+                      ) : null}
+                      {event.nssHours ? (
+                        <Badge className="bg-blue-600/95 text-white border-0 shadow-xs font-semibold">
+                          {event.nssHours} NSS Hours
+                        </Badge>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-indigo-700 to-slate-900 px-6 py-8 sm:px-8 sm:py-10 text-white">
+                    <div
+                      className="pointer-events-none absolute inset-0 opacity-15"
+                      style={{
+                        backgroundImage:
+                          "radial-gradient(circle at 20% 20%, rgba(255,255,255,0.45) 0%, transparent 45%), radial-gradient(circle at 80% 80%, rgba(99,102,241,0.5) 0%, transparent 50%)",
+                      }}
+                    />
+                    <div className="relative space-y-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge className="bg-white/20 text-white border-white/25 backdrop-blur-xs capitalize">
+                          {event.status}
+                        </Badge>
+                        {event.xpReward ? (
+                          <Badge className="bg-amber-400 text-slate-950 border-0 font-semibold">
+                            +{event.xpReward} XP
+                          </Badge>
+                        ) : null}
+                        {event.nssHours ? (
+                          <Badge className="bg-sky-400/25 text-sky-100 border-sky-300/30">
+                            {event.nssHours} NSS Hours
+                          </Badge>
+                        ) : null}
+                      </div>
+                      <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                        {event.title}
+                      </h1>
+                      {(event.projectId?.title || event.projectId?.name) && (
+                        <p className="text-xs sm:text-sm text-blue-100/90 font-medium">
+                          NSS Project: {event.projectId?.title || event.projectId?.name}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 )}
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm text-slate-700 whitespace-pre-line leading-relaxed">{event.description}</p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t text-xs sm:text-sm text-slate-600">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-blue-600 shrink-0" />
-                    <span>
-                      {new Date(event.eventDate).toLocaleDateString("en-IN", {
-                        weekday: "short",
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </span>
-                  </div>
-                  {(event.startTime || event.endTime) && (
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-blue-600 shrink-0" />
-                      <span>
-                        {event.startTime
-                          ? new Date(event.startTime).toLocaleTimeString("en-IN", {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })
-                          : ""}
-                        {event.endTime
-                          ? ` – ${new Date(event.endTime).toLocaleTimeString("en-IN", {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}`
-                          : ""}
-                      </span>
+                <CardContent className="p-5 sm:p-7 space-y-6">
+                  {event.posterUrl && (
+                    <div className="space-y-1.5">
+                      <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                        {event.title}
+                      </h1>
+                      {(event.projectId?.title || event.projectId?.name) && (
+                        <p className="text-sm font-medium text-blue-700">
+                          Project: {event.projectId?.title || event.projectId?.name}
+                        </p>
+                      )}
                     </div>
                   )}
-                  {event.location && (
-                    <div className="flex items-center gap-2 sm:col-span-2">
-                      <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
-                      <span>{event.location}</span>
-                    </div>
-                  )}
-                  <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 text-blue-600 shrink-0" />
-                    <span>
-                      {event.currentParticipants || 0}
-                      {event.maxParticipants ? ` / ${event.maxParticipants}` : ""} Registered
-                    </span>
-                  </div>
-                  {event.coordinator && (
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Coordinator: {event.coordinator}</span>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
 
-            {/* Right: Registration / QR Pass */}
-            <Card className="lg:col-span-2">
+                  {/* Quick Key Info Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+                      <div className="rounded-lg bg-blue-100/80 p-2 text-blue-700 shrink-0">
+                        <Calendar className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                          Date
+                        </p>
+                        <p className="text-sm font-semibold text-slate-900">
+                          {new Date(event.eventDate).toLocaleDateString("en-IN", {
+                            weekday: "short",
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </p>
+                      </div>
+                    </div>
+
+                    {(event.startTime || event.endTime) && (
+                      <div className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+                        <div className="rounded-lg bg-indigo-100/80 p-2 text-indigo-700 shrink-0">
+                          <Clock className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            Timing
+                          </p>
+                          <p className="text-sm font-semibold text-slate-900">
+                            {event.startTime
+                              ? new Date(event.startTime).toLocaleTimeString("en-IN", {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })
+                              : ""}
+                            {event.endTime
+                              ? ` – ${new Date(event.endTime).toLocaleTimeString("en-IN", {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}`
+                              : ""}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {event.location && (
+                      <div className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 sm:col-span-2">
+                        <div className="rounded-lg bg-emerald-100/80 p-2 text-emerald-700 shrink-0">
+                          <MapPin className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            Venue
+                          </p>
+                          <p className="text-sm font-semibold text-slate-900">{event.location}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+                      <div className="rounded-lg bg-amber-100/80 p-2 text-amber-700 shrink-0">
+                        <Users className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                          Registrations
+                        </p>
+                        <p className="text-sm font-semibold text-slate-900">
+                          {event.currentParticipants || 0}
+                          {event.maxParticipants ? ` / ${event.maxParticipants}` : ""} Registered
+                        </p>
+                      </div>
+                    </div>
+
+                    {event.coordinator && (
+                      <div className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+                        <div className="rounded-lg bg-purple-100/80 p-2 text-purple-700 shrink-0">
+                          <CheckCircle2 className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            Coordinator
+                          </p>
+                          <p className="text-sm font-semibold text-slate-900 truncate">
+                            {event.coordinator}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Description */}
+                  <div className="space-y-2 border-t border-slate-100 pt-5">
+                    <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
+                      About This Event
+                    </h2>
+                    <p className="text-sm sm:text-[15px] text-slate-700 whitespace-pre-line leading-relaxed">
+                      {event.description}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Right: Sticky Registration / QR Pass */}
+            <Card className="lg:col-span-5 lg:sticky lg:top-20 border-slate-200/90 shadow-md">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <QrCode className="w-5 h-5 text-blue-600" />
@@ -338,21 +442,6 @@ export default function PublicEventDetailPage() {
                     <div className="rounded-xl bg-slate-50 border p-3 text-sm">
                       <p className="font-medium text-slate-900">{user?.name}</p>
                       <p className="text-xs text-slate-500">{user?.email}</p>
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label>Participation Role</Label>
-                      <Select
-                        value={volunteerDutyRole}
-                        onValueChange={(v) => setVolunteerDutyRole(v as "participant" | "organizing_crew")}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="participant">Participant</SelectItem>
-                          <SelectItem value="organizing_crew">Organizing Crew</SelectItem>
-                        </SelectContent>
-                      </Select>
                     </div>
                     <Button onClick={handleRegister} disabled={submitting} className="w-full">
                       {submitting && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
