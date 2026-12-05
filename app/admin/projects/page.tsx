@@ -1,6 +1,7 @@
 "use client"
 
 import { ReactNode, useEffect, useMemo, useState } from "react"
+import { createPortal } from "react-dom"
 import { useSession } from "next-auth/react"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import AdminHeader from "@/components/admin/AdminHeader"
@@ -373,7 +374,7 @@ export default function ProjectManagementPage() {
 
       <div className="p-3 sm:p-5 md:p-6 space-y-4 sm:space-y-6 admin-fade-in">
         {/* Analytics Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
           <div className="admin-stat-card group">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -383,13 +384,13 @@ export default function ProjectManagementPage() {
                 {loading ? (
                   <div className="h-8 w-14 bg-slate-200/70 animate-pulse rounded-md" />
                 ) : (
-                  <p className="text-2xl sm:text-3xl font-bold text-[#0f1f3d] leading-none">
+                  <p className="text-xl sm:text-3xl font-bold text-[#0f1f3d] leading-none">
                     {analytics?.totalProjects ?? totalProjects}
                   </p>
                 )}
               </div>
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
-                <FolderKanban className="w-5 h-5" />
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <FolderKanban className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
             </div>
           </div>
@@ -403,20 +404,20 @@ export default function ProjectManagementPage() {
                 {loading ? (
                   <div className="h-8 w-16 bg-slate-200/70 animate-pulse rounded-md" />
                 ) : (
-                  <p className="text-2xl sm:text-3xl font-bold text-[#0f1f3d] leading-none">
+                  <p className="text-xl sm:text-3xl font-bold text-[#0f1f3d] leading-none">
                     {analytics?.totalVolunteers ?? 0}
                   </p>
                 )}
               </div>
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
-                <Users className="w-5 h-5" />
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <Users className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
             </div>
           </div>
 
           <div
             onClick={() => analytics?.mostPopularProject && fetchProjectVolunteers(analytics.mostPopularProject)}
-            className={`admin-stat-card group ${analytics?.mostPopularProject ? "cursor-pointer" : ""}`}
+            className={`admin-stat-card group col-span-2 sm:col-span-1 ${analytics?.mostPopularProject ? "cursor-pointer" : ""}`}
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
@@ -438,8 +439,8 @@ export default function ProjectManagementPage() {
                   <p className="text-sm text-muted-foreground">No enrollments yet</p>
                 )}
               </div>
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
-                <TrendingUp className="w-5 h-5" />
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
             </div>
           </div>
@@ -553,14 +554,14 @@ export default function ProjectManagementPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4">{renderCapacity(project)}</td>
-                      <td className="px-6 py-4">{getStatusBadge(project.status)}</td>
+                      <td className="px-6 py-4 whitespace-nowrap">{getStatusBadge(project.status)}</td>
                       <td className="px-6 py-4 text-sm text-muted-foreground">
                         <span className="inline-flex items-center gap-1.5">
                           <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                           <span className="line-clamp-2 max-w-[180px]">{project.location || "N/A"}</span>
                         </span>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => fetchProjectVolunteers(project)}
@@ -596,18 +597,30 @@ export default function ProjectManagementPage() {
               {filteredProjects.map((project) => (
                 <div key={project._id} className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="font-semibold text-foreground text-sm">{project.title}</p>
-                      <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{project.description}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-foreground text-sm leading-snug">{project.title}</p>
+                      {project.category && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">
+                          <Tag className="w-3 h-3" />
+                          {project.category}
+                        </span>
+                      )}
+                      <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{project.description}</p>
+                      {project.coordinator && (
+                        <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-1">
+                          <UserCheck className="w-3 h-3 shrink-0" />
+                          <span className="truncate">{project.coordinator}</span>
+                        </p>
+                      )}
                     </div>
-                    {getStatusBadge(project.status)}
+                    <div className="shrink-0">{getStatusBadge(project.status)}</div>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                     {renderCapacity(project)}
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground min-w-0">
                       <MapPin className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate max-w-[140px]">{project.location || "N/A"}</span>
+                      <span className="truncate max-w-[160px]">{project.location || "N/A"}</span>
                     </div>
                   </div>
 
@@ -639,7 +652,7 @@ export default function ProjectManagementPage() {
 
             {/* Pagination */}
             {totalProjects > 0 && (
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-3.5 border-t border-border bg-muted/30">
+              <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-3.5 border-t border-border bg-muted/30">
                 <div className="text-xs sm:text-sm text-muted-foreground">
                   Showing {(currentPage - 1) * projectsPerPage + 1}–
                   {Math.min(currentPage * projectsPerPage, totalProjects)} of {totalProjects} projects
@@ -671,30 +684,41 @@ export default function ProjectManagementPage() {
         )}
 
         {/* Add/Edit Modal */}
-        {showModal && (
-          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
-            <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl smooth-modal">
-              <div className="flex items-center justify-between pb-4 mb-5 border-b border-border">
-                <div>
-                  <h2 className="text-xl font-bold text-foreground">
-                    {editingProject ? "Edit Project" : "Add New Project"}
-                  </h2>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Configure project details, capacity, and volunteer status
-                  </p>
+        {showModal &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div
+              className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4"
+              onClick={(e) => {
+                if (e.target === e.currentTarget && !submitting) {
+                  setShowModal(false)
+                  setEditingProject(null)
+                }
+              }}
+            >
+              <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 max-w-2xl w-full max-h-[90dvh] flex flex-col shadow-2xl smooth-modal">
+                <div className="flex items-center justify-between pb-3 sm:pb-4 mb-4 border-b border-border shrink-0">
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-foreground">
+                      {editingProject ? "Edit Project" : "Add New Project"}
+                    </h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Configure project details, capacity, and volunteer status
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowModal(false)
+                      setEditingProject(null)
+                    }}
+                    className="p-2 hover:bg-muted rounded-xl transition-colors shrink-0"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 </div>
-                <button
-                  onClick={() => {
-                    setShowModal(false)
-                    setEditingProject(null)
-                  }}
-                  className="p-2 hover:bg-muted rounded-xl transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-4 overflow-y-auto flex-1 min-h-0 pr-1">
                 <div>
                   <label className="block text-xs sm:text-sm font-medium text-foreground mb-1.5">Title *</label>
                   <input
@@ -800,21 +824,21 @@ export default function ProjectManagementPage() {
                   </select>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-4 border-t border-border">
+                <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-4 border-t border-border">
                   <button
                     type="button"
                     onClick={() => {
                       setShowModal(false)
                       setEditingProject(null)
                     }}
-                    className="px-4 py-2 text-sm font-medium border border-border rounded-xl hover:bg-muted transition-colors"
+                    className="w-full sm:w-auto px-4 py-2 text-sm font-medium border border-border rounded-xl hover:bg-muted transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-60"
+                    className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-60"
                   >
                     {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                     {submitting ? "Saving..." : "Save Project"}
@@ -822,104 +846,119 @@ export default function ProjectManagementPage() {
                 </div>
               </form>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
         {/* Volunteers Modal */}
-        {selectedProject && (
-          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
-            <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl smooth-modal">
-              <div className="flex items-start justify-between gap-3 pb-4 mb-4 border-b border-border">
-                <div className="min-w-0">
-                  <h2 className="text-lg sm:text-xl font-bold text-foreground truncate">{selectedProject.title}</h2>
-                  <p className="text-xs sm:text-sm text-muted-foreground">
-                    Enrolled Volunteers ({projectVolunteers.length}
-                    {selectedProject.maxVolunteers ? ` / ${selectedProject.maxVolunteers}` : ""})
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {projectVolunteers.length > 0 && (
+        {selectedProject &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div
+              className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) {
+                  setSelectedProject(null)
+                  setProjectVolunteers([])
+                }
+              }}
+            >
+              <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 max-w-2xl w-full max-h-[90dvh] flex flex-col shadow-2xl smooth-modal">
+                <div className="flex items-start justify-between gap-2 sm:gap-3 pb-3 sm:pb-4 mb-3 sm:mb-4 border-b border-border shrink-0">
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-base sm:text-xl font-bold text-foreground truncate">{selectedProject.title}</h2>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
+                      Enrolled Volunteers ({projectVolunteers.length}
+                      {selectedProject.maxVolunteers ? ` / ${selectedProject.maxVolunteers}` : ""})
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    {projectVolunteers.length > 0 && (
+                      <button
+                        onClick={handleExportVolunteersCsv}
+                        className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-xl border border-border hover:bg-muted transition-colors"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        CSV
+                      </button>
+                    )}
                     <button
-                      onClick={handleExportVolunteersCsv}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-border hover:bg-muted transition-colors"
+                      onClick={() => {
+                        setSelectedProject(null)
+                        setProjectVolunteers([])
+                      }}
+                      className="p-2 hover:bg-muted rounded-xl transition-colors"
                     >
-                      <Download className="w-3.5 h-3.5" />
-                      CSV
+                      <X className="w-5 h-5" />
                     </button>
-                  )}
-                  <button
-                    onClick={() => {
-                      setSelectedProject(null)
-                      setProjectVolunteers([])
-                    }}
-                    className="p-2 hover:bg-muted rounded-xl transition-colors"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-
-              {projectVolunteers.length > 0 && (
-                <div className="relative mb-3">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                  <input
-                    type="text"
-                    value={volunteerSearch}
-                    onChange={(e) => setVolunteerSearch(e.target.value)}
-                    placeholder="Filter volunteers by name or email..."
-                    className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm border border-border rounded-xl bg-background outline-none focus:ring-2 focus:ring-primary/30"
-                  />
-                </div>
-              )}
-
-              <div className="overflow-y-auto space-y-2 pr-1">
-                {volunteersLoading ? (
-                  <div className="py-12 text-center">
-                    <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto mb-2" />
-                    <p className="text-xs text-muted-foreground">Loading volunteers...</p>
                   </div>
-                ) : filteredModalVolunteers.length === 0 ? (
-                  <div className="py-10 text-center text-muted-foreground text-sm">
-                    {projectVolunteers.length === 0
-                      ? "No volunteers enrolled in this project yet."
-                      : "No volunteers match your search."}
+                </div>
+
+                {projectVolunteers.length > 0 && (
+                  <div className="relative mb-3 shrink-0">
+                    <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <input
+                      type="text"
+                      value={volunteerSearch}
+                      onChange={(e) => setVolunteerSearch(e.target.value)}
+                      placeholder="Filter volunteers by name or email..."
+                      className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm border border-border rounded-xl bg-background outline-none focus:ring-2 focus:ring-primary/30"
+                    />
                   </div>
-                ) : (
-                  filteredModalVolunteers.map((volunteer) => (
-                    <div
-                      key={volunteer._id}
-                      className="flex items-center justify-between gap-3 p-3.5 bg-muted/40 border border-border/60 rounded-xl"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold text-sm flex items-center justify-center shrink-0">
-                          {volunteer.name?.charAt(0)?.toUpperCase() || "V"}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-medium text-sm text-foreground truncate">{volunteer.name}</p>
-                          <p className="text-xs text-muted-foreground truncate">{volunteer.email}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 shrink-0">
-                        <p className="text-xs text-muted-foreground hidden sm:block whitespace-nowrap">
-                          Joined {new Date(volunteer.selectedAt).toLocaleDateString("en-IN")}
-                        </p>
-                        {isSuperAdmin && (
-                          <button
-                            onClick={() => handleRemoveVolunteer(volunteer._id)}
-                            className="px-2.5 py-1.5 text-xs font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
-                            disabled={removingVolunteerId === volunteer._id}
-                          >
-                            {removingVolunteerId === volunteer._id ? "Removing..." : "Remove"}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))
                 )}
+
+                <div className="flex-1 min-h-0 overflow-y-auto space-y-2 pr-1">
+                  {volunteersLoading ? (
+                    <div className="py-12 text-center">
+                      <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto mb-2" />
+                      <p className="text-xs text-muted-foreground">Loading volunteers...</p>
+                    </div>
+                  ) : filteredModalVolunteers.length === 0 ? (
+                    <div className="py-10 text-center text-muted-foreground text-sm">
+                      {projectVolunteers.length === 0
+                        ? "No volunteers enrolled in this project yet."
+                        : "No volunteers match your search."}
+                    </div>
+                  ) : (
+                    filteredModalVolunteers.map((volunteer) => (
+                      <div
+                        key={volunteer._id}
+                        className="flex items-center justify-between gap-2.5 sm:gap-3 p-3 sm:p-3.5 bg-muted/40 border border-border/60 rounded-xl"
+                      >
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-primary/10 text-primary font-bold text-xs sm:text-sm flex items-center justify-center shrink-0">
+                            {volunteer.name?.charAt(0)?.toUpperCase() || "V"}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-medium text-xs sm:text-sm text-foreground truncate">{volunteer.name}</p>
+                            <p className="text-[11px] sm:text-xs text-muted-foreground truncate">{volunteer.email}</p>
+                            <p className="text-[11px] text-muted-foreground sm:hidden mt-0.5">
+                              Joined {new Date(volunteer.selectedAt).toLocaleDateString("en-IN")}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0">
+                          <p className="text-xs text-muted-foreground hidden sm:block whitespace-nowrap">
+                            Joined {new Date(volunteer.selectedAt).toLocaleDateString("en-IN")}
+                          </p>
+                          {isSuperAdmin && (
+                            <button
+                              onClick={() => handleRemoveVolunteer(volunteer._id)}
+                              className="px-2.5 py-1.5 text-xs font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
+                              disabled={removingVolunteerId === volunteer._id}
+                            >
+                              {removingVolunteerId === volunteer._id ? "Removing..." : "Remove"}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
-            </div>
-          </div>
-        )}
+            </div>,
+            document.body
+          )}
       </div>
     </ProtectedRoute>
   )

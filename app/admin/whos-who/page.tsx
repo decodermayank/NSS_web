@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import Link from "next/link"
 import AdminHeader from "@/components/admin/AdminHeader"
 import {
@@ -467,9 +468,11 @@ export default function AdminWhosWhoPage() {
       )}
 
       {/* Add / Edit Member Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-card border border-slate-200 dark:border-border rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
+      {isModalOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+            <div className="bg-white dark:bg-card border border-slate-200 dark:border-border rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto shadow-2xl animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-slate-200 dark:border-border flex items-center justify-between">
               <h2 className="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
@@ -485,7 +488,7 @@ export default function AdminWhosWhoPage() {
             </div>
 
             {/* Modal Body Form */}
-            <form onSubmit={handleSave} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+            <form onSubmit={handleSave} className="p-4 sm:p-6 space-y-4 max-h-[75dvh] overflow-y-auto">
               {modalError && (
                 <div className="p-3 rounded-lg bg-red-50 text-red-700 text-xs font-medium border border-red-200 flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -797,8 +800,9 @@ export default function AdminWhosWhoPage() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
       </div>
     </>
   )

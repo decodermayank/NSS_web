@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { createPortal } from "react-dom"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import AdminHeader from "@/components/admin/AdminHeader"
 import { useToast } from "@/hooks/use-toast"
@@ -586,9 +587,11 @@ export default function AttendanceReviewPage() {
       </div>
 
       {/* Review Modal */}
-      {selectedRecord && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4">
-          <div className="bg-card rounded-2xl border border-border shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto smooth-modal">
+      {selectedRecord &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4">
+            <div className="bg-card rounded-2xl border border-border shadow-2xl max-w-4xl w-full max-h-[90dvh] overflow-y-auto smooth-modal">
             <div className="flex flex-wrap items-start justify-between gap-2 p-5 sm:p-6 border-b border-border">
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-muted-foreground mb-1 uppercase tracking-wider">Attendance Review</p>
@@ -761,29 +764,33 @@ export default function AttendanceReviewPage() {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* Photo Zoom Lightbox */}
-      {zoomPhoto && (
-        <div
-          onClick={() => setZoomPhoto(null)}
-          className="fixed inset-0 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center z-[60] p-4"
-        >
-          <div className="relative max-w-3xl w-full" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between text-white mb-2">
-              <span className="text-sm font-semibold">{zoomPhoto.label}</span>
-              <button
-                onClick={() => setZoomPhoto(null)}
-                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
+      {zoomPhoto &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            onClick={() => setZoomPhoto(null)}
+            className="fixed inset-0 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center z-[110] p-4"
+          >
+            <div className="relative max-w-3xl w-full" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between text-white mb-2">
+                <span className="text-sm font-semibold">{zoomPhoto.label}</span>
+                <button
+                  onClick={() => setZoomPhoto(null)}
+                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <img src={zoomPhoto.src} alt={zoomPhoto.label} className="w-full max-h-[80dvh] object-contain rounded-2xl border border-white/10" />
             </div>
-            <img src={zoomPhoto.src} alt={zoomPhoto.label} className="w-full max-h-[80vh] object-contain rounded-2xl border border-white/10" />
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </ProtectedRoute>
   )
 }

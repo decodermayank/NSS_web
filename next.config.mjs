@@ -10,6 +10,9 @@ const nextConfig = {
     unoptimized: true,
   },
   serverExternalPackages: ['nodemailer'],
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'recharts', 'date-fns'],
+  },
 }
 
 export default nextConfig

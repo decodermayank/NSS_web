@@ -112,21 +112,21 @@ export default function RegisterPage() {
   // Helper function to sanitize form data for localStorage
   const sanitizeFormData = (data: FormData): any => {
     const sanitized: any = {}
-    
+
     Object.keys(data).forEach((key) => {
       const value = data[key]
-      
+
       // Skip File objects (they should be URLs after upload)
       if (value instanceof File) {
         return
       }
-      
+
       // Handle null/undefined
       if (value === null || value === undefined) {
         sanitized[key] = null
         return
       }
-      
+
       // Handle nested objects (like specialCampDetails)
       if (typeof value === "object" && !Array.isArray(value) && value.constructor === Object) {
         const nestedSanitized: any = {}
@@ -140,7 +140,7 @@ export default function RegisterPage() {
         sanitized[key] = nestedSanitized
         return
       }
-      
+
       // Handle arrays
       if (Array.isArray(value)) {
         sanitized[key] = value.map((item) => {
@@ -149,11 +149,11 @@ export default function RegisterPage() {
         })
         return
       }
-      
+
       // Handle primitives (string, number, boolean)
       sanitized[key] = value
     })
-    
+
     return sanitized
   }
 
@@ -249,10 +249,10 @@ export default function RegisterPage() {
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       // Check if form has any meaningful data
-      const hasData = 
-        formData.nameEnglish || 
-        formData.emailId || 
-        formData.mobileNo || 
+      const hasData =
+        formData.nameEnglish ||
+        formData.emailId ||
+        formData.mobileNo ||
         formData.programOfficerName ||
         formData.unitNo
 
@@ -365,10 +365,10 @@ export default function RegisterPage() {
             </div>
           </div>
           <h2 className="text-base sm:text-xl font-semibold text-foreground mb-1 sm:mb-2 px-1 leading-snug">
-            Volunteer Registration / Renewal Application Form 2025-26
+            Volunteer Registration / Renewal Application Form 2026-27
           </h2>
           <p className="text-xs sm:text-base text-muted-foreground px-1 break-words">
-            स्वयंसेवक पंजीकरण / नवीनीकरण आवेदन पत्र 2025-26
+            स्वयंसेवक पंजीकरण / नवीनीकरण आवेदन पत्र 2026-27
           </p>
         </div>
 

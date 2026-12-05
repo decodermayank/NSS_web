@@ -4,7 +4,7 @@ export interface IUser extends Document {
   name: string
   email: string
   password: string
-  role: "admin" | "sub-admin" | "user" | "volunteer"
+  role: "admin" | "sub-admin" | "user" | "volunteer" | "student"
   hierarchy?: "president" | "vice-president" | "convener" | "co-convener" | "member" | "program-officer" | "mentor" | ""
   permissions?: string[]
   mustChangePassword?: boolean
@@ -16,6 +16,14 @@ export interface IUser extends Document {
   designation?: string
   department?: string
   address?: string
+  // Campus & Gamification fields (additive)
+  rollNo?: string
+  school?: string
+  semester?: string
+  xp?: number
+  level?: number
+  badges?: string[]
+  lastActiveMonth?: string
   createdAt: Date
   updatedAt: Date
 }
@@ -41,7 +49,7 @@ const UserSchema = new Schema<IUser>(
     },
     role: {
       type: String,
-      enum: ["admin", "sub-admin", "user", "volunteer"],
+      enum: ["admin", "sub-admin", "user", "volunteer", "student"],
       default: "user",
     },
     hierarchy: {
@@ -88,6 +96,38 @@ const UserSchema = new Schema<IUser>(
       type: String,
       trim: true,
     },
+    // Campus & Gamification fields (additive)
+    rollNo: {
+      type: String,
+      trim: true,
+    },
+    school: {
+      type: String,
+      trim: true,
+    },
+    semester: {
+      type: String,
+      trim: true,
+    },
+    xp: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    level: {
+      type: Number,
+      default: 1,
+      min: 1,
+    },
+    badges: [
+      {
+        type: String,
+      },
+    ],
+    lastActiveMonth: {
+      type: String,
+      trim: true,
+    },
   },
   {
     timestamps: true,
@@ -96,8 +136,15 @@ const UserSchema = new Schema<IUser>(
 
 if (mongoose.models.User) {
   const hierarchyPath = mongoose.models.User.schema.path("hierarchy") as any
+  const rolePath = mongoose.models.User.schema.path("role") as any
   const enumValues: string[] | undefined = hierarchyPath?.enumValues
-  if (!Array.isArray(enumValues) || !enumValues.includes("program-officer")) {
+  const roleValues: string[] | undefined = rolePath?.enumValues
+  if (
+    !Array.isArray(enumValues) ||
+    !enumValues.includes("program-officer") ||
+    !Array.isArray(roleValues) ||
+    !roleValues.includes("student")
+  ) {
     delete mongoose.models.User
   }
 }

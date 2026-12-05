@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useRef } from "react"
+import { createPortal } from "react-dom"
 import AdminHeader from "@/components/admin/AdminHeader"
 import {
   Image as ImageIcon,
@@ -873,9 +874,11 @@ export default function AdminGalleryPage() {
       </div>
 
       {/* ── UPLOAD MODAL (BATCH / MULTI-PHOTO & SINGLE PHOTO) ────────────────── */}
-      {showUploadModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-card border border-border rounded-3xl max-w-3xl w-full my-6 shadow-2xl flex flex-col overflow-hidden max-h-[92vh]">
+      {showUploadModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4">
+            <div className="bg-card border border-border rounded-3xl max-w-3xl w-full shadow-2xl flex flex-col overflow-hidden max-h-[92dvh]">
             {/* Modal Header */}
             <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border shrink-0">
               <div className="space-y-0.5">
@@ -1266,13 +1269,16 @@ export default function AdminGalleryPage() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* ── EDIT MODAL ──────────────────────────────────────────────────────── */}
-      {editingItem && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4">
-          <div className="bg-card border border-border rounded-2xl max-w-md w-full shadow-2xl flex flex-col overflow-hidden max-h-[92vh]">
+      {editingItem &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4">
+            <div className="bg-card border border-border rounded-2xl max-w-md w-full shadow-2xl flex flex-col overflow-hidden max-h-[92dvh]">
             <div className="flex items-center justify-between p-4 border-b border-border">
               <h3 className="font-bold text-sm sm:text-base text-foreground flex items-center gap-2">
                 <Edit className="w-4 h-4 text-primary" />
@@ -1386,19 +1392,22 @@ export default function AdminGalleryPage() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* ── LIGHTBOX MODAL ──────────────────────────────────────────────────── */}
-      {lightboxItem && (
-        <div
-          className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-60 p-3 sm:p-6"
-          onClick={() => setLightboxItem(null)}
-        >
+      {lightboxItem &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="relative max-w-4xl w-full max-h-[92vh] flex flex-col bg-card border border-border rounded-2xl overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-[110] p-3 sm:p-6"
+            onClick={() => setLightboxItem(null)}
           >
+            <div
+              className="relative max-w-4xl w-full max-h-[92dvh] flex flex-col bg-card border border-border rounded-2xl overflow-hidden shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
             {/* Header */}
             <div className="flex items-center justify-between p-3.5 sm:p-4 border-b border-border bg-card">
               <div className="min-w-0 pr-3">
@@ -1418,11 +1427,11 @@ export default function AdminGalleryPage() {
             </div>
 
             {/* Large Image Preview */}
-            <div className="p-2 sm:p-4 bg-black/40 flex items-center justify-center overflow-hidden flex-1 max-h-[65vh]">
+            <div className="p-2 sm:p-4 bg-black/40 flex items-center justify-center overflow-hidden flex-1 max-h-[65dvh]">
               <img
                 src={lightboxItem.imageUrl}
                 alt={lightboxItem.title}
-                className="max-h-[65vh] w-auto max-w-full object-contain mx-auto rounded-lg"
+                className="max-h-[65dvh] w-auto max-w-full object-contain mx-auto rounded-lg"
               />
             </div>
 
@@ -1469,8 +1478,9 @@ export default function AdminGalleryPage() {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </div>
   )
 }

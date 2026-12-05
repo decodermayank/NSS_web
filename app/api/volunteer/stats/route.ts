@@ -7,6 +7,7 @@ import VolunteerEvent from "@/models/VolunteerEvent"
 import Event from "@/models/Event"
 import VolunteerProject from "@/models/VolunteerProject"
 import Task from "@/models/Task"
+import TaskSubmission from "@/models/TaskSubmission"
 import Meeting from "@/models/Meeting"
 import VolunteerMeeting from "@/models/VolunteerMeeting"
 
@@ -89,70 +90,72 @@ export async function GET(_request: NextRequest) {
 
     const meetingHours = meetingHoursAggregation[0]?.total || 0
 
-    // Calculate task hours
-    const taskHoursAggregation = await Task.aggregate([
-      { $match: { assignedTo: volunteerObjectId, status: "completed" } },
-      {
-        $group: {
-          _id: null,
-          total: { $sum: { $toDouble: { $ifNull: ["$hoursGranted", 0] } } }
-        }
-      }
+    // Calculate task hours (legacy Task + EventTask TaskSubmission)
+    const [taskHoursAggregation, eventTaskHoursAggregation] = await Promise.all([
+      Task.aggregate([
+        { $match: { assignedTo: volunteerObjectId, status: "completed" } },
+        {
+          $group: {
+            _id: null,
+            total: { $sum: { $toDouble: { $ifNull: ["$hoursGranted", 0] } } },
+          },
+        },
+      ]),
+      TaskSubmission.aggregate([
+        { $match: { volunteerId: volunteerObjectId, reviewStatus: "approved" } },
+        {
+          $group: {
+            _id: null,
+            total: { $sum: { $toDouble: { $ifNull: ["$hoursAwarded", 0] } } },
+          },
+        },
+      ]),
     ])
-    
-    const taskHours = taskHoursAggregation[0]?.total || 0
+
+    const taskHours = (taskHoursAggregation[0]?.total || 0) + (eventTaskHoursAggregation[0]?.total || 0)
 
     // Calculate Grand Total
     const totalHours = eventHours + meetingHours + taskHours
 
-    // Get upcoming events and event stats
-    let upcomingEvents: any[] = []
-    let eventsSummary = {
-      totalEvents: 0,
-      upcomingOrOngoing: 0,
-      attended: 0,
-      notAttended: 0,
-      registered: 0,
-    }
+    // Get upcoming events and event stats (all NSS events, matching /api/volunteer/events)
+    const now = new Date()
+    const today = new Date()
+    today.setUTCHours(0, 0, 0, 0)
 
-    if (projectAssignment) {
-      const today = new Date()
-      today.setHours(0, 0, 0, 0)
+    const [upcomingList, totalEventsCount, upcomingOrOngoingCount, attendedCount, notAttendedCount, registeredCount] =
+      await Promise.all([
+        Event.find({
+          status: { $in: ["upcoming", "ongoing"] },
+          $or: [
+            { eventDate: { $gte: today } },
+            { endTime: { $gte: now } },
+          ],
+        })
+          .sort({ eventDate: 1 })
+          .limit(5)
+          .lean(),
+        Event.countDocuments(),
+        Event.countDocuments({
+          status: { $in: ["upcoming", "ongoing"] },
+        }),
+        VolunteerEvent.countDocuments({
+          volunteerId: volunteerObjectId,
+          $or: [{ reviewStatus: "approved" }, { reviewStatus: { $exists: false }, hoursWorked: { $gt: 0 } }],
+        }),
+        VolunteerEvent.countDocuments({
+          volunteerId: volunteerObjectId,
+          $or: [{ status: "absent" }, { reviewStatus: "rejected" }],
+        }),
+        VolunteerEvent.countDocuments({ volunteerId: volunteerObjectId }),
+      ])
 
-      const [upcomingList, totalEventsCount, upcomingOrOngoingCount, attendedCount, notAttendedCount, registeredCount] =
-        await Promise.all([
-          Event.find({
-            projectId: projectAssignment.projectId,
-            eventDate: { $gte: today },
-            status: { $in: ["upcoming", "ongoing"] },
-          })
-            .sort({ eventDate: 1 })
-            .limit(5)
-            .lean(),
-          Event.countDocuments({ projectId: projectAssignment.projectId }),
-          Event.countDocuments({
-            projectId: projectAssignment.projectId,
-            status: { $in: ["upcoming", "ongoing"] },
-          }),
-          VolunteerEvent.countDocuments({
-            volunteerId: volunteerObjectId,
-            $or: [{ reviewStatus: "approved" }, { reviewStatus: { $exists: false }, hoursWorked: { $gt: 0 } }],
-          }),
-          VolunteerEvent.countDocuments({
-            volunteerId: volunteerObjectId,
-            $or: [{ status: "absent" }, { reviewStatus: "rejected" }],
-          }),
-          VolunteerEvent.countDocuments({ volunteerId: volunteerObjectId }),
-        ])
-
-      upcomingEvents = upcomingList
-      eventsSummary = {
-        totalEvents: totalEventsCount,
-        upcomingOrOngoing: upcomingOrOngoingCount,
-        attended: attendedCount,
-        notAttended: notAttendedCount,
-        registered: registeredCount,
-      }
+    const upcomingEvents = upcomingList
+    const eventsSummary = {
+      totalEvents: totalEventsCount,
+      upcomingOrOngoing: upcomingOrOngoingCount,
+      attended: attendedCount,
+      notAttended: notAttendedCount,
+      registered: registeredCount,
     }
 
     // Task stats summary

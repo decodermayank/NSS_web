@@ -1,23 +1,5 @@
-import nodemailer from "nodemailer"
+import { sendMailWithActiveTransport } from "@/lib/emailTransport"
 import { generateNSSApplicationPDF } from "@/lib/generateNSSApplicationPDF"
-
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || "smtp.gmail.com",
-  port: Number.parseInt(process.env.SMTP_PORT || "587"),
-  secure: process.env.SMTP_SECURE === "true" || Number(process.env.SMTP_PORT) === 465,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-  pool: true,
-  maxConnections: 3,
-  connectionTimeout: 10000,
-  greetingTimeout: 5000,
-  socketTimeout: 15000,
-  tls: {
-    rejectUnauthorized: false,
-  },
-})
 
 interface ApplicationSubmittedData {
   name: string
@@ -74,7 +56,7 @@ export async function sendApplicationSubmittedEmail(to: string, data: Applicatio
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 export async function sendApplicationApprovedEmail(
@@ -166,7 +148,7 @@ export async function sendApplicationApprovedEmail(
     attachments,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 // Report & Issue Management Email Functions
@@ -245,7 +227,7 @@ export async function sendReportSubmittedEmail(to: string, data: ReportSubmitted
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 interface PasswordResetOTPData {
@@ -285,7 +267,7 @@ export async function sendPasswordResetOTPEmail(to: string, data: PasswordResetO
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 interface PasswordResetConfirmationData {
@@ -329,7 +311,7 @@ export async function sendVolunteerSelfResetOTPEmail(to: string, data: Volunteer
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 interface AdminSelfResetOTPData {
@@ -370,7 +352,7 @@ export async function sendAdminSelfResetOTPEmail(to: string, data: AdminSelfRese
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 export async function sendPasswordResetConfirmationEmail(to: string, data: PasswordResetConfirmationData) {
@@ -405,7 +387,7 @@ export async function sendPasswordResetConfirmationEmail(to: string, data: Passw
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 interface ReportStatusUpdateData {
@@ -492,7 +474,7 @@ export async function sendReportStatusUpdateEmail(to: string, data: ReportStatus
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 interface ReportReplyData {
@@ -553,7 +535,7 @@ export async function sendReportReplyEmail(to: string, data: ReportReplyData) {
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 
@@ -597,7 +579,7 @@ export async function sendApplicationRejectedEmail(to: string, data: Application
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 // Generic custom email function
@@ -700,7 +682,66 @@ export async function sendCustomEmail(
     `,
   }
 
-  return await transporter.sendMail(mailOptions)
+  return await sendMailWithActiveTransport(mailOptions)
+}
+
+export async function sendEventQRPassEmail(
+  to: string,
+  name: string,
+  eventTitle: string,
+  ticketCode: string,
+  qrBuffer: Buffer,
+  eventDetails?: { eventDate?: Date | string; location?: string },
+) {
+  const formattedDate = eventDetails?.eventDate
+    ? new Date(eventDetails.eventDate).toLocaleDateString("en-IN", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : null
+
+  const mailOptions = {
+    from: process.env.SMTP_USER,
+    to,
+    subject: `Your QR Pass for ${eventTitle} (${ticketCode})`,
+    html: `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; background-color: #ffffff;">
+        <div style="background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%); padding: 22px 20px; text-align: center;">
+          <h1 style="color: #ffffff; margin: 0; font-size: 19px; font-weight: 700;">GBU NSS EVENT PASS</h1>
+          <p style="color: #bfdbfe; margin: 6px 0 0 0; font-size: 13px;">National Service Scheme • Gautam Buddha University</p>
+        </div>
+        <div style="padding: 24px 20px; text-align: center; color: #1e293b;">
+          <p style="margin: 0 0 8px 0; font-size: 15px;">Hi <strong>${name || "Participant"}</strong>,</p>
+          <p style="margin: 0 0 18px 0; font-size: 14px; color: #475569;">
+            Your registration for <strong>${eventTitle}</strong> is confirmed.
+          </p>
+          <div style="display: inline-block; padding: 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 14px;">
+            <img src="cid:event-qr-pass" alt="Event QR Pass" width="220" height="220" style="display: block; width: 220px; height: 220px;" />
+          </div>
+          <p style="font-size: 18px; font-weight: 700; letter-spacing: 2px; background: #f1f5f9; padding: 10px 16px; border-radius: 8px; display: inline-block; margin: 0 0 14px 0;">
+            ${ticketCode}
+          </p>
+          ${formattedDate ? `<p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Date:</strong> ${formattedDate}</p>` : ""}
+          ${eventDetails?.location ? `<p style="margin: 4px 0; font-size: 13px; color: #334155;"><strong>Venue:</strong> ${eventDetails.location}</p>` : ""}
+          <p style="margin: 16px 0 0 0; font-size: 12px; color: #64748b;">
+            Show this QR code at the event check-in desk on event day to mark your attendance.
+          </p>
+        </div>
+      </div>
+    `,
+    attachments: [
+      {
+        filename: `${ticketCode}.png`,
+        content: qrBuffer,
+        cid: "event-qr-pass",
+        contentType: "image/png",
+      },
+    ],
+  }
+
+  return await sendMailWithActiveTransport(mailOptions)
 }
 
 // Event and Attendance Email Functions
@@ -762,7 +803,7 @@ export async function sendEventDayReminderEmail(to: string, data: EventDayRemind
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 interface AttendanceReminderData {
@@ -820,7 +861,7 @@ export async function sendAttendanceReminderEmail(to: string, data: AttendanceRe
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 interface EndAttendanceReminderData {
@@ -878,7 +919,7 @@ export async function sendEndAttendanceReminderEmail(to: string, data: EndAttend
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 interface EventNotificationData {
@@ -930,7 +971,7 @@ export async function sendEventNotificationEmail(to: string, data: EventNotifica
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }
 
 interface DefaulterNotificationData {
@@ -990,5 +1031,5 @@ export async function sendDefaulterEmail(to: string, data: DefaulterNotification
     `,
   }
 
-  await transporter.sendMail(mailOptions)
+  await sendMailWithActiveTransport(mailOptions)
 }

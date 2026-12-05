@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState, useMemo, useRef } from "react"
+import { createPortal } from "react-dom"
 import { useSession } from "next-auth/react"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import AdminHeader from "@/components/admin/AdminHeader"
@@ -712,9 +713,11 @@ export default function PastVolunteersPage() {
         </div>
 
         {/* ===================== EXPORT MODAL ===================== */}
-        {showExportModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-xs">
-            <div className="bg-card border border-border rounded-xl shadow-xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto space-y-5 animate-in fade-in-50 zoom-in-95">
+        {showExportModal &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-background/80 backdrop-blur-xs">
+              <div className="bg-card border border-border rounded-xl shadow-xl max-w-2xl w-full p-4 sm:p-6 max-h-[90dvh] overflow-y-auto space-y-5 animate-in fade-in-50 zoom-in-95">
               <div className="flex items-center justify-between pb-3 border-b border-border">
                 <div className="flex items-center gap-2">
                   <div className="p-2 rounded-lg bg-primary/10 text-primary">
@@ -928,13 +931,16 @@ export default function PastVolunteersPage() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
 
         {/* ===================== REINSTATE MODAL (SUPER ADMIN ONLY) ===================== */}
-        {selectedVolunteerForReinstate && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-xs">
-            <div className="bg-card border border-border rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 animate-in fade-in-50 zoom-in-95">
+        {selectedVolunteerForReinstate &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-background/80 backdrop-blur-xs">
+              <div className="bg-card border border-border rounded-xl shadow-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-5 animate-in fade-in-50 zoom-in-95">
               <div className="flex items-center justify-between pb-3 border-b border-border">
                 <div className="flex items-center gap-2">
                   <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
@@ -1075,13 +1081,16 @@ export default function PastVolunteersPage() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
 
         {/* ===================== FREE FOR RE-REGISTRATION MODAL (SUPER ADMIN ONLY) ===================== */}
-        {selectedVolunteerForFree && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-xs">
-            <div className="bg-card border border-border rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 animate-in fade-in-50 zoom-in-95">
+        {selectedVolunteerForFree &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-background/80 backdrop-blur-xs">
+              <div className="bg-card border border-border rounded-xl shadow-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-5 animate-in fade-in-50 zoom-in-95">
               <div className="flex items-center justify-between pb-3 border-b border-border">
                 <div className="flex items-center gap-2">
                   <div className="p-2 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
@@ -1167,8 +1176,9 @@ export default function PastVolunteersPage() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
       </div>
     </ProtectedRoute>
   )

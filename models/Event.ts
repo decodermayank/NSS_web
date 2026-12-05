@@ -2,6 +2,7 @@ import mongoose, { type Document, Schema } from "mongoose"
 
 export interface IEvent extends Document {
   title: string
+  slug?: string
   description: string
   projectId: mongoose.Types.ObjectId
   eventDate: Date
@@ -19,6 +20,16 @@ export interface IEvent extends Document {
   status: "upcoming" | "ongoing" | "completed" | "cancelled"
   attendanceExtensionMinutes?: number // Super admin can extend attendance submission time
   nssHours?: number // NSS hours awarded for this event
+  // Campus-wide & Lifecycle fields (additive)
+  targetAudience?: "open_to_all" | "volunteers_only" | "all_students"
+  isPublicRegistrationOpen?: boolean
+  xpReward?: number
+  category?: string
+  checklistStatus?: {
+    preEvent: boolean
+    duringEvent: boolean
+    postEvent: boolean
+  }
   createdAt: Date
   updatedAt: Date
 }
@@ -29,6 +40,13 @@ const EventSchema = new Schema<IEvent>(
       type: String,
       required: true,
       trim: true,
+    },
+    slug: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      unique: true,
+      sparse: true,
     },
     description: {
       type: String,
@@ -86,6 +104,31 @@ const EventSchema = new Schema<IEvent>(
     nssHours: {
       type: Number,
       min: 0,
+    },
+    // Campus-wide & Lifecycle fields (additive)
+    targetAudience: {
+      type: String,
+      enum: ["open_to_all", "volunteers_only", "all_students"],
+      default: "volunteers_only",
+    },
+    isPublicRegistrationOpen: {
+      type: Boolean,
+      default: false,
+    },
+    xpReward: {
+      type: Number,
+      default: 20,
+      min: 0,
+    },
+    category: {
+      type: String,
+      trim: true,
+      default: "general",
+    },
+    checklistStatus: {
+      preEvent: { type: Boolean, default: false },
+      duringEvent: { type: Boolean, default: false },
+      postEvent: { type: Boolean, default: false },
     },
   },
   {

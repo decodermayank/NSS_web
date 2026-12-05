@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import { createPortal } from "react-dom"
 import {
   PERMISSION_CATEGORIES,
   HIERARCHY_ROLES,
@@ -506,9 +507,11 @@ export default function UserManagement() {
       </div>
 
       {/* Create Sub-Admin Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 animate-in fade-in">
-          <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto smooth-modal">
+      {showCreateModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4 animate-in fade-in">
+            <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-3xl max-h-[90dvh] overflow-y-auto smooth-modal">
             <div className="flex items-center justify-between pb-4 mb-5 border-b border-border">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
@@ -657,13 +660,17 @@ export default function UserManagement() {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* Edit User Modal */}
-      {showEditModal && selectedUser && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 animate-in fade-in">
-          <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto smooth-modal">
+      {showEditModal &&
+        selectedUser &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4 animate-in fade-in">
+            <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-3xl max-h-[90dvh] overflow-y-auto smooth-modal">
             <div className="flex items-center justify-between pb-4 mb-5 border-b border-border">
               <div>
                 <h3 className="text-lg font-semibold text-foreground">Edit User</h3>
@@ -767,8 +774,9 @@ export default function UserManagement() {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   )
 }

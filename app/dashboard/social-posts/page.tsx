@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { SocialPlatformIcon } from "@/components/ui/SocialPlatformIcon"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -241,7 +242,7 @@ export default function SocialPostsPage() {
                             </>
                           ) : (
                             <>
-                              <PlatformIcon className="w-4 h-4" />
+                              <SocialPlatformIcon platform={platform} className="w-4 h-4 rounded-sm" />
                               <span>{platformLabels[platform]}</span>
                               {isLiked && <CheckCircle className="w-4 h-4 ml-1" />}
                             </>

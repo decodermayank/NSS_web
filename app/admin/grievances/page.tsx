@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import AdminHeader from "@/components/admin/AdminHeader"
 import { Loader2, X, CheckCircle2, Filter } from "lucide-react"
@@ -218,9 +219,11 @@ export default function AdminGrievancesPage() {
           </div>
         </div>
 
-        {editing && (
-          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
-            <div className="bg-card rounded-2xl border border-border max-w-xl w-full p-4 sm:p-6 shadow-2xl smooth-modal max-h-[90vh] overflow-y-auto">
+        {editing &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4">
+              <div className="bg-card rounded-2xl border border-border max-w-xl w-full p-4 sm:p-6 shadow-2xl smooth-modal max-h-[90dvh] overflow-y-auto">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-foreground">Update Grievance</h2>
                 <button
@@ -287,8 +290,9 @@ export default function AdminGrievancesPage() {
                 </div>
               </form>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
       </div>
     </ProtectedRoute>
   )

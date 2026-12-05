@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState, useMemo, useRef } from "react"
+import { createPortal } from "react-dom"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import AdminHeader from "@/components/admin/AdminHeader"
 import { schoolDepartmentData } from "@/lib/constants"
@@ -1391,9 +1392,12 @@ export default function VolunteersPage() {
         )}
 
         {/* Volunteer Detail Modal */}
-        {showDetailModal && selectedVolunteer && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-2 sm:p-4 md:p-6 transition-all duration-200">
-            <div className="bg-card rounded-2xl border border-border max-w-6xl w-full h-[96vh] sm:h-[90vh] max-h-[90vh] flex flex-col shadow-2xl smooth-modal overflow-hidden">
+        {showDetailModal &&
+          selectedVolunteer &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[100] p-2 sm:p-4 md:p-6 transition-all duration-200">
+              <div className="bg-card rounded-2xl border border-border max-w-6xl w-full h-[96dvh] sm:h-[90dvh] max-h-[90dvh] flex flex-col shadow-2xl smooth-modal overflow-hidden">
               {/* Header */}
               <div className="shrink-0 p-3.5 sm:p-4 md:p-5 border-b border-border bg-card">
                 {/* Top row: Photo + Name/Email + Action buttons */}
@@ -2429,19 +2433,22 @@ export default function VolunteersPage() {
                 )}
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
 
         {/* Lightbox / Attendance Photo Preview Modal */}
-        {previewPhoto && (
-          <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[70] flex items-center justify-center p-3 sm:p-6 animate-in fade-in"
-            onClick={() => setPreviewPhoto(null)}
-          >
+        {previewPhoto &&
+          typeof document !== "undefined" &&
+          createPortal(
             <div
-              className="bg-card rounded-2xl border border-border max-w-2xl w-full p-4 sm:p-5 shadow-2xl flex flex-col gap-3 max-h-[92vh] overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
+              className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[120] flex items-center justify-center p-3 sm:p-6 animate-in fade-in"
+              onClick={() => setPreviewPhoto(null)}
             >
+              <div
+                className="bg-card rounded-2xl border border-border max-w-2xl w-full p-4 sm:p-5 shadow-2xl flex flex-col gap-3 max-h-[92dvh] overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+              >
               <div className="shrink-0 flex items-center justify-between pb-2 border-b border-border">
                 <div className="min-w-0 flex-1 pr-3">
                   <h4 className="font-bold text-sm sm:text-base text-foreground truncate">
@@ -2471,11 +2478,11 @@ export default function VolunteersPage() {
                 </div>
               </div>
 
-              <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden bg-black/10 rounded-xl p-2 min-h-[260px] max-h-[65vh]">
+              <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden bg-black/10 rounded-xl p-2 min-h-[220px] sm:min-h-[260px] max-h-[65dvh]">
                 <img
                   src={previewPhoto.url}
                   alt={previewPhoto.title}
-                  className="max-w-full max-h-[60vh] object-contain rounded-lg shadow-md"
+                  className="max-w-full max-h-[60dvh] object-contain rounded-lg shadow-md"
                 />
               </div>
 
@@ -2492,13 +2499,17 @@ export default function VolunteersPage() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
 
         {/* Remove Volunteer Confirmation Modal */}
-        {showRemoveModal && removeTarget && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[60] p-4 transition-all duration-200">
-            <div className="bg-card rounded-2xl border border-border max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl smooth-modal">
+        {showRemoveModal &&
+          removeTarget &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[110] p-3 sm:p-4 transition-all duration-200">
+              <div className="bg-card rounded-2xl border border-border max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl smooth-modal">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 bg-red-100 dark:bg-red-950/50 rounded-full flex items-center justify-center">
                   <AlertTriangle className="w-5 h-5 text-red-600" />
@@ -2558,13 +2569,16 @@ export default function VolunteersPage() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
 
         {/* Export Modal */}
-        {showExportModal && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4 transition-all duration-200">
-            <div className="bg-card rounded-2xl border border-border max-w-2xl w-full p-6 max-h-[90vh] flex flex-col shadow-2xl smooth-modal">
+        {showExportModal &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4 transition-all duration-200">
+              <div className="bg-card rounded-2xl border border-border max-w-2xl w-full p-4 sm:p-6 max-h-[90dvh] flex flex-col shadow-2xl smooth-modal">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-foreground">Export Volunteers</h2>
                 <button
@@ -2758,8 +2772,9 @@ export default function VolunteersPage() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
       </div>
     </ProtectedRoute>
   )

@@ -1,13 +1,13 @@
 "use client"
 
 import type React from "react"
-import { useEffect, useState } from "react"
-import { useSession } from "next-auth/react"
+import { useEffect, useRef, useState } from "react"
+import { useSession, signOut } from "next-auth/react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
 import VolunteerSidebar from "@/components/volunteer/VolunteerSidebar"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
-import { Loader2, Menu } from "lucide-react"
+import { Loader2, Menu, LogOut } from "lucide-react"
 
 export default function VolunteerDashboardLayout({
   children,
@@ -19,6 +19,7 @@ export default function VolunteerDashboardLayout({
   const pathname = usePathname()
   const [checkingProfile, setCheckingProfile] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const onboardingVerifiedForUserRef = useRef<string | null>(null)
 
   // Close mobile drawer on route change
   useEffect(() => {
@@ -54,6 +55,12 @@ export default function VolunteerDashboardLayout({
       return
     }
 
+    // Skip redundant profile/project fetches on tab switches once onboarding is verified for this user
+    if (onboardingVerifiedForUserRef.current === userId) {
+      setCheckingProfile(false)
+      return
+    }
+
     let cancelled = false
 
     // Check profile completion for other pages
@@ -78,6 +85,10 @@ export default function VolunteerDashboardLayout({
             if (!projectData.selectedProject && pathname !== "/dashboard/projects") {
               router.replace("/dashboard/projects")
               return
+            }
+
+            if (projectData.selectedProject) {
+              onboardingVerifiedForUserRef.current = userId
             }
           }
         }
@@ -113,9 +124,13 @@ export default function VolunteerDashboardLayout({
     if (path.startsWith("/dashboard/id-card")) return "ID Card"
     if (path.startsWith("/dashboard/events")) return "Events & Activities"
     if (path.startsWith("/dashboard/meetings")) return "Meetings"
+    if (path.startsWith("/dashboard/certificates")) return "My Certificates"
     if (path.startsWith("/dashboard/grievances")) return "Grievances"
     if (path.startsWith("/dashboard/reports")) return "Reports & Issues"
     if (path.startsWith("/dashboard/tasks")) return "Tasks"
+    if (path.startsWith("/dashboard/opportunities")) return "Explore Opportunities"
+    if (path.startsWith("/dashboard/digital-hub")) return "Digital Ambassador Hub"
+    if (path.startsWith("/dashboard/portfolio")) return "My NSS Portfolio"
     if (path.startsWith("/dashboard/settings")) return "Settings"
     if (path.startsWith("/dashboard/change-password")) return "Change Password"
     if (path.startsWith("/dashboard/social-posts")) return "Social Media"
@@ -137,7 +152,7 @@ export default function VolunteerDashboardLayout({
 
   return (
     <ProtectedRoute requiredRole="volunteer">
-      <div className="flex h-screen bg-background overflow-hidden">
+      <div className="flex h-dvh bg-background overflow-hidden">
         {/* Volunteer Sidebar */}
         <VolunteerSidebar
           mobileOpen={mobileOpen}
@@ -168,7 +183,7 @@ export default function VolunteerDashboardLayout({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <Link
                 href="/dashboard/profile"
                 className="flex items-center gap-1.5 p-1 rounded-lg hover:bg-muted transition-colors"
@@ -178,10 +193,19 @@ export default function VolunteerDashboardLayout({
                   {session?.user?.name ? session.user.name.charAt(0).toUpperCase() : "V"}
                 </div>
               </Link>
+              <button
+                type="button"
+                onClick={() => signOut({ redirect: true, callbackUrl: "/login" })}
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-red-600 hover:bg-red-50 transition-colors"
+                title="Sign out"
+                aria-label="Sign out"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto scroll-smooth overscroll-contain">{children}</main>
+          <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-smooth overscroll-contain">{children}</main>
         </div>
       </div>
     </ProtectedRoute>

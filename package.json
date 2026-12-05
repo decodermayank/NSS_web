@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "next build",
-    "dev": "next dev",
+    "dev": "next dev --turbopack",
+    "dev:webpack": "next dev",
     "lint": "next lint",
     "start": "next start"
   },
@@ -49,6 +50,7 @@
     "embla-carousel-react": "8.5.1",
     "geist": "^1.5.1",
     "input-otp": "1.4.1",
+    "jsqr": "^1.4.0",
     "lucide-react": "^0.513.0",
     "mongodb": "6.19.0",
     "mongoose": "^8.15.1",

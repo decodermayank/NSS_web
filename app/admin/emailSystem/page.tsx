@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { toast } from "@/hooks/use-toast"
 import { replaceEmailVariables, linkifyAndFormatContent } from "@/lib/email-formatter"
+import SmtpSettingsManager, { type SmtpConfigState } from "@/components/admin/SmtpSettingsManager"
 import {
   Mail,
   Send,
@@ -167,10 +168,15 @@ export default function EmailSystemPage() {
   const [testEmailAddress, setTestEmailAddress] = useState("")
   const [testingSmtp, setTestingSmtp] = useState(false)
 
+  // Dynamic SMTP Sender Config
+  const [smtpConfig, setSmtpConfig] = useState<SmtpConfigState | null>(null)
+  const [loadingSmtp, setLoadingSmtp] = useState(false)
+
   // Fetch initial data
   useEffect(() => {
     fetchTemplates()
     fetchEmailLogs()
+    fetchSmtpConfig()
   }, [])
 
   // Auto-fetch recipient preview when audience filter changes
@@ -203,6 +209,23 @@ export default function EmailSystemPage() {
       }
     } catch (error) {
       console.error("Error fetching templates:", error)
+    }
+  }
+
+  const fetchSmtpConfig = async () => {
+    setLoadingSmtp(true)
+    try {
+      const response = await fetch("/api/admin/smtp-accounts")
+      if (response.ok) {
+        const data = await response.json()
+        if (data.success) {
+          setSmtpConfig(data)
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching SMTP config:", error)
+    } finally {
+      setLoadingSmtp(false)
     }
   }
 
@@ -825,13 +848,42 @@ export default function EmailSystemPage() {
             </div>
             <div>
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                <span className="font-semibold text-xs sm:text-sm text-slate-800">Sender: gbunssofficial@gmail.com</span>
-                <Badge variant="outline" className="text-[10px] sm:text-xs bg-white text-blue-700 border-blue-300">
-                  Gmail SMTP
-                </Badge>
-                <Badge variant="outline" className="text-[10px] sm:text-xs bg-emerald-50 text-emerald-700 border-emerald-300">
-                  Daily Limit: 500 emails/day
-                </Badge>
+                {(() => {
+                  const activeAccounts = smtpConfig?.accounts?.filter((a) => a.isActive) || []
+                  const mode = smtpConfig?.emailSendingMode || "failover"
+                  const primary = activeAccounts.find((a) => a.isPrimary) || activeAccounts[0]
+                  const available = activeAccounts.filter((a) => !a.quotaExhaustedToday && a.sentToday < a.dailyLimit)
+                  const nextSender =
+                    mode === "rotate"
+                      ? [...available].sort((a, b) => a.sentToday - b.sentToday)[0] || primary
+                      : mode === "failover"
+                        ? (primary && available.some((a) => a._id === primary._id)
+                            ? primary
+                            : available[0] || primary)
+                        : primary
+                  const senderLabel = nextSender
+                    ? activeAccounts.length > 1 && mode !== "primary"
+                      ? `${nextSender.email} (+${activeAccounts.length - 1} ${mode === "rotate" ? "rotating" : "backup"})`
+                      : nextSender.email
+                    : smtpConfig?.envFallback?.maskedEmail || "Configured via .env"
+                  return (
+                    <>
+                      <span className="font-semibold text-xs sm:text-sm text-slate-800">
+                        Active Sender: {senderLabel}
+                      </span>
+                      <Badge variant="outline" className="text-[10px] sm:text-xs bg-white text-blue-700 border-blue-300">
+                        {mode === "rotate" && activeAccounts.length > 1
+                          ? "Load-Balanced Rotation"
+                          : mode === "failover" && activeAccounts.length > 1
+                            ? "Auto-Failover Enabled"
+                            : "Gmail / SMTP"}
+                      </Badge>
+                      <Badge variant="outline" className="text-[10px] sm:text-xs bg-emerald-50 text-emerald-700 border-emerald-300">
+                        Daily Limit: {stats.dailyLimit} emails/day
+                      </Badge>
+                    </>
+                  )
+                })()}
               </div>
               <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
                 Bulk sending throttles automatically (150ms/email) to protect deliverability. Links pasted in emails automatically become clickable.
@@ -1783,46 +1835,90 @@ export default function EmailSystemPage() {
                 </Card>
               </div>
 
-              {/* Right Column: Connection Credentials Status */}
+              {/* Right Column: Live Active Transport Summary */}
               <div className="lg:col-span-5 space-y-4">
                 <Card className="border shadow-sm">
                   <CardHeader className="pb-3 p-4 sm:p-6">
                     <CardTitle className="text-sm sm:text-base flex items-center gap-2">
                       <Server className="w-4 h-4 text-blue-600" />
-                      Active Transport Configuration
+                      Active Transport Summary
                     </CardTitle>
-                    <CardDescription className="text-xs">Configured via system environment variables.</CardDescription>
+                    <CardDescription className="text-xs">
+                      Managed below via Admin Dashboard (with <code>.env</code> fallback).
+                    </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3 sm:space-y-4 text-xs p-4 sm:p-6 pt-0 sm:pt-0">
-                    <div className="space-y-1">
-                      <Label className="text-slate-500 text-xs">SMTP Host</Label>
-                      <Input value="smtp.gmail.com" disabled className="bg-slate-50 font-mono text-xs" />
-                    </div>
+                    {(() => {
+                      const activeAccounts = smtpConfig?.accounts?.filter((a) => a.isActive) || []
+                      const primary = activeAccounts.find((a) => a.isPrimary) || activeAccounts[0]
+                      return (
+                        <>
+                          <div className="space-y-1">
+                            <Label className="text-slate-500 text-xs">Active SMTP Host</Label>
+                            <Input
+                              value={primary?.host || smtpConfig?.envFallback?.host || "smtp.gmail.com"}
+                              disabled
+                              className="bg-slate-50 font-mono text-xs"
+                            />
+                          </div>
 
-                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                      <div className="space-y-1">
-                        <Label className="text-slate-500 text-xs">Port</Label>
-                        <Input value="587 (TLS/STARTTLS)" disabled className="bg-slate-50 font-mono text-xs" />
-                      </div>
-                      <div className="space-y-1">
-                        <Label className="text-slate-500 text-xs">Security</Label>
-                        <Input value="STARTTLS" disabled className="bg-slate-50 font-mono text-xs" />
-                      </div>
-                    </div>
+                          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                            <div className="space-y-1">
+                              <Label className="text-slate-500 text-xs">Port</Label>
+                              <Input
+                                value={String(primary?.port || smtpConfig?.envFallback?.port || 587)}
+                                disabled
+                                className="bg-slate-50 font-mono text-xs"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-slate-500 text-xs">Sending Mode</Label>
+                              <Input
+                                value={
+                                  smtpConfig?.emailSendingMode === "rotate"
+                                    ? "Load-Balanced Rotation"
+                                    : smtpConfig?.emailSendingMode === "primary"
+                                      ? "Strict Primary Only"
+                                      : "Primary + Auto-Failover"
+                                }
+                                disabled
+                                className="bg-slate-50 font-mono text-xs"
+                              />
+                            </div>
+                          </div>
 
-                    <div className="space-y-1">
-                      <Label className="text-slate-500 text-xs">Authenticated Sender Email</Label>
-                      <Input value="gbunssofficial@gmail.com" disabled className="bg-slate-50 font-mono text-xs" />
-                    </div>
+                          <div className="space-y-1">
+                            <Label className="text-slate-500 text-xs">Primary Sender Email</Label>
+                            <Input
+                              value={primary?.email || smtpConfig?.envFallback?.maskedEmail || "Configured in .env"}
+                              disabled
+                              className="bg-slate-50 font-mono text-xs"
+                            />
+                          </div>
 
-                    <div className="space-y-1">
-                      <Label className="text-slate-500 text-xs">Authentication Protocol</Label>
-                      <Input value="Google App Password (16-char token)" disabled className="bg-slate-50 text-xs" />
-                    </div>
+                          <div className="space-y-1">
+                            <Label className="text-slate-500 text-xs">Active Accounts / Combined Limit</Label>
+                            <Input
+                              value={`${activeAccounts.length} dashboard account(s) • ${stats.dailyLimit} emails/day`}
+                              disabled
+                              className="bg-slate-50 text-xs"
+                            />
+                          </div>
+                        </>
+                      )
+                    })()}
                   </CardContent>
                 </Card>
               </div>
             </div>
+
+            <SmtpSettingsManager
+              smtpConfig={smtpConfig}
+              loadingSmtp={loadingSmtp}
+              onRefresh={async () => {
+                await Promise.all([fetchSmtpConfig(), fetchEmailLogs()])
+              }}
+            />
           </TabsContent>
         </Tabs>
 

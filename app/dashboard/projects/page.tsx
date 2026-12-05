@@ -91,21 +91,53 @@ export default function ProjectsPage() {
 
   if (selectedProject) {
     return (
-      <div className="p-3 sm:p-6 max-w-4xl mx-auto">
-        <div className="bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-xl p-4 sm:p-6 text-center">
-          <CheckCircle className="w-12 h-12 sm:w-16 sm:h-16 text-green-500 mx-auto mb-3 sm:mb-4" />
-          <h2 className="text-xl sm:text-2xl font-bold text-green-800 dark:text-green-300 mb-2">Project Already Selected</h2>
-          <p className="text-xs sm:text-sm text-green-700 dark:text-green-400 mb-4">You have already selected a project</p>
-          <div className="bg-card rounded-lg p-4 sm:p-6 mt-4 border border-border text-left">
-            <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-2">{selectedProject.title}</h3>
-            <p className="text-xs sm:text-sm text-muted-foreground">{selectedProject.description}</p>
+      <div className="p-3 sm:p-5 md:p-6 lg:p-8 max-w-4xl mx-auto space-y-4 sm:space-y-6 animate-in fade-in duration-300">
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-xs font-semibold text-muted-foreground hover:text-foreground transition-all w-fit shadow-xs"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Dashboard</span>
+        </Link>
+
+        <div className="bg-card rounded-2xl border border-border p-5 sm:p-7 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <FolderKanban className="w-6 h-6" />
+              </div>
+              <div>
+                <h1 className="text-lg sm:text-xl font-bold text-foreground">My NSS Project</h1>
+                <p className="text-xs text-muted-foreground">Active community service assignment</p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 w-fit">
+              <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+              Enrolled
+            </span>
           </div>
-          <button
-            onClick={() => router.push("/dashboard")}
-            className="w-full sm:w-auto mt-4 sm:mt-6 px-6 py-2.5 sm:py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium"
-          >
-            Go to Dashboard
-          </button>
+
+          <div className="bg-muted/30 rounded-xl p-4 sm:p-6 border border-border/60 space-y-2">
+            <h2 className="text-lg sm:text-xl font-bold text-foreground">{selectedProject.title}</h2>
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              {selectedProject.description}
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button
+              onClick={() => router.push("/dashboard")}
+              className="w-full sm:w-auto px-5 py-2.5 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors text-xs sm:text-sm font-semibold shadow-xs"
+            >
+              Go to Dashboard
+            </button>
+            <Link
+              href="/dashboard/opportunities"
+              className="w-full sm:w-auto px-5 py-2.5 border border-border bg-card hover:bg-muted text-foreground rounded-xl transition-colors text-xs sm:text-sm font-semibold text-center"
+            >
+              Explore Opportunities
+            </Link>
+          </div>
         </div>
       </div>
     )

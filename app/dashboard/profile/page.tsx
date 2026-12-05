@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useSession } from "next-auth/react"
+import { useSession, signOut } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import { Loader2, User, CheckCircle, AlertCircle, Save, Upload, Camera, FileText, Link2, Award, X } from "lucide-react"
+import { Loader2, User, CheckCircle, AlertCircle, Save, Upload, Camera, FileText, Link2, Award, X, Lock, Unlock, LogOut } from "lucide-react"
 import AadhaarInput from "@/components/nss/AadhaarInput"
 
 interface ProfileData {
@@ -38,6 +38,7 @@ export default function ProfileCompletionPage() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [uploading, setUploading] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string>("")
+  const [isEditing, setIsEditing] = useState(false)
 
   useEffect(() => {
     if (status === "loading") return
@@ -55,12 +56,14 @@ export default function ProfileCompletionPage() {
       const res = await fetch("/api/volunteer/profile")
       const data = await res.json()
       if (data.success) {
+        const pct = data.completion?.percent || 0
         setCompletion({
-          percent: data.completion?.percent || 0,
+          percent: pct,
           missing: data.completion?.missing || [],
           application: data.application || {}
         })
         setFormData(data.application || {})
+        setIsEditing(pct < 100)
       } else {
         // If API returns error, still show empty form
         setCompletion({
@@ -146,8 +149,8 @@ export default function ProfileCompletionPage() {
         setSuccessMessage("Profile saved successfully!")
         setTimeout(() => setSuccessMessage(""), 3000)
         await fetchProfileData()
-        // Redirect to projects if profile is 100% complete
         if (data.completion?.percent === 100) {
+          setIsEditing(false)
           setTimeout(() => {
             router.push("/dashboard/projects")
           }, 1500)
@@ -175,6 +178,7 @@ export default function ProfileCompletionPage() {
   }
 
   const percent = completion?.percent ?? 0
+  const isLocked = percent === 100 && !isEditing
 
   const getProgressColor = () => {
     if (percent === 100) return "from-emerald-500 to-green-600"
@@ -218,13 +222,23 @@ export default function ProfileCompletionPage() {
             </div>
           </div>
           <div className="flex items-center justify-between sm:justify-end gap-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-border/60">
-            <div className="text-left sm:text-right">
-              <div className="text-3xl sm:text-4xl md:text-5xl font-bold leading-none whitespace-nowrap text-primary">
-                {String(percent)}%
+            <div className="flex items-center gap-3">
+              <div className="text-left sm:text-right">
+                <div className="text-3xl sm:text-4xl md:text-5xl font-bold leading-none whitespace-nowrap text-primary">
+                  {String(percent)}%
+                </div>
+                <div className="text-xs sm:text-sm text-muted-foreground font-medium mt-1">Complete</div>
               </div>
-              <div className="text-xs sm:text-sm text-muted-foreground font-medium mt-1">Complete</div>
+              {getStatusIcon()}
             </div>
-            {getStatusIcon()}
+            <button
+              type="button"
+              onClick={() => signOut({ redirect: true, callbackUrl: "/login" })}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors shrink-0"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Logout</span>
+            </button>
           </div>
         </div>
       </div>
@@ -282,8 +296,64 @@ export default function ProfileCompletionPage() {
         )}
       </div> */}
 
+      {/* Profile Lock Banner when 100% complete */}
+      {percent === 100 && (
+        <div
+          className={`mb-4 sm:mb-6 rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            isLocked
+              ? "bg-emerald-50/80 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60"
+              : "bg-amber-50/80 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/60"
+          }`}
+        >
+          <div className="flex items-start sm:items-center gap-3">
+            <div
+              className={`p-2 rounded-lg shrink-0 ${
+                isLocked ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/15 text-amber-700"
+              }`}
+            >
+              {isLocked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-foreground">
+                {isLocked ? "Profile 100% Complete & Locked" : "Profile Unlocked for Editing"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {isLocked
+                  ? "Your verified profile is protected from accidental edits. Click Unlock to make updates."
+                  : "Make your changes below and click Save Profile to lock it again."}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsEditing((prev) => !prev)}
+            className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-all shrink-0 ${
+              isLocked
+                ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs"
+                : "border border-border bg-card text-foreground hover:bg-muted"
+            }`}
+          >
+            {isLocked ? (
+              <>
+                <Unlock className="w-3.5 h-3.5" />
+                Unlock to Edit
+              </>
+            ) : (
+              <>
+                <Lock className="w-3.5 h-3.5" />
+                Lock Profile
+              </>
+            )}
+          </button>
+        </div>
+      )}
+
       {/* Form Fields */}
       <div className="bg-card rounded-xl border border-border shadow-sm p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8">
+        <fieldset
+          disabled={isLocked}
+          className={isLocked ? "space-y-6 sm:space-y-8 opacity-75 pointer-events-none select-none" : "space-y-6 sm:space-y-8"}
+        >
         {/* Section: Personal Details */}
         <div>
           <div className="flex items-center gap-2 mb-4 sm:mb-6">
@@ -660,6 +730,7 @@ export default function ProfileCompletionPage() {
             </div>
           </div>
         </div>
+        </fieldset>
 
         {/* Save Button */}
         <div className="pt-6 border-t border-border">
@@ -671,25 +742,31 @@ export default function ProfileCompletionPage() {
           )}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <p className="text-xs sm:text-sm text-muted-foreground">
-              {completion.percent < 100 ? "Complete all required fields to proceed to project selection" : "All required fields are complete!"}
+              {completion.percent < 100
+                ? "Complete all required fields to proceed to project selection"
+                : isLocked
+                  ? "Profile is locked. Click 'Unlock to Edit' above if you need to update anything."
+                  : "Editing unlocked — save when you're done."}
             </p>
-            <button
-              onClick={handleSave}
-              disabled={saving}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-primary/90 text-primary-foreground rounded-lg hover:from-primary/90 hover:to-primary/80 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg font-medium"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="animate-spin w-5 h-5" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Save className="w-5 h-5" />
-                  Save Profile
-                </>
-              )}
-            </button>
+            {!isLocked && (
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-primary/90 text-primary-foreground rounded-lg hover:from-primary/90 hover:to-primary/80 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg font-medium"
+              >
+                {saving ? (
+                  <>
+                    <Loader2 className="animate-spin w-5 h-5" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-5 h-5" />
+                    Save Profile
+                  </>
+                )}
+              </button>
+            )}
           </div>
         </div>
       </div>

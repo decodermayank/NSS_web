@@ -322,7 +322,7 @@ export default function OneGoodDeedPage() {
 
           {/* Instagram Share Callout */}
           <div className="flex items-start gap-3 p-4 rounded-2xl bg-pink-50/70 dark:bg-pink-950/25 border border-pink-200/80 dark:border-pink-900/60">
-            <Instagram className="w-5 h-5 text-pink-600 dark:text-pink-400 shrink-0 mt-0.5" />
+            <img src="/uploads/Instagram.webp" alt="Instagram" className="w-5 h-5 rounded-md object-cover shrink-0 mt-0.5" />
             <div className="space-y-0.5">
               <p className="text-xs sm:text-sm font-bold text-pink-950 dark:text-pink-200">
                 Share on Instagram &amp; Mention @gbu.nss

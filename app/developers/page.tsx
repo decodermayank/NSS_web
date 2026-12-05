@@ -252,10 +252,10 @@ export default function DevelopersPage() {
                     href={dev.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-muted hover:bg-blue-600 hover:text-white text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all hover:scale-110 shadow-xs"
+                    className="w-9 h-9 rounded-xl overflow-hidden border border-slate-200 bg-white flex items-center justify-center transition-all hover:scale-110 shadow-xs"
                     title="LinkedIn"
                   >
-                    <Linkedin className="w-4 h-4" />
+                    <img src="/uploads/Linkedin.webp" alt="LinkedIn" className="w-full h-full object-cover" />
                   </a>
                 )}
                 {dev.website && (
@@ -274,10 +274,10 @@ export default function DevelopersPage() {
                     href={dev.twitter}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-muted hover:bg-sky-500 hover:text-white text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all hover:scale-110 shadow-xs"
+                    className="w-9 h-9 rounded-xl overflow-hidden border border-slate-200 bg-white flex items-center justify-center transition-all hover:scale-110 shadow-xs"
                     title="Twitter"
                   >
-                    <Twitter className="w-4 h-4" />
+                    <img src="/uploads/x%20twitter.avif" alt="X (Twitter)" className="w-full h-full object-cover" />
                   </a>
                 )}
                 {dev.instagram && (
@@ -285,10 +285,10 @@ export default function DevelopersPage() {
                     href={dev.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-muted hover:bg-gradient-to-tr hover:from-amber-500 hover:via-rose-500 hover:to-purple-600 hover:text-white text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all hover:scale-110 shadow-xs"
+                    className="w-9 h-9 rounded-xl overflow-hidden border border-slate-200 bg-white flex items-center justify-center transition-all hover:scale-110 shadow-xs"
                     title="Instagram"
                   >
-                    <Instagram className="w-4 h-4" />
+                    <img src="/uploads/Instagram.webp" alt="Instagram" className="w-full h-full object-cover" />
                   </a>
                 )}
                 {dev.facebook && (
@@ -296,10 +296,10 @@ export default function DevelopersPage() {
                     href={dev.facebook}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-muted hover:bg-blue-700 hover:text-white text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all hover:scale-110 shadow-xs"
+                    className="w-9 h-9 rounded-xl overflow-hidden border border-slate-200 bg-white flex items-center justify-center transition-all hover:scale-110 shadow-xs"
                     title="Facebook"
                   >
-                    <Facebook className="w-4 h-4" />
+                    <img src="/uploads/facebook.webp" alt="Facebook" className="w-full h-full object-cover" />
                   </a>
                 )}
               </div>

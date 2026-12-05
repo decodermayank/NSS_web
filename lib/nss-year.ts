@@ -94,15 +94,10 @@ export function computeEffectiveNssYear(source: NssYearSource, now: Date = new D
     return source.currentNssYear
   }
 
-  const baseYear = source.initialNssYear || source.nssEnrollmentYear || source.enrollment || "first-year"
   const currentStart = getAcademicSessionStartYear(now)
   const joinedStr = resolveJoinedAcademicYear(source, now)
   const joinedStart = parseAcademicSessionStartYear(joinedStr) ?? currentStart
   const yearsElapsed = Math.max(0, currentStart - joinedStart)
-
-  if (baseYear === "second-year") {
-    return yearsElapsed >= 1 ? "completed" : "second-year"
-  }
 
   if (yearsElapsed === 0) return "first-year"
   if (yearsElapsed === 1) return "second-year"

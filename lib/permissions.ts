@@ -47,6 +47,7 @@ export const PERMISSIONS = {
   "email.send": "Send emails to volunteers",
   "email.templates": "Manage email templates",
   "email.test": "Test email functionality",
+  "email.smtp": "Manage Gmail & SMTP sender accounts",
 
   // Social Media Management
   "social.view": "View social media links",

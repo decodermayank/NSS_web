@@ -116,6 +116,16 @@ const Footer = () => {
               </Link>
             </li>
             <li>
+              <Link href="/events-and-quizzes" className="hover:text-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500 rounded">
+                Events &amp; Quizzes
+              </Link>
+            </li>
+            <li>
+              <Link href="/one-good-deed" className="hover:text-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500 rounded">
+                One Good Deed Campaign
+              </Link>
+            </li>
+            <li>
               <Link href="/whos-who" className="hover:text-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500 rounded">
                 Who's Who (PO & Mentors)
               </Link>

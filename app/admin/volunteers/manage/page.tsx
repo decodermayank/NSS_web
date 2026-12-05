@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { createPortal } from "react-dom"
 import { Search, Edit, Save, X, Loader2, AlertCircle, Upload } from "lucide-react"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import AdminHeader from "@/components/admin/AdminHeader"
@@ -225,9 +226,11 @@ export default function ManageVolunteersPage() {
         </div>
 
         {/* Edit Modal */}
-        {editingVolunteer && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-            <div className="bg-card rounded-xl border border-border w-full max-w-2xl shadow-xl flex flex-col max-h-[90vh]">
+        {editingVolunteer &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4">
+              <div className="bg-card rounded-xl border border-border w-full max-w-2xl shadow-xl flex flex-col max-h-[90dvh]">
               <div className="flex items-center justify-between p-6 border-b border-border sticky top-0 bg-card rounded-t-xl z-10">
                 <h3 className="text-xl font-bold">Edit Volunteer Details</h3>
                 <button
@@ -593,8 +596,9 @@ export default function ManageVolunteersPage() {
                  </button>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
       </div>
     </ProtectedRoute>
   )

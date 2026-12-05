@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
+import Link from "next/link"
 import {
   Calendar,
   Plus,
@@ -25,6 +27,8 @@ import {
   XCircle,
   Pencil,
   Check,
+  Globe,
+  Copy,
 } from "lucide-react"
 import { useSession } from "next-auth/react"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
@@ -83,8 +87,21 @@ export default function EventsPage() {
     maxParticipants: "",
     attendanceExtensionMinutes: "",
     nssHours: "",
+    slug: "",
+    isPublicRegistrationOpen: false,
+    targetAudience: "volunteers_only" as "volunteers_only" | "all_students" | "open_to_all",
   })
   const [formData, setFormData] = useState(createEmptyForm)
+  const [slugManuallyEdited, setSlugManuallyEdited] = useState(false)
+  const [copiedSlugLink, setCopiedSlugLink] = useState(false)
+
+  const slugifyEventTitle = (text: string) =>
+    text
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80)
 
   const { data: session } = useSession()
   const isSuperAdmin = (session?.user as any)?.role === "admin"
@@ -379,6 +396,9 @@ export default function EventsPage() {
           ? parseInt(formData.attendanceExtensionMinutes)
           : undefined,
         nssHours: formData.nssHours ? parseFloat(formData.nssHours) : undefined,
+        slug: formData.slug.trim() || undefined,
+        isPublicRegistrationOpen: formData.isPublicRegistrationOpen,
+        targetAudience: formData.targetAudience,
       }
 
       let response
@@ -450,7 +470,11 @@ export default function EventsPage() {
       maxParticipants: event.maxParticipants?.toString() || "",
       attendanceExtensionMinutes: event.attendanceExtensionMinutes?.toString() || "",
       nssHours: event.nssHours?.toString() || "",
+      slug: event.slug || "",
+      isPublicRegistrationOpen: Boolean(event.isPublicRegistrationOpen),
+      targetAudience: event.targetAudience || "volunteers_only",
     })
+    setSlugManuallyEdited(Boolean(event.slug))
     setError(null)
     setShowModal(true)
   }
@@ -907,6 +931,14 @@ export default function EventsPage() {
                       Attendance &amp; Photos
                     </button>
 
+                    <Link
+                      href={`/admin/events/${event._id}/workspace`}
+                      className="p-2 border border-border bg-background hover:bg-muted rounded-lg text-indigo-600 transition-colors text-xs font-medium"
+                      title="Lifecycle Task Workspace"
+                    >
+                      Tasks
+                    </Link>
+
                     <button
                       onClick={() => handleEdit(event)}
                       className="p-2 border border-border bg-background hover:bg-muted rounded-lg text-primary transition-colors"
@@ -1081,13 +1113,32 @@ export default function EventsPage() {
                             )}
                           </div>
 
-                          <button
-                            onClick={() => handleViewParticipants(event)}
-                            className="inline-flex items-center px-2.5 py-1 text-xs font-medium border border-border rounded-lg bg-background hover:bg-muted transition-colors gap-1 text-primary shadow-2xs whitespace-nowrap"
-                          >
-                            Manage Attendance &amp; Photos
-                            <ChevronRight className="w-3 h-3" />
-                          </button>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={() => handleViewParticipants(event)}
+                              className="inline-flex items-center px-2.5 py-1 text-xs font-medium border border-border rounded-lg bg-background hover:bg-muted transition-colors gap-1 text-primary shadow-2xs whitespace-nowrap"
+                            >
+                              Manage Attendance &amp; Photos
+                              <ChevronRight className="w-3 h-3" />
+                            </button>
+                            <Link
+                              href={`/admin/events/${event._id}/workspace`}
+                              className="inline-flex items-center px-2.5 py-1 text-xs font-medium border border-indigo-200 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition-colors whitespace-nowrap"
+                            >
+                              Tasks Workspace
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const url = `${window.location.origin}/events?eventId=${event._id}`
+                                navigator.clipboard?.writeText(url)
+                                alert(`Public event registration link copied:\n${url}`)
+                              }}
+                              className="inline-flex items-center px-2.5 py-1 text-xs font-medium border border-emerald-200 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition-colors whitespace-nowrap"
+                            >
+                              Public Link
+                            </button>
+                          </div>
                         </div>
                       </td>
 
@@ -1201,11 +1252,13 @@ export default function EventsPage() {
         )}
 
         {/* Add/Edit Event Modal */}
-        {showModal && (
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-2 sm:p-4 overflow-y-auto">
-            <div className="bg-card rounded-2xl border border-border max-w-3xl w-full my-4 sm:my-6 flex flex-col max-h-[94vh] shadow-2xl">
-              <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border sticky top-0 bg-card rounded-t-2xl z-10">
-                <div>
+        {showModal &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-[100] p-2 sm:p-4">
+              <div className="bg-card rounded-2xl border border-border max-w-3xl w-full flex flex-col max-h-[92dvh] overflow-hidden shadow-2xl">
+              <div className="flex items-start sm:items-center justify-between gap-3 p-4 sm:p-5 border-b border-border bg-card shrink-0">
+                <div className="min-w-0">
                   <h2 className="text-lg sm:text-xl font-bold text-foreground">
                     {editingEvent ? "Edit Event" : "Create New NSS Event"}
                   </h2>
@@ -1219,13 +1272,13 @@ export default function EventsPage() {
                     setEditingEvent(null)
                     setError(null)
                   }}
-                  className="p-1.5 hover:bg-muted rounded-lg transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-1.5 hover:bg-muted rounded-lg transition-colors text-muted-foreground hover:text-foreground shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="overflow-y-auto flex-1 p-4 sm:p-6 space-y-4">
+              <div className="overflow-y-auto flex-1 min-h-0 p-4 sm:p-6 space-y-4 overscroll-contain">
                 {error && (
                   <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 rounded-xl text-xs flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -1244,7 +1297,14 @@ export default function EventsPage() {
                         type="text"
                         required
                         value={formData.title}
-                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                        onChange={(e) => {
+                          const newTitle = e.target.value
+                          setFormData((prev) => ({
+                            ...prev,
+                            title: newTitle,
+                            slug: !slugManuallyEdited ? slugifyEventTitle(newTitle) : prev.slug,
+                          }))
+                        }}
                         className="w-full px-3.5 py-2 text-sm border border-border rounded-xl bg-background focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
                         placeholder="e.g. Tree Plantation Drive 2026"
                       />
@@ -1403,6 +1463,145 @@ export default function EventsPage() {
                       </div>
                     )}
 
+                    {/* Public Page & Slug Configuration */}
+                    <div className="md:col-span-2 rounded-xl border border-border bg-muted/20 p-3.5 sm:p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Globe className="w-4 h-4 text-primary shrink-0" />
+                          <div>
+                            <p className="text-xs font-semibold text-foreground">Public Event Page &amp; Registration</p>
+                            <p className="text-[11px] text-muted-foreground">
+                              Create a shareable public link and control where this event is visible.
+                            </p>
+                          </div>
+                        </div>
+                        <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={formData.isPublicRegistrationOpen}
+                            onChange={(e) =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                isPublicRegistrationOpen: e.target.checked,
+                                targetAudience:
+                                  e.target.checked && prev.targetAudience === "volunteers_only"
+                                    ? "open_to_all"
+                                    : prev.targetAudience,
+                              }))
+                            }
+                            className="w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                          />
+                          <span className="text-xs font-medium text-foreground">Publish on Public Page</span>
+                        </label>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-foreground mb-1">
+                            Public Page Slug
+                          </label>
+                          <div className="flex gap-1.5">
+                            <input
+                              type="text"
+                              value={formData.slug}
+                              onChange={(e) => {
+                                setSlugManuallyEdited(true)
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  slug: slugifyEventTitle(e.target.value),
+                                }))
+                              }}
+                              className="flex-1 min-w-0 px-3 py-1.5 text-xs font-mono border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                              placeholder="e.g. tree-plantation-drive-2026"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSlugManuallyEdited(false)
+                                setFormData((prev) => ({ ...prev, slug: slugifyEventTitle(prev.title) }))
+                              }}
+                              className="px-2.5 py-1.5 text-[11px] font-medium border border-border rounded-lg bg-background hover:bg-muted transition-colors shrink-0"
+                            >
+                              Auto
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-semibold text-foreground mb-1">
+                            Target Audience
+                          </label>
+                          <select
+                            value={formData.targetAudience}
+                            onChange={(e) =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                targetAudience: e.target.value as "volunteers_only" | "all_students" | "open_to_all",
+                              }))
+                            }
+                            className="w-full px-3 py-1.5 text-xs border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                          >
+                            <option value="volunteers_only">NSS Volunteers Only</option>
+                            <option value="all_students">All University Students</option>
+                            <option value="open_to_all">Open to All (Public + Volunteers)</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Where the public page will be shown */}
+                      <div className="rounded-lg border border-border/80 bg-background p-2.5 space-y-1.5 text-[11px]">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-foreground">Where this event will be shown:</span>
+                          {formData.slug && (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const url = `${window.location.origin}/events/${formData.slug}`
+                                  navigator.clipboard.writeText(url)
+                                  setCopiedSlugLink(true)
+                                  setTimeout(() => setCopiedSlugLink(false), 2000)
+                                }}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-border hover:bg-muted text-[11px] font-medium"
+                              >
+                                {copiedSlugLink ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                                {copiedSlugLink ? "Copied" : "Copy Link"}
+                              </button>
+                              <a
+                                href={`/events/${formData.slug}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary/10 text-primary hover:bg-primary/20 text-[11px] font-medium"
+                              >
+                                <ExternalLink className="w-3 h-3" />
+                                Preview
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                        <ul className="space-y-1 text-muted-foreground list-disc list-inside">
+                          <li>
+                            <strong className="text-foreground">Direct Public Event Page:</strong>{" "}
+                            <code className="px-1 py-0.5 rounded bg-muted text-foreground">
+                              /events/{formData.slug || "<auto-generated-from-title>"}
+                            </code>
+                          </li>
+                          <li>
+                            <strong className="text-foreground">Public Campus Events Directory:</strong>{" "}
+                            <code className="px-1 py-0.5 rounded bg-muted text-foreground">/events</code>{" "}
+                            {formData.isPublicRegistrationOpen || formData.targetAudience !== "volunteers_only"
+                              ? "(Visible to all students & visitors)"
+                              : "(Visible only to logged-in NSS volunteers until Public Page is enabled)"}
+                          </li>
+                          <li>
+                            <strong className="text-foreground">Volunteer Portal:</strong>{" "}
+                            <code className="px-1 py-0.5 rounded bg-muted text-foreground">/dashboard</code> &amp;{" "}
+                            <code className="px-1 py-0.5 rounded bg-muted text-foreground">/dashboard/events</code>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+
                     {/* Status Automation Notice */}
                     <div className="md:col-span-2 bg-blue-500/10 border border-blue-500/20 rounded-xl p-3.5 text-xs text-blue-900 dark:text-blue-300">
                       <p className="font-semibold flex items-center gap-1.5">
@@ -1418,7 +1617,7 @@ export default function EventsPage() {
                 </form>
               </div>
 
-              <div className="flex flex-wrap items-center justify-end gap-2.5 p-3.5 sm:p-5 border-t border-border sticky bottom-0 bg-card rounded-b-2xl">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 p-3.5 sm:p-5 border-t border-border bg-card shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -1451,15 +1650,18 @@ export default function EventsPage() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
 
         {/* Participants & Attendance Modal */}
-        {showParticipantsModal && (
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-2 sm:p-4">
-            <div className="bg-card rounded-2xl border border-border max-w-5xl w-full max-h-[94vh] flex flex-col shadow-2xl">
+        {showParticipantsModal &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-[100] p-2 sm:p-4">
+              <div className="bg-card rounded-2xl border border-border max-w-5xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
               {/* Header */}
-              <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border">
+              <div className="flex items-start sm:items-center justify-between gap-3 p-4 sm:p-5 border-b border-border shrink-0">
                 <div>
                   <p className="text-[11px] sm:text-xs font-semibold text-primary uppercase">Participant Attendance &amp; Photos</p>
                   <h2 className="text-lg sm:text-xl font-bold text-foreground mt-0.5">
@@ -1808,13 +2010,16 @@ export default function EventsPage() {
                 )}
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
 
         {/* Photo Evidence Modal */}
-        {photoModalParticipant && (
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-60 p-3 sm:p-4">
-            <div className="bg-card rounded-2xl border border-border max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+        {photoModalParticipant &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[110] p-3 sm:p-4">
+              <div className="bg-card rounded-2xl border border-border max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[92dvh]">
               <div className="flex items-center justify-between p-4 border-b border-border">
                 <div>
                   <h3 className="font-bold text-foreground text-sm flex items-center gap-1.5">
@@ -1832,11 +2037,11 @@ export default function EventsPage() {
               </div>
 
               <div className="p-4 flex-1 overflow-y-auto space-y-3 bg-muted/20 text-center">
-                <div className="relative inline-block rounded-xl overflow-hidden border border-border shadow-md max-h-[55vh]">
+                <div className="relative inline-block rounded-xl overflow-hidden border border-border shadow-md max-h-[55dvh]">
                   <img
                     src={photoModalParticipant.photo || photoModalParticipant.endPhoto || photoModalParticipant.startPhoto}
                     alt={`Evidence of ${photoModalParticipant.name}`}
-                    className="max-h-[55vh] w-auto object-contain mx-auto"
+                    className="max-h-[55dvh] w-auto object-contain mx-auto"
                   />
                 </div>
 
@@ -1902,13 +2107,16 @@ export default function EventsPage() {
                 </div>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
 
         {/* Edit Attendance Modal */}
-        {editingParticipant && (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-60 p-3 sm:p-4">
-            <div className="bg-card rounded-2xl border border-border max-w-md w-full max-h-[90vh] shadow-2xl flex flex-col overflow-hidden">
+        {editingParticipant &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-[110] p-3 sm:p-4">
+              <div className="bg-card rounded-2xl border border-border max-w-md w-full max-h-[90dvh] shadow-2xl flex flex-col overflow-hidden">
               <div className="flex items-center justify-between p-4 border-b border-border bg-card">
                 <div>
                   <h3 className="font-bold text-foreground text-sm flex items-center gap-1.5">
@@ -1925,7 +2133,7 @@ export default function EventsPage() {
                 </button>
               </div>
 
-              <div className="p-4 sm:p-5 space-y-4 overflow-y-auto max-h-[75vh]">
+              <div className="p-4 sm:p-5 space-y-4 overflow-y-auto max-h-[75dvh]">
                 {/* Photo Evidence Thumbnail in Edit Window */}
                 {(editingParticipant.photo || editingParticipant.endPhoto || editingParticipant.startPhoto) && (
                   <div className="flex items-center gap-3 p-2.5 rounded-xl border border-border bg-muted/30">
@@ -2064,15 +2272,19 @@ export default function EventsPage() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
 
         {/* Event Report Modal */}
-        {showReportModal && reportEvent && (
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-2 sm:p-4 overflow-y-auto">
-            <div className="bg-card rounded-2xl border border-border max-w-3xl w-full my-4 sm:my-6 flex flex-col max-h-[92vh] shadow-2xl">
-              <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border sticky top-0 bg-card rounded-t-2xl z-10">
-                <div>
+        {showReportModal &&
+          reportEvent &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-[100] p-2 sm:p-4">
+              <div className="bg-card rounded-2xl border border-border max-w-3xl w-full flex flex-col max-h-[92dvh] overflow-hidden shadow-2xl">
+              <div className="flex items-start sm:items-center justify-between gap-3 p-4 sm:p-5 border-b border-border bg-card shrink-0">
+                <div className="min-w-0">
                   <h2 className="text-lg sm:text-xl font-bold text-foreground">Event Report: {reportEvent.title}</h2>
                   <p className="text-xs text-muted-foreground">Document event outcomes, attendee counts, and photos.</p>
                 </div>
@@ -2082,13 +2294,13 @@ export default function EventsPage() {
                     setReportEvent(null)
                     setReportError(null)
                   }}
-                  className="p-1.5 hover:bg-muted rounded-lg text-muted-foreground hover:text-foreground"
+                  className="p-1.5 hover:bg-muted rounded-lg text-muted-foreground hover:text-foreground shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="overflow-y-auto flex-1 p-4 sm:p-5 space-y-4">
+              <div className="overflow-y-auto flex-1 min-h-0 p-4 sm:p-5 space-y-4 overscroll-contain">
                 {reportLoading ? (
                   <div className="flex items-center justify-center h-48">
                     <Loader2 className="animate-spin w-8 h-8 text-primary" />
@@ -2225,7 +2437,7 @@ export default function EventsPage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-end gap-2.5 p-3.5 sm:p-5 border-t border-border sticky bottom-0 bg-card rounded-b-2xl">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 p-3.5 sm:p-5 border-t border-border bg-card shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -2336,8 +2548,9 @@ export default function EventsPage() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
       </div>
     </ProtectedRoute>
   )

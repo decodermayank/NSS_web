@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { createPortal } from "react-dom"
 import { useSession } from "next-auth/react"
 import { Megaphone, Plus, Edit, Trash2, Loader2, X, Save, Mail, Target, Eye, Users } from "lucide-react"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
@@ -318,9 +319,11 @@ export default function AnnouncementsPage() {
       )}
 
       {/* Add/Edit Modal */}
-      {showModal && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 max-w-2xl w-full my-8 max-h-[90vh] overflow-y-auto shadow-2xl smooth-modal">
+      {showModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4">
+            <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 max-w-2xl w-full max-h-[90dvh] overflow-y-auto shadow-2xl smooth-modal">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-foreground">
                 {editingAnnouncement ? "Edit Announcement" : "Add New Announcement"}
@@ -510,13 +513,16 @@ export default function AnnouncementsPage() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* Viewers Modal */}
-      {showViewersModal && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 max-w-2xl w-full my-8 max-h-[85vh] flex flex-col shadow-2xl smooth-modal">
+      {showViewersModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4">
+            <div className="bg-card rounded-2xl border border-border p-4 sm:p-6 max-w-2xl w-full max-h-[85dvh] flex flex-col shadow-2xl smooth-modal">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
                 <Users className="w-6 h-6 text-primary" />
@@ -575,8 +581,9 @@ export default function AnnouncementsPage() {
               </div>
             )}
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </div>
     </ProtectedRoute>
   )

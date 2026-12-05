@@ -3,6 +3,8 @@ import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 import dbConnect from "@/lib/mongodb"
 import EmailLog from "@/models/EmailLog"
+import EmailSender from "@/models/EmailSender"
+import PortalConfig from "@/models/PortalConfig"
 
 export const dynamic = "force-dynamic"
 
@@ -49,6 +51,24 @@ export async function GET(request: NextRequest) {
       sentAt: { $gte: today },
     })
 
+    const [activeSenders, portalConfig] = await Promise.all([
+      EmailSender.find({ isActive: true }).select("dailyLimit sentToday isPrimary").lean(),
+      PortalConfig.findOne({ key: "default" }).select("emailSendingMode").lean() as Promise<{
+        emailSendingMode?: "failover" | "rotate" | "primary"
+      } | null>,
+    ])
+
+    let dailyLimit = 500
+    if (activeSenders.length > 0) {
+      const mode = portalConfig?.emailSendingMode || "failover"
+      if (mode === "rotate" || mode === "failover") {
+        dailyLimit = activeSenders.reduce((sum: number, s: any) => sum + (s.dailyLimit || 500), 0)
+      } else {
+        const primary = activeSenders.find((s: any) => s.isPrimary) || activeSenders[0]
+        dailyLimit = (primary as any)?.dailyLimit || 500
+      }
+    }
+
     return NextResponse.json({
       success: true,
       logs,
@@ -57,8 +77,8 @@ export async function GET(request: NextRequest) {
         totalFailed,
         totalLogs,
         sentToday,
-        dailyLimit: 500, // Gmail standard daily limit
-        remainingToday: Math.max(0, 500 - sentToday),
+        dailyLimit,
+        remainingToday: Math.max(0, dailyLimit - sentToday),
       },
     })
   } catch (error: any) {

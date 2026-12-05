@@ -1,10 +1,10 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useSession } from "next-auth/react"
+import { useSession, signOut } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import AdminHeader from "@/components/admin/AdminHeader"
-import { User, Camera, Save, Loader2, Phone, Briefcase, Building, MapPin, Mail } from "lucide-react"
+import { User, Camera, Save, Loader2, Phone, Briefcase, Building, MapPin, Mail, LogOut } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
 export default function AdminProfilePage() {
@@ -191,6 +191,14 @@ export default function AdminProfilePage() {
                   </p>
                 )}
               </div>
+              <button
+                type="button"
+                onClick={() => signOut({ callbackUrl: "/login" })}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors shrink-0"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Sign out</span>
+              </button>
             </div>
           </div>
 

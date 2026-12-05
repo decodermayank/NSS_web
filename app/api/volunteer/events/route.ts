@@ -99,6 +99,7 @@ export async function GET(request: NextRequest) {
           endTime: e.endTime,
           status: e.status,
           registrationStatus: registration?.registrationStatus || "pending",
+          ticketCode: registration?.ticketCode || null,
           isDefaulter: registration?.isDefaulter || false,
         }
       }),

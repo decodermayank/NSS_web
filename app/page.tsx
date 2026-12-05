@@ -13,12 +13,19 @@ import {
   Target,
   Sparkles,
   Image as ImageIcon,
+  HelpCircle,
+  Clock,
+  MapPin,
 } from "lucide-react"
 import Footer from "@/components/footer"
 import PublicNavbar from "@/components/public-navbar"
 import dbConnect from "@/lib/mongodb"
 import Gallery from "@/models/Gallery"
 import Leadership from "@/models/Leadership"
+import Event from "@/models/Event"
+import Quiz from "@/models/Quiz"
+
+export const dynamic = "force-dynamic"
 
 async function getFeaturedGallery() {
   try {
@@ -77,10 +84,38 @@ async function getLeadershipOverview() {
   }
 }
 
+async function getPublicEventsAndQuizzes() {
+  try {
+    await dbConnect()
+    const [events, quizzes] = await Promise.all([
+      Event.find({
+        status: { $in: ["upcoming", "ongoing"] },
+        $or: [
+          { isPublicRegistrationOpen: true },
+          { targetAudience: { $in: ["open_to_all", "all_students"] } },
+        ],
+      })
+        .select("title slug description eventDate location category xpReward status")
+        .sort({ eventDate: 1 })
+        .limit(3)
+        .lean(),
+      Quiz.find({ status: { $in: ["active", "completed"] } })
+        .select("title slug description durationMins startTime endTime status questions")
+        .sort({ status: 1, startTime: -1 })
+        .limit(3)
+        .lean(),
+    ])
+    return { events, quizzes }
+  } catch {
+    return { events: [], quizzes: [] }
+  }
+}
+
 export default async function HomePage() {
-  const [galleryItems, leadership] = await Promise.all([
+  const [galleryItems, leadership, { events: publicEvents, quizzes: publicQuizzes }] = await Promise.all([
     getFeaturedGallery(),
     getLeadershipOverview(),
+    getPublicEventsAndQuizzes(),
   ])
 
   return (
@@ -444,6 +479,173 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Featured Campaign Banner: One Good Deed */}
+      <section className="py-12 sm:py-16 bg-white dark:bg-card border-t border-slate-200/60 dark:border-border/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-50 via-white to-amber-50/60 dark:from-blue-950/40 dark:via-card dark:to-amber-950/20 border border-slate-200/90 dark:border-border p-6 sm:p-10 shadow-xs">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-2.5 max-w-2xl">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100/80 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200 text-xs font-bold uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>International Volunteer Day · 5–6 Dec 2026</span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                  ONE GOOD DEED — 24 Hours of Change
+                </h2>
+                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Small Actions. Real Impact. Join NSS Unit 1, Gautam Buddha University in a 48-hour participation window (5–6 December 2026) open to students from all colleges and universities.
+                </p>
+              </div>
+              <div className="shrink-0">
+                <Link
+                  href="/one-good-deed"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm sm:text-base shadow-md shadow-primary/20 hover:bg-primary/90 hover:scale-[1.02] active:scale-95 transition-all"
+                >
+                  <span>Explore Campaign</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Public Events & Quizzes Showcase */}
+      <section className="py-16 sm:py-20 bg-slate-50/70 dark:bg-muted/20 border-t border-slate-200/60 dark:border-border/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-semibold mb-2">
+                Open Campus Participation • No Login Required
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Events &amp; Quizzes
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium mt-1">
+                Join upcoming campus drives for an instant QR pass or participate in live NSS quizzes.
+              </p>
+            </div>
+            <Link
+              href="/events-and-quizzes"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs sm:text-sm font-bold transition-all group shrink-0 shadow-xs"
+            >
+              <span>View All Events &amp; Quizzes</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+
+          {publicEvents.length > 0 || publicQuizzes.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {publicEvents.map((ev: any) => (
+                <Link
+                  key={`event-${ev._id.toString()}`}
+                  href={`/events/${ev.slug || ev._id.toString()}`}
+                  className="group bg-white dark:bg-card rounded-2xl p-5 border border-slate-200/90 dark:border-border shadow-xs hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 capitalize">
+                        Event • {ev.category || "Campus"}
+                      </span>
+                      <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full capitalize">
+                        {ev.status}
+                      </span>
+                    </div>
+                    <h3 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors line-clamp-1">
+                      {ev.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
+                      {ev.description}
+                    </p>
+                  </div>
+                  <div className="pt-3 border-t border-slate-100 dark:border-border flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-primary" />
+                      {new Date(ev.eventDate).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </span>
+                    <span className="inline-flex items-center gap-1 truncate max-w-[140px]">
+                      <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                      <span className="truncate">{ev.location || "GBU Campus"}</span>
+                    </span>
+                  </div>
+                </Link>
+              ))}
+
+              {publicQuizzes.map((q: any) => {
+                const now = Date.now()
+                const isOpen =
+                  q.status === "active" &&
+                  now >= new Date(q.startTime).getTime() &&
+                  now <= new Date(q.endTime).getTime()
+
+                return (
+                  <Link
+                    key={`quiz-${q._id.toString()}`}
+                    href={isOpen ? `/quiz/${q.slug}` : `/quiz/${q.slug}/result`}
+                    className="group bg-white dark:bg-card rounded-2xl p-5 border border-slate-200/90 dark:border-border shadow-xs hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 flex flex-col justify-between gap-4"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 inline-flex items-center gap-1">
+                          <HelpCircle className="w-3 h-3" />
+                          Quiz
+                        </span>
+                        <span
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full uppercase ${
+                            isOpen
+                              ? "bg-emerald-100 text-emerald-700"
+                              : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                          }`}
+                        >
+                          {isOpen ? "Live Now" : q.status}
+                        </span>
+                      </div>
+                      <h3 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors line-clamp-1">
+                        {q.title}
+                      </h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
+                        {q.description || "Test your knowledge and earn a verified NSS certificate."}
+                      </p>
+                    </div>
+                    <div className="pt-3 border-t border-slate-100 dark:border-border flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-primary" />
+                        {q.durationMins} mins
+                      </span>
+                      <span className="font-semibold text-primary group-hover:underline">
+                        {isOpen ? "Take Quiz →" : "View Leaderboard →"}
+                      </span>
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
+          ) : (
+            <div className="bg-white dark:bg-card border border-slate-200/80 dark:border-border/60 rounded-3xl p-10 text-center space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+                <Calendar className="w-6 h-6" />
+              </div>
+              <h3 className="font-bold text-base text-slate-900 dark:text-white">
+                Explore NSS Events &amp; Quizzes
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                Check upcoming campus events, register for instant QR passes, or attempt open NSS quizzes without logging in.
+              </p>
+              <Link
+                href="/events-and-quizzes"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs sm:text-sm font-semibold rounded-xl hover:bg-primary/90 transition-all shadow-xs"
+              >
+                Open Events &amp; Quizzes
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 

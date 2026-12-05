@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { createPortal } from "react-dom"
 import { useSession } from "next-auth/react"
 import { ArrowRightLeft, AlertCircle, CheckCircle, FileText, X, ChevronLeft, ChevronRight } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -512,9 +513,12 @@ export default function ApplicationsTable({ statusFilter = "all", unitNo = "all"
       </div>
 
       {/* View Details Modal */}
-      {showViewModal && viewingApp && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 animate-in fade-in">
-          <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto smooth-modal">
+      {showViewModal &&
+        viewingApp &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4 animate-in fade-in">
+            <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90dvh] overflow-y-auto smooth-modal">
             <div className="p-5 sm:p-6 border-b border-border">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-semibold text-foreground">Application Details</h3>
@@ -821,13 +825,17 @@ export default function ApplicationsTable({ statusFilter = "all", unitNo = "all"
               </div>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* Review Modal */}
-      {showReviewModal && selectedApp && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 animate-in fade-in">
-          <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-md smooth-modal">
+      {showReviewModal &&
+        selectedApp &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4 animate-in fade-in">
+            <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto smooth-modal">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-foreground">Review Application</h3>
               <button
@@ -910,13 +918,17 @@ export default function ApplicationsTable({ statusFilter = "all", unitNo = "all"
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* Transfer Unit Modal */}
-      {showTransferModal && transferringApp && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 animate-in fade-in">
-          <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-md smooth-modal">
+      {showTransferModal &&
+        transferringApp &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4 animate-in fade-in">
+            <div className="bg-card text-card-foreground border border-border rounded-2xl shadow-2xl p-5 sm:p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto smooth-modal">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-foreground">Transfer Unit</h3>
               <button
@@ -1018,8 +1030,9 @@ export default function ApplicationsTable({ statusFilter = "all", unitNo = "all"
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   )
 }

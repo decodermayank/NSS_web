@@ -65,22 +65,13 @@ async function main() {
     const joinedStart = getAcademicSessionStartYear(anchorDate)
     const joinedAcademicYear = app.joinedAcademicYear || formatAcademicSession(joinedStart)
 
-    const initialNssYear =
-      app.initialNssYear ||
-      (app.nssEnrollmentYear === "second-year" || app.enrollment === "second-year"
-        ? "second-year"
-        : "first-year")
-
+    const initialNssYear = "first-year"
     const yearsElapsed = Math.max(0, currentStart - joinedStart)
 
     let currentNssYear = "first-year"
-    if (initialNssYear === "second-year") {
-      currentNssYear = yearsElapsed >= 1 ? "completed" : "second-year"
-    } else {
-      if (yearsElapsed === 0) currentNssYear = "first-year"
-      else if (yearsElapsed === 1) currentNssYear = "second-year"
-      else currentNssYear = "completed"
-    }
+    if (yearsElapsed === 0) currentNssYear = "first-year"
+    else if (yearsElapsed === 1) currentNssYear = "second-year"
+    else currentNssYear = "completed"
 
     counts[currentNssYear]++
 

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import AdminHeader from "@/components/admin/AdminHeader"
 import { Loader2, Filter, Search, FileText, User, Calendar, MessageSquare, Paperclip, Send, X, CheckCircle2, Clock, AlertCircle } from "lucide-react"
@@ -404,9 +405,11 @@ export default function AdminReportsPage() {
         </div>
 
         {/* Report Detail Modal */}
-        {selectedReport && (
-          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
-            <div className="bg-card rounded-2xl border border-border max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl smooth-modal">
+        {selectedReport &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4">
+              <div className="bg-card rounded-2xl border border-border max-w-4xl w-full max-h-[90dvh] overflow-y-auto shadow-2xl smooth-modal">
               <div className="sticky top-0 bg-card border-b border-border p-6 flex items-center justify-between">
                 <div>
                   <h2 className="text-xl font-bold text-foreground">Report Details</h2>
@@ -622,8 +625,9 @@ export default function AdminReportsPage() {
                 </div>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
       </div>
     </ProtectedRoute>
   )

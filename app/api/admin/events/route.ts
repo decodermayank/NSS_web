@@ -15,6 +15,29 @@ import { hasPermission, PermissionKey } from "@/lib/permissions"
 
 export const dynamic = 'force-dynamic'
 
+function slugifyTitle(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+}
+
+async function ensureUniqueEventSlug(rawSlug: string, excludeId?: string): Promise<string> {
+  const base = slugifyTitle(rawSlug) || `event-${Date.now().toString(36)}`
+  let candidate = base
+  let counter = 1
+  while (true) {
+    const query: any = { slug: candidate }
+    if (excludeId) query._id = { $ne: excludeId }
+    const existing = await Event.findOne(query).select("_id").lean()
+    if (!existing) return candidate
+    counter += 1
+    candidate = `${base}-${counter}`
+  }
+}
+
 export async function GET(request: NextRequest) {
   try {
     const session = (await getServerSession(authOptions)) as any
@@ -279,7 +302,11 @@ export async function POST(request: NextRequest) {
       coordinator, 
       maxParticipants, 
       attendanceExtensionMinutes, 
-      nssHours 
+      nssHours,
+      slug,
+      isPublicRegistrationOpen,
+      targetAudience,
+      xpReward,
     } = body
 
     if (!title || !description || !projectId || !eventDate) {
@@ -307,10 +334,12 @@ export async function POST(request: NextRequest) {
     }
 
     const parsedRadius = attendanceRadius ? Math.max(10, parseInt(attendanceRadius)) : 50
+    const uniqueSlug = await ensureUniqueEventSlug(slug || title)
 
     // Create event
     const event = new Event({
       title,
+      slug: uniqueSlug,
       description,
       projectId,
       eventDate: new Date(eventDate),
@@ -323,62 +352,82 @@ export async function POST(request: NextRequest) {
       maxParticipants: maxParticipants ? parseInt(maxParticipants) : undefined,
       status: "upcoming",
       currentParticipants: 0,
+      isPublicRegistrationOpen: Boolean(isPublicRegistrationOpen),
+      targetAudience: targetAudience || (isPublicRegistrationOpen ? "open_to_all" : "volunteers_only"),
+      xpReward: xpReward !== undefined ? Number(xpReward) : 20,
       attendanceExtensionMinutes: attendanceExtensionMinutes ? parseInt(attendanceExtensionMinutes) : 30,
       nssHours: nssHours ? parseFloat(nssHours) : undefined,
     })
 
     await event.save()
 
-    // Get all volunteers assigned to this project
-    const projectAssignments = await VolunteerProject.find({
-      projectId: projectId,
-      status: "active",
-    }).lean()
-
-    const volunteerIds = projectAssignments.map((pa) => pa.volunteerId)
-
-    // Get volunteer details for email
-    const volunteers = await User.find({
-      _id: { $in: volunteerIds },
-      role: { $in: ["volunteer", "user"] },
-    }).lean()
-
-    // Get applications for volunteer names
-    const applications = await NSSApplication.find({
-      userId: { $in: volunteerIds },
-    }).lean()
-
-    const applicationMap = new Map(applications.map((app: any) => [app.userId.toString(), app]))
-
-    // Send email notifications to all volunteers
-    const emailPromises = volunteers.map(async (volunteer: any) => {
-      const application = applicationMap.get(volunteer._id.toString())
-      const volunteerName = application?.nameEnglish || volunteer.name || "Volunteer"
-
+    // Dispatch volunteer email notifications in the background so event creation returns immediately
+    void (async () => {
       try {
-        await sendEventNotificationEmail(volunteer.email, {
-          name: volunteerName,
-          eventTitle: title,
-          eventDescription: description,
-          eventDate: eventDate,
-          startTime: startTime,
-          endTime: endTime,
-          location: location || "TBA",
-          coordinator: coordinator || "N/A",
-        })
-      } catch (error) {
-        console.error(`Failed to send email to ${volunteer.email}:`, error)
-      }
-    })
+        const projectAssignments = await VolunteerProject.find({
+          projectId: projectId,
+          status: "active",
+        }).lean()
 
-    await Promise.allSettled(emailPromises)
+        if (projectAssignments.length === 0) return
+
+        const volunteerIds = projectAssignments.map((pa) => pa.volunteerId)
+
+        const [volunteers, applications] = await Promise.all([
+          User.find({
+            _id: { $in: volunteerIds },
+            role: { $in: ["volunteer", "user"] },
+          })
+            .select("email name")
+            .lean(),
+          NSSApplication.find({
+            userId: { $in: volunteerIds },
+          })
+            .select("userId nameEnglish")
+            .lean(),
+        ])
+
+        const applicationMap = new Map(applications.map((app: any) => [app.userId.toString(), app]))
+
+        // Send in small batches of 5 to avoid overwhelming SMTP
+        const batchSize = 5
+        for (let i = 0; i < volunteers.length; i += batchSize) {
+          const batch = volunteers.slice(i, i + batchSize)
+          await Promise.allSettled(
+            batch.map(async (volunteer: any) => {
+              if (!volunteer.email) return
+              const application = applicationMap.get(volunteer._id.toString())
+              const volunteerName = application?.nameEnglish || volunteer.name || "Volunteer"
+
+              try {
+                await sendEventNotificationEmail(volunteer.email, {
+                  name: volunteerName,
+                  eventTitle: title,
+                  eventDescription: description,
+                  eventDate: eventDate,
+                  startTime: startTime,
+                  endTime: endTime,
+                  location: location || "TBA",
+                  coordinator: coordinator || "N/A",
+                })
+              } catch (error) {
+                console.error(`Failed to send email to ${volunteer.email}:`, error)
+              }
+            }),
+          )
+        }
+      } catch (bgErr) {
+        console.error("Background event notification error:", bgErr)
+      }
+    })()
 
     return NextResponse.json({
       success: true,
-      message: "Event created successfully and notifications sent to volunteers",
+      message: "Event created successfully! Volunteer notifications are being sent in the background.",
       event: {
         _id: event._id,
         title: event.title,
+        slug: event.slug,
         description: event.description,
         projectId: event.projectId,
         eventDate: event.eventDate,
@@ -451,6 +500,17 @@ export async function PATCH(request: NextRequest) {
       updateData.attendanceExtensionMinutes = updateData.attendanceExtensionMinutes 
         ? parseInt(updateData.attendanceExtensionMinutes) 
         : 0
+    }
+
+    // Sanitize and ensure unique slug if provided
+    if (typeof updateData.slug === "string") {
+      const trimmedSlug = updateData.slug.trim()
+      if (trimmedSlug) {
+        updateData.slug = await ensureUniqueEventSlug(trimmedSlug, eventId)
+      } else {
+        const existingEv: any = await Event.findById(eventId).select("title").lean()
+        updateData.slug = await ensureUniqueEventSlug(updateData.title || existingEv?.title || eventId, eventId)
+      }
     }
 
     // Handle coordinates update or unsetting

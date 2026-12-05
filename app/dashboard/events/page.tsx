@@ -26,6 +26,9 @@ import {
   ShieldAlert,
   Search,
   Filter,
+  QrCode,
+  Download,
+  Mail,
 } from "lucide-react"
 import Link from "next/link"
 import { compressImage } from "@/lib/utils"
@@ -40,6 +43,7 @@ interface Event {
   endTime?: string
   status: string
   registrationStatus?: "registered" | "declined" | "pending"
+  ticketCode?: string | null
   isDefaulter?: boolean
   locationCoordinates?: { latitude: number; longitude: number }
   attendanceRadius?: number
@@ -112,6 +116,71 @@ export default function EventsPage() {
     type: "success" | "error" | "info"
     text: string
   } | null>(null)
+  const [qrPassModal, setQrPassModal] = useState<{
+    eventId: string
+    eventTitle: string
+    ticketCode: string
+    qrDataUrl: string
+    emailSent?: boolean
+    recipientEmail?: string
+    emailError?: string
+  } | null>(null)
+  const [loadingQrId, setLoadingQrId] = useState<string | null>(null)
+  const [sendingQrEmail, setSendingQrEmail] = useState(false)
+
+  const handleOpenQrPass = async (event: Event) => {
+    setLoadingQrId(event._id)
+    try {
+      const res = await fetch("/api/volunteer/event-registration", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventId: event._id, action: "get_qr" }),
+      })
+      const data = await res.json()
+      if (data.success && data.qrDataUrl && data.ticketCode) {
+        setQrPassModal({
+          eventId: event._id,
+          eventTitle: event.title,
+          ticketCode: data.ticketCode,
+          qrDataUrl: data.qrDataUrl,
+          recipientEmail: data.recipientEmail,
+        })
+      } else {
+        alert(data.message || "Could not load QR Pass")
+      }
+    } catch {
+      alert("Error loading QR Pass")
+    } finally {
+      setLoadingQrId(null)
+    }
+  }
+
+  const handleResendQrEmail = async () => {
+    if (!qrPassModal) return
+    setSendingQrEmail(true)
+    try {
+      const res = await fetch("/api/volunteer/event-registration", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventId: qrPassModal.eventId, action: "resend_qr" }),
+      })
+      const data = await res.json()
+      setQrPassModal((prev) =>
+        prev
+          ? {
+              ...prev,
+              emailSent: Boolean(data.emailSent),
+              recipientEmail: data.recipientEmail || prev.recipientEmail,
+              emailError: data.emailSent ? undefined : data.emailError || data.message || "Email failed",
+            }
+          : null,
+      )
+    } catch {
+      setQrPassModal((prev) => (prev ? { ...prev, emailSent: false, emailError: "Network error" } : null))
+    } finally {
+      setSendingQrEmail(false)
+    }
+  }
 
   const eventsPerPage = 10
 
@@ -530,13 +599,28 @@ export default function EventsPage() {
                         </div>
                       ) : (event.registrationStatus === "registered" || !event.registrationStatus) &&
                         !myEvent ? (
-                        <button
-                          onClick={() => handleStartEvent(event._id)}
-                          className="w-full py-2.5 px-3 rounded-xl bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/90 active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-xs"
-                        >
-                          <Camera className="w-4 h-4" />
-                          <span>Mark Live Attendance</span>
-                        </button>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <button
+                            onClick={() => handleStartEvent(event._id)}
+                            className="flex-1 py-2.5 px-3 rounded-xl bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/90 active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-xs"
+                          >
+                            <Camera className="w-4 h-4" />
+                            <span>Mark Live Attendance</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenQrPass(event)}
+                            disabled={loadingQrId === event._id}
+                            className="py-2.5 px-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold text-xs hover:bg-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                          >
+                            {loadingQrId === event._id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <QrCode className="w-3.5 h-3.5" />
+                            )}
+                            <span>QR Pass</span>
+                          </button>
+                        </div>
                       ) : myEvent && myEvent.status === "started" ? (
                         <div className="w-full py-2 px-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-xs font-semibold flex items-center justify-center gap-1.5">
                           <CheckCircle className="w-4 h-4" />
@@ -961,8 +1045,20 @@ export default function EventsPage() {
                         })
                         const data = await res.json()
                         if (data.success) {
+                          const registeredEv = events.find((ev) => ev._id === selectedEvent)
                           setShowRegistrationModal(false)
                           setSelectedEvent(null)
+                          if (data.qrDataUrl && data.ticketCode) {
+                            setQrPassModal({
+                              eventId: selectedEvent,
+                              eventTitle: registeredEv?.title || "NSS Event",
+                              ticketCode: data.ticketCode,
+                              qrDataUrl: data.qrDataUrl,
+                              emailSent: Boolean(data.emailSent),
+                              recipientEmail: data.recipientEmail,
+                              emailError: data.emailError,
+                            })
+                          }
                           fetchEvents()
                         } else {
                           alert(data.message || "Failed to register")
@@ -1057,6 +1153,81 @@ export default function EventsPage() {
           </div>
         </div>,
           document.body
+        )}
+
+      {/* Volunteer Event QR Pass Modal */}
+      {qrPassModal &&
+        createPortal(
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4">
+            <div className="bg-card rounded-2xl border border-border max-w-sm w-full p-5 shadow-2xl space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
+                    <QrCode className="w-5 h-5 text-primary shrink-0" />
+                    Your Event QR Pass
+                  </h2>
+                  <p className="text-xs text-muted-foreground truncate mt-0.5">{qrPassModal.eventTitle}</p>
+                </div>
+                <button
+                  onClick={() => setQrPassModal(null)}
+                  className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex flex-col items-center text-center space-y-3">
+                <div className="p-3 bg-white border border-border rounded-2xl shadow-xs">
+                  <img src={qrPassModal.qrDataUrl} alt="Event QR Pass" className="w-48 h-48 object-contain" />
+                </div>
+                <p className="font-mono font-bold text-base tracking-wider text-foreground bg-muted px-3 py-1 rounded-lg">
+                  {qrPassModal.ticketCode}
+                </p>
+
+                {qrPassModal.emailSent ? (
+                  <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+                    QR Pass emailed to {qrPassModal.recipientEmail}
+                  </p>
+                ) : qrPassModal.emailError ? (
+                  <p className="text-xs text-amber-600 dark:text-amber-400">
+                    Email not sent: {qrPassModal.emailError}
+                  </p>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Show this QR code at the event check-in desk.
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const link = document.createElement("a")
+                      link.href = qrPassModal.qrDataUrl
+                      link.download = `${qrPassModal.ticketCode}.png`
+                      link.click()
+                    }}
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 flex items-center justify-center gap-1.5"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Save QR
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResendQrEmail}
+                    disabled={sendingQrEmail}
+                    className="flex-1 py-2.5 px-3 rounded-xl border border-border bg-background hover:bg-muted text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  >
+                    {sendingQrEmail ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />}
+                    Email QR Pass
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body,
         )}
     </div>
   )

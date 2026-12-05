@@ -47,8 +47,10 @@ export default function EventLocationPicker({
   const [searching, setSearching] = useState(false)
   const [searchResults, setSearchResults] = useState<SearchResult[]>([])
   const [searchError, setSearchError] = useState<string | null>(null)
+  const [searchSuccessMessage, setSearchSuccessMessage] = useState<string | null>(null)
 
   const [pastedInput, setPastedInput] = useState("")
+  const [resolvingLink, setResolvingLink] = useState(false)
   const [pasteSuccessMessage, setPasteSuccessMessage] = useState<string | null>(null)
   const [pasteErrorMessage, setPasteErrorMessage] = useState<string | null>(null)
 
@@ -64,9 +66,9 @@ export default function EventLocationPicker({
   const latNum = hasCoordinates ? parseFloat(latitude) : 0
   const lngNum = hasCoordinates ? parseFloat(longitude) : 0
 
-  // 1. Search for Place / Address via OpenStreetMap Nominatim
+  // 1. Search for Place / Address via server-side Nominatim/Photon proxy
   const handleSearch = async (queryToSearch?: string) => {
-    const q = (queryToSearch ?? searchQuery ?? locationAddress).trim()
+    const q = (queryToSearch ?? (searchQuery || locationAddress)).trim()
     if (!q) {
       setSearchError("Please type a location or address to search")
       return
@@ -74,21 +76,19 @@ export default function EventLocationPicker({
 
     setSearching(true)
     setSearchError(null)
+    setSearchSuccessMessage(null)
     setSearchResults([])
 
     try {
-      const endpoint = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
-        q,
-      )}&limit=5&addressdetails=1`
-      const res = await fetch(endpoint, {
-        headers: {
-          Accept: "application/json",
-        },
+      const res = await fetch(`/api/admin/location?q=${encodeURIComponent(q)}`, {
+        headers: { Accept: "application/json" },
       })
-      const data: SearchResult[] = await res.json()
+      const data = await res.json()
 
-      if (Array.isArray(data) && data.length > 0) {
-        setSearchResults(data)
+      if (res.ok && Array.isArray(data?.results) && data.results.length > 0) {
+        setSearchResults(data.results)
+      } else if (!res.ok) {
+        setSearchError(data?.message || "Search failed. Please try again or enter coordinates directly.")
       } else {
         setSearchError("No locations found. Try a broader search term (e.g. city or landmark).")
       }
@@ -100,7 +100,7 @@ export default function EventLocationPicker({
     }
   }
 
-  // Select place from search
+  // Select place from search (clears feedback from other methods)
   const handleSelectResult = (result: SearchResult) => {
     onChangeLatitude(result.lat)
     onChangeLongitude(result.lon)
@@ -110,10 +110,18 @@ export default function EventLocationPicker({
     setSearchResults([])
     setSearchQuery("")
     setSearchError(null)
+    setSearchSuccessMessage(
+      `Applied: ${result.name || result.display_name.split(",")[0]} (${parseFloat(result.lat).toFixed(5)}, ${parseFloat(result.lon).toFixed(5)})`,
+    )
+    // Clear stale messages from Link/Coords & GPS
+    setPasteSuccessMessage(null)
+    setPasteErrorMessage(null)
+    setPastedInput("")
+    setLocationFeedback(null)
   }
 
-  // 2. Parse Google Maps Link or Coordinates string
-  const handleParseGoogleMapsOrCoords = () => {
+  // 2. Parse Google Maps Link (including shortened maps.app.goo.gl) or Coordinates string
+  const handleParseGoogleMapsOrCoords = async () => {
     setPasteErrorMessage(null)
     setPasteSuccessMessage(null)
 
@@ -123,16 +131,20 @@ export default function EventLocationPicker({
       return
     }
 
-    // Pattern A: standard "lat, lng" e.g. "23.0371, 72.5528" or "23.0371 72.5528"
-    const coordPattern = /(-?\d{1,3}\.\d+)[,\s]+(-?\d{1,3}\.\d+)/
-    // Pattern B: Google maps URL with @lat,lng e.g. /@23.0371,72.5528,17z/
+    // Pattern 1: Exact pin in Google Maps URL (!3dLAT!4dLNG)
+    const urlPattern3d4d = /!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)/
+    // Pattern 2: Google maps URL with @lat,lng e.g. /@23.0371,72.5528,17z/
     const urlPatternAt = /@(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/
-    // Pattern C: Google maps URL with query ?q=lat,lng or query=lat,lng
-    const urlPatternQ = /[?&](?:q|query|ll)=(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/
+    // Pattern 3: Google maps URL with query ?q=lat,lng or ll=lat,lng
+    const urlPatternQ = /[?&](?:q|query|ll|center)=(-?\d{1,3}\.\d+)(?:,|%2C|\s)+(-?\d{1,3}\.\d+)/i
+    // Pattern 4: standard "lat, lng" e.g. "23.0371, 72.5528" or "23.0371 72.5528"
+    const coordPattern = /(-?\d{1,3}\.\d+)[,\s]+(-?\d{1,3}\.\d+)/
 
-    let match = text.match(urlPatternAt)
-    if (!match) match = text.match(urlPatternQ)
-    if (!match) match = text.match(coordPattern)
+    const match =
+      text.match(urlPattern3d4d) ||
+      text.match(urlPatternAt) ||
+      text.match(urlPatternQ) ||
+      text.match(coordPattern)
 
     if (match && match[1] && match[2]) {
       const lat = parseFloat(match[1])
@@ -143,7 +155,56 @@ export default function EventLocationPicker({
         onChangeLongitude(lng.toFixed(6))
         setPasteSuccessMessage(`Coordinates applied: ${lat.toFixed(6)}, ${lng.toFixed(6)}`)
         setPastedInput("")
+        // Clear stale messages from Search & GPS
+        setSearchResults([])
+        setSearchError(null)
+        setSearchSuccessMessage(null)
+        setLocationFeedback(null)
         return
+      }
+    }
+
+    // If it's a URL (e.g. https://maps.app.goo.gl/... or goo.gl/maps/...), resolve it on the server
+    if (/https?:\/\//i.test(text)) {
+      setResolvingLink(true)
+      try {
+        const res = await fetch("/api/admin/location", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ input: text }),
+        })
+        const data = await res.json()
+
+        if (res.ok && data?.success && typeof data.lat === "number" && typeof data.lng === "number") {
+          onChangeLatitude(data.lat.toFixed(6))
+          onChangeLongitude(data.lng.toFixed(6))
+          if (data.placeName && !locationAddress.trim()) {
+            onChangeAddress(data.placeName)
+          }
+          setPasteSuccessMessage(
+            `Coordinates applied${data.placeName ? ` (${data.placeName})` : ""}: ${data.lat.toFixed(
+              6,
+            )}, ${data.lng.toFixed(6)}`,
+          )
+          setPastedInput("")
+          // Clear stale messages from Search & GPS
+          setSearchResults([])
+          setSearchError(null)
+          setSearchSuccessMessage(null)
+          setLocationFeedback(null)
+          return
+        }
+
+        setPasteErrorMessage(
+          data?.message ||
+            "Could not extract coordinates from this link. Try copying coordinates directly from Google Maps.",
+        )
+        return
+      } catch {
+        setPasteErrorMessage("Failed to resolve Google Maps link. Please check your connection.")
+        return
+      } finally {
+        setResolvingLink(false)
       }
     }
 
@@ -171,12 +232,18 @@ export default function EventLocationPicker({
         onChangeLatitude(lat.toFixed(6))
         onChangeLongitude(lng.toFixed(6))
         setLocationFeedback(`Captured GPS location (accuracy: ±${acc}m)`)
+        // Clear stale messages from Search & Link/Coords
+        setSearchResults([])
+        setSearchError(null)
+        setSearchSuccessMessage(null)
+        setPasteSuccessMessage(null)
+        setPasteErrorMessage(null)
 
         // Try reverse geocoding if address is empty
         if (!locationAddress.trim()) {
           try {
             const revRes = await fetch(
-              `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
+              `/api/admin/location?reverseLat=${encodeURIComponent(lat)}&reverseLon=${encodeURIComponent(lng)}`,
             )
             const revData = await revRes.json()
             if (revData?.display_name) {
@@ -206,13 +273,14 @@ export default function EventLocationPicker({
     onChangeLongitude("")
     setSearchResults([])
     setSearchError(null)
+    setSearchSuccessMessage(null)
     setPasteSuccessMessage(null)
     setPasteErrorMessage(null)
     setLocationFeedback(null)
   }
 
   return (
-    <div className="space-y-4 rounded-xl border border-border bg-muted/20 p-4">
+    <div className="space-y-4 rounded-xl border border-border bg-muted/20 p-3 sm:p-4">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <div>
@@ -260,12 +328,12 @@ export default function EventLocationPicker({
         <label className="block text-xs font-medium text-foreground mb-1">
           Event Venue / Address Text
         </label>
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={locationAddress}
             onChange={(e) => onChangeAddress(e.target.value)}
-            className="flex-1 px-3 py-2 text-sm border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
+            className="flex-1 min-w-0 px-3 py-2 text-sm border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
             placeholder="e.g. Auditorium Hall, GTU Campus, Ahmedabad"
           />
           {locationAddress.trim() && (
@@ -273,7 +341,7 @@ export default function EventLocationPicker({
               type="button"
               onClick={() => handleSearch(locationAddress)}
               disabled={searching}
-              className="px-3 py-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors disabled:opacity-50"
+              className="px-3 py-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 shrink-0"
               title="Search coordinates for this address"
             >
               {searching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
@@ -301,14 +369,14 @@ export default function EventLocationPicker({
                   handleSearch()
                 }
               }}
-              className="flex-1 px-2.5 py-1.5 text-xs border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="flex-1 min-w-0 px-2.5 py-1.5 text-xs border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
               placeholder="e.g. Civil Hospital, Rajkot"
             />
             <button
               type="button"
               onClick={() => handleSearch()}
               disabled={searching}
-              className="px-3 py-1.5 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg text-xs font-medium flex items-center gap-1 disabled:opacity-50 transition-colors"
+              className="px-3 py-1.5 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg text-xs font-medium flex items-center gap-1 disabled:opacity-50 transition-colors shrink-0"
             >
               {searching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
               Search
@@ -319,6 +387,13 @@ export default function EventLocationPicker({
             <p className="text-xs text-red-600 flex items-center gap-1">
               <AlertCircle className="h-3 w-3 shrink-0" />
               {searchError}
+            </p>
+          )}
+
+          {searchSuccessMessage && (
+            <p className="text-xs text-green-600 flex items-center gap-1 font-medium">
+              <CheckCircle2 className="h-3 w-3 shrink-0" />
+              {searchSuccessMessage}
             </p>
           )}
 
@@ -363,15 +438,17 @@ export default function EventLocationPicker({
                   handleParseGoogleMapsOrCoords()
                 }
               }}
-              className="flex-1 px-2.5 py-1.5 text-xs border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent font-mono"
+              className="flex-1 min-w-0 px-2.5 py-1.5 text-xs border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent font-mono"
               placeholder="e.g. 23.0371, 72.5528 or Google Maps URL"
             />
             <button
               type="button"
               onClick={handleParseGoogleMapsOrCoords}
-              className="px-3 py-1.5 bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-lg text-xs font-medium transition-colors"
+              disabled={resolvingLink}
+              className="px-3 py-1.5 bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-lg text-xs font-medium transition-colors shrink-0 flex items-center gap-1 disabled:opacity-50"
             >
-              Apply
+              {resolvingLink ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+              {resolvingLink ? "Resolving..." : "Apply"}
             </button>
           </div>
 
@@ -422,7 +499,13 @@ export default function EventLocationPicker({
               type="number"
               step="any"
               value={latitude}
-              onChange={(e) => onChangeLatitude(e.target.value)}
+              onChange={(e) => {
+                onChangeLatitude(e.target.value)
+                setSearchSuccessMessage(null)
+                setPasteSuccessMessage(null)
+                setPasteErrorMessage(null)
+                setLocationFeedback(null)
+              }}
               className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent font-mono"
               placeholder="e.g. 23.037123"
             />
@@ -436,7 +519,13 @@ export default function EventLocationPicker({
               type="number"
               step="any"
               value={longitude}
-              onChange={(e) => onChangeLongitude(e.target.value)}
+              onChange={(e) => {
+                onChangeLongitude(e.target.value)
+                setSearchSuccessMessage(null)
+                setPasteSuccessMessage(null)
+                setPasteErrorMessage(null)
+                setLocationFeedback(null)
+              }}
               className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent font-mono"
               placeholder="e.g. 72.552841"
             />
@@ -453,7 +542,7 @@ export default function EventLocationPicker({
                 max="2000"
                 value={radius}
                 onChange={(e) => onChangeRadius?.(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent font-mono"
+                className="w-full min-w-0 px-3 py-2 text-sm border border-border rounded-lg bg-background focus:ring-2 focus:ring-primary focus:border-transparent font-mono"
                 placeholder="50"
               />
               <span className="text-xs text-muted-foreground font-medium">meters</span>

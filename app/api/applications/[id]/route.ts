@@ -123,11 +123,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } |
 
     if (status === "approved") {
       const currentSession = formatAcademicSession(getAcademicSessionStartYear(now))
-      const initialYear =
-        existingApplication.nssEnrollmentYear === "second-year" ||
-        existingApplication.enrollment === "second-year"
-          ? "second-year"
-          : "first-year"
+      const initialYear = "first-year"
       updateData.joinedAcademicYear = existingApplication.joinedAcademicYear || currentSession
       updateData.initialNssYear = existingApplication.initialNssYear || initialYear
       updateData.currentNssYear = existingApplication.nssYearOverride

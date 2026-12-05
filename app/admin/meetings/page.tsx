@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { createPortal } from "react-dom"
 import Link from "next/link"
 import {
   Calendar,
@@ -673,9 +674,11 @@ export default function MeetingsPage() {
         )}
 
         {/* Add/Edit Modal */}
-        {showModal && (
-          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
-            <div className="bg-card rounded-2xl border border-border max-w-3xl w-full my-8 flex flex-col max-h-[90vh] shadow-2xl smooth-modal">
+        {showModal &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4">
+              <div className="bg-card rounded-2xl border border-border max-w-3xl w-full flex flex-col max-h-[90dvh] shadow-2xl smooth-modal">
               <div className="flex items-center justify-between p-5 sm:p-6 border-b border-border sticky top-0 bg-card rounded-t-2xl z-10">
                 <div>
                   <h2 className="text-xl font-bold text-foreground">
@@ -873,13 +876,17 @@ export default function MeetingsPage() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
 
         {/* Cancel Modal */}
-        {showCancelModal && selectedMeeting && (
-          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto">
-            <div className="bg-card rounded-2xl border border-border max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl smooth-modal">
+        {showCancelModal &&
+          selectedMeeting &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4">
+              <div className="bg-card rounded-2xl border border-border max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl smooth-modal">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-foreground">Cancel Meeting</h2>
                 <button
@@ -951,8 +958,9 @@ export default function MeetingsPage() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          </div>,
+            document.body
+          )}
       </div>
     </ProtectedRoute>
   )

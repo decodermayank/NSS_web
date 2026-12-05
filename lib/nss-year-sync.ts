@@ -45,11 +45,7 @@ export async function syncApprovedVolunteerYears(now: Date = new Date()): Promis
 
   const ops = candidates.map((app: any) => {
     const joinedAcademicYear = resolveJoinedAcademicYear(app, now)
-    const initialNssYear =
-      app.initialNssYear ||
-      (app.nssEnrollmentYear === "second-year" || app.enrollment === "second-year"
-        ? "second-year"
-        : "first-year")
+    const initialNssYear = "first-year"
 
     const effectiveYear = computeEffectiveNssYear(
       {

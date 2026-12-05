@@ -2,10 +2,10 @@
 
 import type React from "react"
 import { useState, useEffect } from "react"
-import { useSession } from "next-auth/react"
+import { useSession, signOut } from "next-auth/react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
-import { Menu } from "lucide-react"
+import { Menu, LogOut } from "lucide-react"
 
 import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import AdminSidebar from "@/components/admin/AdminSidebar"
@@ -56,11 +56,20 @@ export default function AdminLayout({
     if (path.startsWith("/admin/past-volunteers")) return "Past Volunteers"
     if (path.startsWith("/admin/users")) return "User Management"
     if (path.startsWith("/admin/whos-who")) return "Who's Who (Officers & Mentors)"
+    if (path.startsWith("/admin/core-team")) return "Core Team"
     if (path.startsWith("/admin/projects")) return "Projects"
+    if (path.startsWith("/admin/events/") && path.includes("/workspace")) return "Event Workspace"
     if (path.startsWith("/admin/events")) return "Events"
+    if (path.startsWith("/admin/task-categories")) return "Task Categories & Rubric"
+    if (path.startsWith("/admin/task-reviews")) return "Task Review Queue"
+    if (path.startsWith("/admin/scanner")) return "QR Pass Scanner"
+    if (path.startsWith("/admin/awards")) return "Monthly Spotlight"
+    if (path.startsWith("/admin/campaigns")) return "Digital Campaigns"
     if (path.startsWith("/admin/attendance/manual")) return "Manual Attendance"
     if (path.startsWith("/admin/attendance")) return "Attendance Review"
     if (path.startsWith("/admin/meetings")) return "Meetings"
+    if (path.startsWith("/admin/quizzes")) return "Quiz Studio"
+    if (path.startsWith("/admin/certificates")) return "Certificate Studio"
     if (path.startsWith("/admin/announcements")) return "Announcements"
     if (path.startsWith("/admin/social-posts")) return "Social Media Posts"
     if (path.startsWith("/admin/social-links")) return "Social Links"
@@ -69,6 +78,7 @@ export default function AdminLayout({
     if (path.startsWith("/admin/emailSystem")) return "Email System"
     if (path.startsWith("/admin/profile")) return "My Profile"
     if (path.startsWith("/admin/system/password-reset")) return "Password Reset"
+    if (path.startsWith("/admin/system/backup")) return "Database Backup"
     return "Admin Panel"
   }
 
@@ -81,7 +91,7 @@ export default function AdminLayout({
           setHasPageHeader,
         }}
       >
-        <div className="flex h-screen bg-[#f0f4f8] dark:bg-background text-foreground transition-colors duration-200">
+        <div className="flex h-dvh overflow-hidden bg-[#f0f4f8] dark:bg-background text-foreground transition-colors duration-200">
           {/* Sidebar */}
           <AdminSidebar
             mobileOpen={mobileOpen}
@@ -114,7 +124,7 @@ export default function AdminLayout({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <Link
                     href="/admin/profile"
                     className="flex items-center gap-1.5 p-1 rounded-lg hover:bg-slate-100 transition-colors"
@@ -124,11 +134,20 @@ export default function AdminLayout({
                       {session?.user?.name ? session.user.name.charAt(0).toUpperCase() : "A"}
                     </div>
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => signOut({ callbackUrl: "/login" })}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                    title="Sign out"
+                    aria-label="Sign out"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </button>
                 </div>
               </header>
             )}
 
-            <main className="flex-1 overflow-y-auto scroll-smooth overscroll-contain transition-colors duration-200">
+            <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-smooth overscroll-contain transition-colors duration-200">
               {children}
             </main>
           </div>

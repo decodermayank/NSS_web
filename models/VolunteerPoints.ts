@@ -7,6 +7,9 @@ export interface IVolunteerPoints extends Document {
     points: number
     source: string
     sourceId?: mongoose.Types.ObjectId
+    sourceKey?: string
+    category?: "task" | "event" | "leadership" | "digital" | "bonus"
+    monthKey?: string
     description: string
     earnedAt: Date
   }>
@@ -38,6 +41,12 @@ const VolunteerPointsSchema = new Schema<IVolunteerPoints>(
         points: { type: Number, required: true },
         source: { type: String, required: true }, // "social_post", "event", "task", etc.
         sourceId: { type: Schema.Types.ObjectId },
+        sourceKey: { type: String, trim: true },
+        category: {
+          type: String,
+          enum: ["task", "event", "leadership", "digital", "bonus"],
+        },
+        monthKey: { type: String, trim: true }, // "YYYY-MM"
         description: { type: String, required: true },
         earnedAt: { type: Date, default: Date.now },
       },

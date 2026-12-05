@@ -1,17 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import nodemailer from "nodemailer"
 import VerificationCode from "@/models/VerificationCode"
-import  connectDB  from "@/lib/mongodb"
-
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: parseInt(process.env.SMTP_PORT || "587"),
-  secure: false,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-})
+import connectDB from "@/lib/mongodb"
+import { sendMailWithActiveTransport } from "@/lib/emailTransport"
 
 export async function POST(request: NextRequest) {
   try {
@@ -37,7 +27,7 @@ export async function POST(request: NextRequest) {
     })
 
     // Send email
-    await transporter.sendMail({
+    await sendMailWithActiveTransport({
       from: process.env.SMTP_USER,
       to: email,
       subject: "NSS Registration - Email Verification",
